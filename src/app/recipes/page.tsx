@@ -46,12 +46,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses } from '@/lib/data';
-import type { Recipe, RecipeIngredient } from '@/lib/types';
+import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
+import type { Recipe, RecipeIngredient, IngredientAdmin, PackSize, IngredientCategory, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, Check } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, Check, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -59,6 +59,20 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
+
+const packSizeSchema = z.object({
+  size: z.coerce.number().min(0.01, "Size must be greater than 0"),
+  uom: z.string().min(1, "UOM is required"),
+  remarks: z.string().optional(),
+});
+
+const newIngredientSchema = z.object({
+  name: z.string().min(1, 'Ingredient name is required.'),
+  categoryId: z.string().min(1, 'Category is required.'),
+  packSizes: z.array(packSizeSchema).min(1, "At least one packaging size is required."),
+});
+type NewIngredientFormValues = z.infer<typeof newIngredientSchema>;
 
 
 const recipeIngredientSchema = z.object({
@@ -86,6 +100,97 @@ const getIngredientName = (id: string, type: 'ingredient' | 'recipe') => {
   return allRecipes.find(r => r.id === id)?.name || 'Unknown Recipe';
 }
 
+function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string }) {
+  const form = useForm<NewIngredientFormValues>({
+    resolver: zodResolver(newIngredientSchema),
+    defaultValues: {
+      name: ingredientName,
+      categoryId: '',
+      packSizes: [{ size: 1, uom: 'each', remarks: '' }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "packSizes",
+  });
+  
+  React.useEffect(() => {
+    form.setValue('name', ingredientName);
+  }, [ingredientName, form]);
+
+  const onSubmit = (data: NewIngredientFormValues) => {
+    const newIngredient = {
+      id: `new-ing-${Date.now()}`,
+      ...data,
+    };
+    onSave(newIngredient);
+    form.reset();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add New Ingredient</DialogTitle>
+          <DialogDescription>
+            The ingredient "{ingredientName}" was not found. Add it to the master list.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField control={form.control} name="name" render={({ field }) => (
+              <FormItem><FormLabel>Ingredient Name</FormLabel><FormControl><Input {...field} disabled /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="categoryId" render={({ field }) => (
+              <FormItem><FormLabel>Category</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                  <SelectContent>{allIngredientCategories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                </Select><FormMessage />
+              </FormItem>
+            )} />
+            
+            <Card>
+              <CardHeader><CardTitle>Packaging Sizes</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                 {fields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-12 gap-2 items-end">
+                        <FormField control={form.control} name={`packSizes.${index}.size`} render={({ field }) => (
+                            <FormItem className="col-span-3"><FormLabel>Size</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name={`packSizes.${index}.uom`} render={({ field }) => (
+                            <FormItem className="col-span-3"><FormLabel>UOM</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                    <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.name} ({u.abbreviation})</SelectItem>)}</SelectContent>
+                                </Select>
+                            </FormItem>
+                        )}/>
+                        <FormField control={form.control} name={`packSizes.${index}.remarks`} render={({ field }) => (
+                            <FormItem className="col-span-5"><FormLabel>Remarks</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                        )}/>
+                        <Button type="button" variant="ghost" size="icon" className="col-span-1" onClick={() => remove(index)}><Trash2 className="h-4 w-4"/></Button>
+                    </div>
+                ))}
+                 <Button type="button" variant="outline" size="sm" className="mt-2 w-fit" onClick={() => append({ size: 1, uom: 'each', remarks: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4"/> Add Size
+                </Button>
+                <FormMessage>{form.formState.errors.packSizes?.message}</FormMessage>
+              </CardContent>
+            </Card>
+            
+            <DialogFooter className="mt-4">
+              <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+              <Button type="submit">Save Ingredient</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function RecipeDialog({
   recipe,
   onSave,
@@ -96,6 +201,10 @@ function RecipeDialog({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [isAddIngredientOpen, setIsAddIngredientOpen] = React.useState(false);
+  const [newIngredientName, setNewIngredientName] = React.useState('');
+  const [currentIngredientIndex, setCurrentIngredientIndex] = React.useState<number | null>(null);
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeSchema),
@@ -108,7 +217,7 @@ function RecipeDialog({
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: "ingredients",
   });
@@ -130,149 +239,202 @@ function RecipeDialog({
         ingredients: [],
         courseIds: [],
       });
+      setMasterIngredients(allIngredients);
     }
   }, [isOpen, recipe, form]);
 
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{recipe ? 'Edit' : 'Add'} Recipe</DialogTitle>
-          <DialogDescription>
-            {recipe ? 'Update the details of the recipe.' : 'Add a new recipe to the collection.'}
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField control={form.control} name="name" render={({ field }) => (
-                <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField control={form.control} name="categoryId" render={({ field }) => (
-                <FormItem><FormLabel>Category</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                    <SelectContent>{allRecipeCategories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
-            </div>
-             <FormField
-              control={form.control}
-              name="courseIds"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Courses</FormLabel>
-                   <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button variant="outline" className="w-full justify-start text-left font-normal">
-                          <div className="flex gap-1 flex-wrap">
-                            {field.value?.length === 0 && 'Select courses'}
-                             {field.value && field.value.length > 0 && field.value.slice(0, 3).map((id) => (
-                              <Badge key={id} variant="secondary">{allCourses.find(c => c.id === id)?.name || '?'}</Badge>
-                            ))}
-                            {field.value && field.value.length > 3 && <Badge variant="outline">+{field.value.length - 3}</Badge>}
-                          </div>
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                      <Command>
-                        <CommandInput placeholder="Search courses..." />
-                        <CommandList>
-                          <CommandEmpty>No results found.</CommandEmpty>
-                          <CommandGroup>
-                            {allCourses.map((course) => (
-                              <CommandItem
-                                key={course.id}
-                                onSelect={() => {
-                                  const currentIds = field.value || [];
-                                  const newValue = currentIds.includes(course.id)
-                                    ? currentIds.filter((id) => id !== course.id)
-                                    : [...currentIds, course.id];
-                                  field.onChange(newValue);
-                                }}
-                              >
-                                <Checkbox
-                                  checked={field.value?.includes(course.id) || false}
-                                  className="mr-2"
-                                />
-                                <span>{course.name}</span>
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
-            )} />
-            
-            <Card><CardHeader><CardTitle>Ingredients</CardTitle></CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {fields.map((field, index) => (
-                    <div key={field.id} className="grid grid-cols-10 gap-2 items-start">
-                        <FormField control={form.control} name={`ingredients.${index}.type`} render={({ field }) => (
-                            <FormItem className="col-span-2"><FormLabel>Type</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                    <SelectContent><SelectItem value="ingredient">Ingredient</SelectItem><SelectItem value="recipe">Recipe</SelectItem></SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}/>
-                        <FormField control={form.control} name={`ingredients.${index}.id`} render={({ field: itemField }) => (
-                            <FormItem className="col-span-3"><FormLabel>Name</FormLabel>
-                                <Select onValueChange={itemField.onChange} defaultValue={itemField.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select..."/></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {form.watch(`ingredients.${index}.type`) === 'ingredient' ? 
-                                            allIngredients.map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>) :
-                                            allRecipes.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)
-                                        }
-                                    </SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}/>
-                        <FormField control={form.control} name={`ingredients.${index}.quantity`} render={({ field }) => (
-                            <FormItem className="col-span-2"><FormLabel>Quantity</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl></FormItem>
-                        )}/>
-                        <FormField control={form.control} name={`ingredients.${index}.uom`} render={({ field }) => (
-                            <FormItem className="col-span-2"><FormLabel>UOM</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                    <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.abbreviation}</SelectItem>)}</SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}/>
-                        <Button type="button" variant="ghost" size="icon" className="mt-8" onClick={() => remove(index)}><Trash2 className="h-4 w-4"/></Button>
-                    </div>
-                  ))}
-                </div>
-                 <FormMessage>{form.formState.errors.ingredients?.message}</FormMessage>
-              </CardContent>
-              <CardFooter>
-                  <Button type="button" variant="outline" size="sm" onClick={() => append({ id: '', type: 'ingredient', quantity: 1, uom: 'pcs' })}>
-                      <PlusCircle className="mr-2 h-4 w-4"/> Add Ingredient
-                  </Button>
-              </CardFooter>
-            </Card>
+  const handleNewIngredientSave = (newIngredient: IngredientAdmin) => {
+    setMasterIngredients(prev => [...prev, newIngredient]);
+    if (currentIngredientIndex !== null) {
+      const currentIngredientField = form.getValues(`ingredients.${currentIngredientIndex}`);
+      update(currentIngredientIndex, { ...currentIngredientField, id: newIngredient.id });
+    }
+    setIsAddIngredientOpen(false);
+    setNewIngredientName('');
+    setCurrentIngredientIndex(null);
+  };
+  
+  const handleIngredientSelect = (value: string, index: number) => {
+    const existingIngredient = masterIngredients.find(i => i.name.toLowerCase() === value.toLowerCase() || i.id === value);
 
-            <DialogFooter>
-              <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-              <Button type="submit">Save</Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    if (existingIngredient) {
+       const currentIngredientField = form.getValues(`ingredients.${index}`);
+       update(index, { ...currentIngredientField, id: existingIngredient.id });
+    } else {
+        setNewIngredientName(value);
+        setCurrentIngredientIndex(index);
+        setIsAddIngredientOpen(true);
+    }
+  };
+
+  return (
+    <>
+      <AddIngredientDialog 
+        open={isAddIngredientOpen} 
+        onOpenChange={setIsAddIngredientOpen}
+        onSave={handleNewIngredientSave}
+        ingredientName={newIngredientName}
+      />
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>{children}</DialogTrigger>
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{recipe ? 'Edit' : 'Add'} Recipe</DialogTitle>
+            <DialogDescription>
+              {recipe ? 'Update the details of the recipe.' : 'Add a new recipe to the collection.'}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="categoryId" render={({ field }) => (
+                  <FormItem><FormLabel>Category</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                      <SelectContent>{allRecipeCategories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                    </Select><FormMessage />
+                  </FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="courseIds" render={({ field }) => (
+                  <FormItem><FormLabel>Courses</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button variant="outline" className="w-full justify-start text-left font-normal">
+                            <div className="flex gap-1 flex-wrap">
+                              {field.value?.length === 0 && 'Select courses'}
+                              {field.value && field.value.length > 0 && field.value.slice(0, 3).map((id) => (
+                                <Badge key={id} variant="secondary">{allCourses.find(c => c.id === id)?.name || '?'}</Badge>
+                              ))}
+                              {field.value && field.value.length > 3 && <Badge variant="outline">+{field.value.length - 3}</Badge>}
+                            </div>
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search courses..." />
+                          <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup>
+                              {allCourses.map((course) => (
+                                <CommandItem key={course.id} onSelect={() => {
+                                    const currentIds = field.value || [];
+                                    const newValue = currentIds.includes(course.id) ? currentIds.filter((id) => id !== course.id) : [...currentIds, course.id];
+                                    field.onChange(newValue);
+                                  }}>
+                                  <Checkbox checked={field.value?.includes(course.id) || false} className="mr-2" />
+                                  <span>{course.name}</span>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover><FormMessage />
+                  </FormItem>
+                )} />
+              <FormField control={form.control} name="description" render={({ field }) => (
+                <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              
+              <Card><CardHeader><CardTitle>Ingredients</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {fields.map((field, index) => (
+                      <div key={field.id} className="grid grid-cols-10 gap-2 items-start">
+                          <FormField control={form.control} name={`ingredients.${index}.type`} render={({ field: typeField }) => (
+                              <FormItem className="col-span-2"><FormLabel>Type</FormLabel>
+                                  <Select onValueChange={typeField.onChange} defaultValue={typeField.value}>
+                                      <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                      <SelectContent><SelectItem value="ingredient">Ingredient</SelectItem><SelectItem value="recipe">Recipe</SelectItem></SelectContent>
+                                  </Select>
+                              </FormItem>
+                          )}/>
+                           <FormField
+                              control={form.control}
+                              name={`ingredients.${index}.id`}
+                              render={({ field: itemField }) => (
+                                <FormItem className="col-span-3 flex flex-col"><FormLabel>Name</FormLabel>
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <FormControl>
+                                        <Button variant="outline" role="combobox" className={cn("justify-between", !itemField.value && "text-muted-foreground")}>
+                                          {itemField.value ? getIngredientName(itemField.value, form.watch(`ingredients.${index}.type`)) : "Select..."}
+                                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                      </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="p-0 w-[300px]">
+                                      <Command filter={(value, search) => {
+                                          const item = (form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).find(i => i.id === value);
+                                          if (item?.name.toLowerCase().includes(search.toLowerCase())) return 1;
+                                          return 0;
+                                        }}>
+                                        <CommandInput placeholder="Search..." onValueChange={(search) => {
+                                            if (!(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).some(i => i.name.toLowerCase() === search.toLowerCase())) {
+                                                setNewIngredientName(search);
+                                            }
+                                        }}/>
+                                        <CommandList>
+                                            <CommandEmpty>
+                                              {form.watch(`ingredients.${index}.type`) === 'ingredient' ? (
+                                                <Button variant="outline" className="w-full" onClick={() => handleIngredientSelect(newIngredientName, index)}>
+                                                  <PlusCircle className="mr-2"/> Add "{newIngredientName}"
+                                                </Button>
+                                              ) : "No recipe found." }
+                                            </CommandEmpty>
+                                            <CommandGroup>
+                                            {(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).map(item => (
+                                                <CommandItem key={item.id} value={item.id} onSelect={() => {
+                                                    form.setValue(`ingredients.${index}.id`, item.id)
+                                                }}>{item.name}</CommandItem>
+                                            ))}
+                                            </CommandGroup>
+                                        </CommandList>
+                                      </Command>
+                                    </PopoverContent>
+                                  </Popover>
+                                </FormItem>
+                              )}
+                            />
+                          <FormField control={form.control} name={`ingredients.${index}.quantity`} render={({ field }) => (
+                              <FormItem className="col-span-2"><FormLabel>Quantity</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl></FormItem>
+                          )}/>
+                          <FormField control={form.control} name={`ingredients.${index}.uom`} render={({ field }) => (
+                              <FormItem className="col-span-2"><FormLabel>UOM</FormLabel>
+                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                      <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                      <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.abbreviation}</SelectItem>)}</SelectContent>
+                                  </Select>
+                              </FormItem>
+                          )}/>
+                          <Button type="button" variant="ghost" size="icon" className="mt-8" onClick={() => remove(index)}><Trash2 className="h-4 w-4"/></Button>
+                      </div>
+                    ))}
+                  </div>
+                  <FormMessage>{form.formState.errors.ingredients?.message}</FormMessage>
+                </CardContent>
+                <CardFooter>
+                    <Button type="button" variant="outline" size="sm" onClick={() => append({ id: '', type: 'ingredient', quantity: 1, uom: 'pcs' })}>
+                        <PlusCircle className="mr-2 h-4 w-4"/> Add Ingredient
+                    </Button>
+                </CardFooter>
+              </Card>
+
+              <DialogFooter>
+                <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                <Button type="submit">Save</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -462,3 +624,5 @@ export default function RecipesPage() {
     </MainLayout>
   );
 }
+
+    
