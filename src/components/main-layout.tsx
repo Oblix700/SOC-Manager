@@ -19,7 +19,8 @@ import {
   Bookmark,
   Carrot,
   Package,
-  GraduationCap
+  GraduationCap,
+  Replace
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -58,6 +59,7 @@ const adminMenuItems = [
     { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
     { href: '/admin/packaging', icon: Package, label: 'Packaging Sizes' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
+    { href: '/admin/quick-ingredient-change', icon: Replace, label: 'Quick Ingredient Change' },
 ]
 
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
