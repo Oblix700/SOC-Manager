@@ -17,7 +17,8 @@ import {
   School,
   ChevronDown,
   Bookmark,
-  Carrot
+  Carrot,
+  Package
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -53,6 +54,7 @@ const adminMenuItems = [
     { href: '/admin/recipe-categories', icon: Bookmark, label: 'Recipe Categories' },
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
     { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
+    { href: '/admin/packaging', icon: Package, label: 'Packaging Sizes' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
 ]
 
