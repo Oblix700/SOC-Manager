@@ -124,21 +124,49 @@ function RankDialog({
 
 
 export default function RanksPage() {
-  const [rankList, setRankList] = React.useState<Rank[]>(allRanks);
+  const [rankList, setRankList] = React.useState<Rank[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedRanks = localStorage.getItem('ranks');
+      if (storedRanks) {
+        setRankList(JSON.parse(storedRanks));
+      } else {
+        setRankList(allRanks);
+      }
+    } catch (error) {
+      console.error("Failed to parse ranks from localStorage", error);
+      setRankList(allRanks);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('ranks', JSON.stringify(rankList));
+    }
+  }, [rankList, isLoaded]);
+
 
   const handleSave = (rank: Rank) => {
-    const isEditing = rankList.some(r => r.id === rank.id);
-    if (isEditing) {
-      setRankList(rankList.map(r => r.id === rank.id ? rank : r));
-    } else {
-      setRankList([...rankList, rank]);
-    }
+    setRankList(prevList => {
+      const isEditing = prevList.some(r => r.id === rank.id);
+      if (isEditing) {
+        return prevList.map(r => r.id === rank.id ? rank : r);
+      }
+      return [...prevList, rank];
+    });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this rank?')) {
-      setRankList(rankList.filter(r => r.id !== id));
+      setRankList(prevList => prevList.filter(r => r.id !== id));
     }
+  }
+
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
   }
 
   return (

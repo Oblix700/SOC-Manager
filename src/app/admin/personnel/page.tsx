@@ -46,7 +46,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allPersonnel, allRanks, roles } from '@/lib/data';
-import type { Personnel } from '@/lib/types';
+import type { Personnel, Rank } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -67,10 +67,12 @@ function PersonnelDialog({
   person,
   onSave,
   children,
+  ranks,
 }: {
   person?: Personnel;
   onSave: (data: Personnel) => void;
   children: React.ReactNode;
+  ranks: Rank[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -143,7 +145,7 @@ function PersonnelDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {allRanks.map((rank) => (
+                      {ranks.map((rank) => (
                         <SelectItem key={rank.id} value={rank.name}>{rank.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -216,6 +218,23 @@ function PersonnelDialog({
 
 export default function PersonnelPage() {
   const [personnelList, setPersonnelList] = React.useState<Personnel[]>(allPersonnel);
+  const [rankList, setRankList] = React.useState<Rank[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedRanks = localStorage.getItem('ranks');
+      if (storedRanks) {
+        setRankList(JSON.parse(storedRanks));
+      } else {
+        setRankList(allRanks);
+      }
+    } catch (error) {
+      console.error("Failed to parse ranks from localStorage", error);
+      setRankList(allRanks);
+    }
+    setIsLoaded(true);
+  }, []);
 
   const handleSave = (person: Personnel) => {
     const isEditing = personnelList.some(p => p.id === person.id);
@@ -231,6 +250,10 @@ export default function PersonnelPage() {
       setPersonnelList(personnelList.filter(p => p.id !== id));
     }
   }
+  
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>
@@ -242,7 +265,7 @@ export default function PersonnelPage() {
               Manage all personnel in the system.
             </CardDescription>
           </div>
-          <PersonnelDialog onSave={handleSave}>
+          <PersonnelDialog onSave={handleSave} ranks={rankList}>
             <Button>
               <PlusCircle className="mr-2" />
               Add Personnel
@@ -268,7 +291,7 @@ export default function PersonnelPage() {
                   <TableCell className="font-medium">{`${person.initials} ${person.surname}`}</TableCell>
                   <TableCell>{person.role}</TableCell>
                   <TableCell className="text-right">
-                    <PersonnelDialog person={person} onSave={handleSave}>
+                    <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
                        <Button variant="ghost" size="icon">
                         <Edit className="h-4 w-4" />
                       </Button>
