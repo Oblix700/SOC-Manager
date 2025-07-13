@@ -51,11 +51,13 @@ import type { Recipe, RecipeIngredient } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, X } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, X, MoreVertical } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+
 
 const recipeIngredientSchema = z.object({
   id: z.string().min(1),
@@ -238,64 +240,106 @@ export default function RecipesPage() {
     }
   };
 
+  const groupedRecipes = React.useMemo(() => {
+    return recipeList.reduce((acc, recipe) => {
+      const categoryName = recipe.category.name;
+      if (!acc[categoryName]) {
+        acc[categoryName] = [];
+      }
+      acc[categoryName].push(recipe);
+      return acc;
+    }, {} as Record<string, Recipe[]>);
+  }, [recipeList]);
+
   return (
     <MainLayout>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Recipe Management</CardTitle>
-            <CardDescription>
-              Browse, create, and manage all your recipes.
-            </CardDescription>
-          </div>
-          <RecipeDialog onSave={handleSave}>
-            <Button>
-              <PlusCircle className="mr-2" />
-              Add Recipe
-            </Button>
-          </RecipeDialog>
-        </CardHeader>
-        <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recipeList.map((recipe) => (
-                    <Card key={recipe.id} className="flex flex-col">
-                        <Image
+      <div className="flex flex-col gap-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Recipe Management</CardTitle>
+              <CardDescription>
+                Browse, create, and manage all your recipes.
+              </CardDescription>
+            </div>
+            <RecipeDialog onSave={handleSave}>
+              <Button>
+                <PlusCircle className="mr-2" />
+                Add Recipe
+              </Button>
+            </RecipeDialog>
+          </CardHeader>
+        </Card>
+
+        <div className="space-y-8">
+          {Object.entries(groupedRecipes).sort(([catA], [catB]) => catA.localeCompare(catB)).map(([categoryName, recipes]) => (
+            <Card key={categoryName}>
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl">{categoryName}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[80px]">Image</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Description</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recipes.map(recipe => (
+                      <TableRow key={recipe.id}>
+                        <TableCell>
+                          <Image
                             src={recipe.imageUrl}
                             alt={recipe.name}
-                            width={400}
-                            height={250}
-                            className="rounded-t-lg object-cover aspect-[16/10]"
+                            width={64}
+                            height={40}
+                            className="rounded-md object-cover aspect-[16/10]"
                             data-ai-hint="food photography"
-                        />
-                        <CardHeader>
-                            <div className="flex justify-between items-start">
-                                <Badge variant="secondary">{recipe.category.name}</Badge>
-                                <div className="flex">
-                                    <RecipeDialog recipe={recipe} onSave={handleSave}>
-                                        <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-                                    </RecipeDialog>
-                                    <Button variant="ghost" size="icon" onClick={() => handleDelete(recipe.id)}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            </div>
-                            <CardTitle className="font-headline">{recipe.name}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex-grow">
-                            <p className="text-sm text-muted-foreground line-clamp-3">{recipe.description}</p>
-                        </CardContent>
-                        <CardFooter>
-                            <Button asChild variant="link" className="px-0">
-                                <Link href={`/recipes/${recipe.id}`}>View Details &rarr;</Link>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ))}
-            </div>
-        </CardContent>
-      </Card>
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          <Link href={`/recipes/${recipe.id}`} className="hover:underline">
+                            {recipe.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm line-clamp-2">
+                          {recipe.description}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                                <span className="sr-only">More actions</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link href={`/recipes/${recipe.id}`}>View Details</Link>
+                              </DropdownMenuItem>
+                              <RecipeDialog recipe={recipe} onSave={handleSave}>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                  Edit Recipe
+                                </DropdownMenuItem>
+                              </RecipeDialog>
+                              <DropdownMenuItem onClick={() => handleDelete(recipe.id)} className="text-destructive">
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
     </MainLayout>
   );
 }
-
-    
