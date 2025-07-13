@@ -184,7 +184,7 @@ export default function IngredientsPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Ingredient Management</CardTitle>
+            <CardTitle>Ingredient Master</CardTitle>
             <CardDescription>
               Manage all ingredients and their categories.
             </CardDescription>

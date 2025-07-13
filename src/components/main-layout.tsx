@@ -52,7 +52,7 @@ const adminMenuItems = [
     { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
     { href: '/admin/recipe-categories', icon: Bookmark, label: 'Recipe Categories' },
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
-    { href: '/admin/ingredients', icon: Carrot, label: 'Ingredients' },
+    { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
 ]
 
