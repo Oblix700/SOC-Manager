@@ -76,4 +76,6 @@ export interface IngredientAdmin {
 export interface Course {
     id: string;
     name: string;
+    programManagerId: string;
+    facilitatorIds: string[];
 }

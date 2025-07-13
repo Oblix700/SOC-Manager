@@ -1,20 +1,312 @@
+
+"use client";
+
+import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { allCourses, allPersonnel } from '@/lib/data';
+import type { Course, Personnel } from '@/lib/types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+const courseSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Course name is required.'),
+  programManagerId: z.string().min(1, 'Program Manager is required.'),
+  facilitatorIds: z.array(z.string()).min(1, 'At least one facilitator is required.'),
+});
+
+type CourseFormValues = z.infer<typeof courseSchema>;
+
+const programManagers = allPersonnel.filter(p => p.role === 'Program Manager');
+const facilitators = allPersonnel.filter(p => p.role === 'Facilitator');
+
+const getPersonnelName = (id: string) => {
+  const person = allPersonnel.find(p => p.id === id);
+  return person ? `${person.rank} ${person.initials} ${person.surname}` : 'Unknown';
+}
+
+function CourseDialog({
+  course,
+  onSave,
+  children,
+}: {
+  course?: Course;
+  onSave: (data: Course) => void;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const form = useForm<CourseFormValues>({
+    resolver: zodResolver(courseSchema),
+    defaultValues: course || {
+      name: '',
+      programManagerId: '',
+      facilitatorIds: [],
+    },
+  });
+
+  const onSubmit = (data: CourseFormValues) => {
+    const id = course?.id || `new-${Date.now()}`;
+    onSave({ ...data, id });
+    setIsOpen(false);
+    form.reset();
+  };
+  
+  React.useEffect(() => {
+    if (isOpen) {
+      form.reset(course || {
+        name: '',
+        programManagerId: '',
+        facilitatorIds: [],
+      });
+    }
+  }, [isOpen, course, form]);
+
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{course ? 'Edit' : 'Add'} Course</DialogTitle>
+          <DialogDescription>
+            {course ? 'Update the details of the course.' : 'Add a new course to the list.'}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Course Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="programManagerId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Program Manager</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a manager" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {programManagers.map((manager) => (
+                        <SelectItem key={manager.id} value={manager.id}>
+                          {`${manager.rank} ${manager.initials} ${manager.surname}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="facilitatorIds"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Facilitators</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button variant="outline" role="combobox" className="w-full justify-between">
+                            <span className="truncate">
+                                {field.value?.length > 0 
+                                ? `${field.value.length} selected`
+                                : "Select facilitators"}
+                            </span>
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-full p-0">
+                        <ScrollArea className="h-48">
+                            {facilitators.map((facilitator) => (
+                                <FormField
+                                    key={facilitator.id}
+                                    control={form.control}
+                                    name="facilitatorIds"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={facilitator.id}
+                                            className="flex flex-row items-center space-x-3 space-y-0 p-2"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(facilitator.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...field.value, facilitator.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== facilitator.id
+                                                        )
+                                                    )
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="text-sm font-normal">
+                                                {`${facilitator.rank} ${facilitator.initials} ${facilitator.surname}`}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                />
+                             ))}
+                        </ScrollArea>
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function CoursesPage() {
+  const [courseList, setCourseList] = React.useState<Course[]>(allCourses);
+
+  const handleSave = (course: Course) => {
+    const isEditing = courseList.some(c => c.id === course.id);
+    if (isEditing) {
+      setCourseList(courseList.map(c => c.id === course.id ? course : c));
+    } else {
+      setCourseList([...courseList, course]);
+    }
+  }
+
+  const handleDelete = (id: string) => {
+    if(window.confirm('Are you sure you want to delete this course?')) {
+      setCourseList(courseList.filter(c => c.id !== id));
+    }
+  }
+
   return (
     <MainLayout>
-      <div className="flex flex-col gap-8">
-        <Card>
-          <CardHeader>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
             <CardTitle>Course Management</CardTitle>
-            <CardDescription>Manage the different types of courses offered.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Course management interface will be here.</p>
-          </CardContent>
-        </Card>
-      </div>
+            <CardDescription>
+              Manage courses and assign personnel.
+            </CardDescription>
+          </div>
+          <CourseDialog onSave={handleSave}>
+            <Button>
+              <PlusCircle className="mr-2" />
+              Add Course
+            </Button>
+          </CourseDialog>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Course Name</TableHead>
+                <TableHead>Program Manager</TableHead>
+                <TableHead>Facilitators</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {courseList.map((course) => (
+                <TableRow key={course.id}>
+                  <TableCell className="font-medium">{course.name}</TableCell>
+                  <TableCell>{getPersonnelName(course.programManagerId)}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {course.facilitatorIds.map(id => (
+                        <Badge key={id} variant="secondary">{getPersonnelName(id)}</Badge>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <CourseDialog course={course} onSave={handleSave}>
+                       <Button variant="ghost" size="icon">
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </CourseDialog>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(course.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </MainLayout>
   );
 }

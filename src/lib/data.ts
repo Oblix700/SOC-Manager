@@ -167,10 +167,10 @@ export const allIngredients: IngredientAdmin[] = [
 ];
 
 export const allCourses: Course[] = [
-    { id: '1', name: 'Culinary Arts Basics' },
-    { id: '2', name: 'Advanced Pastry' },
-    { id: '3', name: 'International Cuisine' },
-    { id: '4', name: 'Farm to Table' },
-    { id: '5', name: 'Molecular Gastronomy' },
-    { id: '6', name: 'Sourdough Baking' },
+    { id: '1', name: 'Culinary Arts Basics', programManagerId: '9', facilitatorIds: ['4', '5'] },
+    { id: '2', name: 'Advanced Pastry', programManagerId: '10', facilitatorIds: ['6', '7'] },
+    { id: '3', name: 'International Cuisine', programManagerId: '11', facilitatorIds: ['8', '4'] },
+    { id: '4', name: 'Farm to Table', programManagerId: '12', facilitatorIds: ['5', '6'] },
+    { id: '5', name: 'Molecular Gastronomy', programManagerId: '13', facilitatorIds: ['7', '8'] },
+    { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
