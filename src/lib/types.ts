@@ -52,6 +52,11 @@ export interface UnitOfMeasure {
     abbreviation: UOM;
 }
 
+export interface RecipeCategory {
+    id: string;
+    name: string;
+}
+
 export interface IngredientCategory {
     id: string;
     name: string;

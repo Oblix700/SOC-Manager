@@ -15,7 +15,8 @@ import {
   Ruler,
   ClipboardPen,
   School,
-  ChevronDown
+  ChevronDown,
+  Bookmark
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -48,6 +49,7 @@ const menuItems = [
 const adminMenuItems = [
     { href: '/admin/personnel', icon: Users, label: 'Personnel' },
     { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
+    { href: '/admin/recipe-categories', icon: Bookmark, label: 'Recipe Categories' },
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
 ]

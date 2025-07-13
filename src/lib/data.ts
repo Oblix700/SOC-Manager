@@ -1,4 +1,4 @@
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course } from './types';
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory } from './types';
 
 export const recentRecipes: Recipe[] = [
   {
@@ -89,6 +89,14 @@ export const allUOMs: UnitOfMeasure[] = [
     { id: '4', name: 'Milliliter', abbreviation: 'ml' },
     { id: '5', name: 'Each', abbreviation: 'each' },
     { id: '6', name: 'Pieces', abbreviation: 'pcs' },
+];
+
+export const allRecipeCategories: RecipeCategory[] = [
+    { id: '1', name: 'Appetizer' },
+    { id: '2', name: 'Main Course' },
+    { id: '3', name: 'Dessert' },
+    { id: '4', name: 'Salad' },
+    { id: '5', name: 'Soup' },
 ];
 
 export const allIngredientCategories: IngredientCategory[] = [
