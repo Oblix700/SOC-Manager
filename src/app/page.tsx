@@ -1,3 +1,4 @@
+
 import {
   AlertTriangle,
   BookOpen,
@@ -115,7 +116,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <div className="p-1">
-                    <Badge variant="secondary" className="mt-4">{recipe.category}</Badge>
+                    <Badge variant="secondary" className="mt-4">{recipe.category.name}</Badge>
                     <h3 className="mt-2 font-headline text-lg font-semibold">{recipe.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{recipe.description}</p>
                     <Button asChild variant="link" className="px-0 pt-2">

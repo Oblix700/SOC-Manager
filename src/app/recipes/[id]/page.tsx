@@ -1,6 +1,7 @@
 
+
 import { MainLayout } from '@/components/main-layout';
-import { allRecipes } from '@/lib/data';
+import { allIngredients, allRecipes } from '@/lib/data';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
@@ -19,9 +20,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChefHat, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function RecipePage({ params }: { params: { id: string } }) {
   const recipe = allRecipes.find((r) => r.id === params.id);
@@ -29,6 +31,14 @@ export default function RecipePage({ params }: { params: { id: string } }) {
   if (!recipe) {
     notFound();
   }
+  
+  const getIngredientName = (id: string, type: 'ingredient' | 'recipe') => {
+    if (type === 'ingredient') {
+      return allIngredients.find(i => i.id === id)?.name;
+    }
+    return allRecipes.find(r => r.id === id)?.name;
+  };
+
 
   return (
     <MainLayout>
@@ -55,7 +65,7 @@ export default function RecipePage({ params }: { params: { id: string } }) {
                 />
               </div>
               <div className="w-full md:w-2/3">
-                <Badge variant="secondary">{recipe.category}</Badge>
+                <Badge variant="secondary">{recipe.category.name}</Badge>
                 <CardTitle className="mt-2 font-headline text-4xl">{recipe.name}</CardTitle>
                 <CardDescription className="mt-4 text-base">{recipe.description}</CardDescription>
               </div>
@@ -66,15 +76,24 @@ export default function RecipePage({ params }: { params: { id: string } }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Ingredient</TableHead>
+                  <TableHead className="w-[100px]">Type</TableHead>
+                  <TableHead>Name</TableHead>
                   <TableHead>Quantity</TableHead>
                   <TableHead>Unit</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recipe.ingredients.map((ingredient) => (
-                  <TableRow key={ingredient.id}>
-                    <TableCell className="font-medium">{ingredient.name}</TableCell>
+                {recipe.ingredients.map((ingredient, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Badge variant={ingredient.type === 'recipe' ? 'default' : 'secondary'} className="gap-1">
+                        {ingredient.type === 'recipe' ? <ChefHat className="h-3.5 w-3.5"/> : <Leaf className="h-3.5 w-3.5" />}
+                        {ingredient.type.charAt(0).toUpperCase() + ingredient.type.slice(1)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {getIngredientName(ingredient.id, ingredient.type) || 'Unknown'}
+                    </TableCell>
                     <TableCell>{ingredient.quantity}</TableCell>
                     <TableCell>{ingredient.uom}</TableCell>
                   </TableRow>
@@ -87,3 +106,5 @@ export default function RecipePage({ params }: { params: { id: string } }) {
     </MainLayout>
   );
 }
+
+    

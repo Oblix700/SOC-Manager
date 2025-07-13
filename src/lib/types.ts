@@ -1,14 +1,11 @@
+
 export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt';
 
-export interface Ingredient {
-  id: string;
-  name: string;
-  uom: UOM;
-  category?: string;
-}
-
-export interface RecipeIngredient extends Ingredient {
+export interface RecipeIngredient {
+  id: string; // Refers to either an IngredientAdmin id or a Recipe id
+  type: 'ingredient' | 'recipe';
   quantity: number;
+  uom: UOM | (string & {});
 }
 
 export interface Recipe {
@@ -16,14 +13,18 @@ export interface Recipe {
   name: string;
   description: string;
   imageUrl: string;
-  category: string;
+  category: RecipeCategory;
   ingredients: RecipeIngredient[];
 }
 
-export interface StockItem extends Ingredient {
+export interface StockItem {
+  id: string;
+  name: string;
+  uom: UOM | (string & {});
   stock: number;
   reorderLevel: number;
   supplier: string;
+  category: string;
 }
 
 export interface DemandRequest {
@@ -79,3 +80,5 @@ export interface Course {
     programManagerId: string;
     facilitatorIds: string[];
 }
+
+    
