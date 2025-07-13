@@ -50,7 +50,7 @@ import type { IngredientAdmin } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Search } from 'lucide-react';
 
 const ingredientSchema = z.object({
   id: z.string().optional(),
@@ -159,6 +159,8 @@ function IngredientDialog({
 
 export default function IngredientsPage() {
   const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [categoryFilter, setCategoryFilter] = React.useState('all');
 
   const handleSave = (ingredient: IngredientAdmin) => {
     const isEditing = ingredientList.some(i => i.id === ingredient.id);
@@ -184,23 +186,59 @@ export default function IngredientsPage() {
       )
     );
   };
+  
+  const filteredIngredients = React.useMemo(() => {
+    return ingredientList
+      .filter(ingredient => 
+        ingredient.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .filter(ingredient => 
+        categoryFilter === 'all' || ingredient.categoryId === categoryFilter
+      );
+  }, [ingredientList, searchTerm, categoryFilter]);
+
 
   return (
     <MainLayout>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Ingredient Master</CardTitle>
-            <CardDescription>
-              Manage all ingredients and their categories.
-            </CardDescription>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <CardTitle>Ingredient Master</CardTitle>
+              <CardDescription>
+                Manage all ingredients and their categories.
+              </CardDescription>
+            </div>
+            <IngredientDialog onSave={handleSave}>
+              <Button>
+                <PlusCircle className="mr-2" />
+                Add Ingredient
+              </Button>
+            </IngredientDialog>
           </div>
-          <IngredientDialog onSave={handleSave}>
-            <Button>
-              <PlusCircle className="mr-2" />
-              Add Ingredient
-            </Button>
-          </IngredientDialog>
+          <div className="mt-4 flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search by ingredient name..."
+                className="pl-8 sm:w-full"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="sm:w-[280px]">
+                <SelectValue placeholder="Filter by category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {allIngredientCategories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -212,7 +250,7 @@ export default function IngredientsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {ingredientList.map((ingredient) => (
+              {filteredIngredients.map((ingredient) => (
                 <TableRow key={ingredient.id}>
                   <TableCell className="font-medium">{ingredient.name}</TableCell>
                   <TableCell>
@@ -220,7 +258,7 @@ export default function IngredientsPage() {
                       value={ingredient.categoryId} 
                       onValueChange={(newCategoryId) => handleCategoryChange(ingredient.id, newCategoryId)}
                     >
-                      <SelectTrigger className="w-[280px]">
+                      <SelectTrigger className="w-full md:w-[280px]">
                         <SelectValue placeholder="Select a category" />
                       </SelectTrigger>
                       <SelectContent>
