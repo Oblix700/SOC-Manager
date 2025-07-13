@@ -50,7 +50,7 @@ export function Header() {
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
             <Avatar>
-              <AvatarImage src="https://placehold.co/32x32" alt="User avatar"/>
+              <AvatarImage src="https://placehold.co/32x32.png" alt="User avatar"/>
               <AvatarFallback>CI</AvatarFallback>
             </Avatar>
           </Button>

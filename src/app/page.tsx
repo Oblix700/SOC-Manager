@@ -84,11 +84,11 @@ export default function Dashboard() {
               <ShoppingCart className="h-4 w-4 text-primary-foreground" />
             </CardHeader>
             <CardContent>
-              <Link href="/shopping-list">
-                <Button variant="secondary" className="w-full">
+              <Button asChild variant="secondary" className="w-full">
+                <Link href="/shopping-list">
                   Generate List
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -118,7 +118,9 @@ export default function Dashboard() {
                     <Badge variant="secondary" className="mt-4">{recipe.category}</Badge>
                     <h3 className="mt-2 font-headline text-lg font-semibold">{recipe.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{recipe.description}</p>
-                    <Button variant="link" className="px-0 pt-2">View Recipe →</Button>
+                    <Button asChild variant="link" className="px-0 pt-2">
+                      <Link href={`/recipes/${recipe.id}`}>View Recipe →</Link>
+                    </Button>
                   </div>
                 </div>
               ))}
