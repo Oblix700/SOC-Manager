@@ -54,7 +54,7 @@ export interface Personnel {
 export interface UnitOfMeasure {
     id: string;
     name: string;
-    abbreviation: UOM;
+    abbreviation: UOM | (string & {});
 }
 
 export interface RecipeCategory {
