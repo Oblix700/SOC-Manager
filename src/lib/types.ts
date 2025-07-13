@@ -1,5 +1,6 @@
 
-export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt';
+
+export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt' | 'cube' | 'bag' | 'jar' | 'leaves' | 'punnet' | 'stalk';
 
 export interface RecipeIngredient {
   id: string; // Refers to either an IngredientAdmin id or a Recipe id
@@ -68,10 +69,17 @@ export interface IngredientCategory {
     name: string;
 }
 
+export interface PackSize {
+    size: number;
+    uom: UOM | (string & {});
+    remarks?: string;
+}
+
 export interface IngredientAdmin {
     id: string;
     name: string;
     categoryId: string;
+    packSizes?: PackSize[];
 }
 
 export interface Course {
@@ -80,5 +88,3 @@ export interface Course {
     programManagerId: string;
     facilitatorIds: string[];
 }
-
-    
