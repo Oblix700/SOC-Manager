@@ -487,7 +487,7 @@ export const allRecipes: Recipe[] = [
     {
         id: '15', name: 'Caramelised Sweet Potato', description: 'A sweet and savory side dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            { id: '301', type: 'ingredient', quantity: 0.11, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.058, uom: 'g' }, { id: '302', type: 'ingredient', quantity: 0.7, uom: 'ml' },
+            { id: '301', type: 'ingredient', quantity: 0.11, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.058, uom: 'g' }, { id: '239', type: 'ingredient', quantity: 0.7, uom: 'ml' },
             { id: '146', type: 'ingredient', quantity: 0.228, uom: 'g' }
         ]
     },
@@ -495,7 +495,7 @@ export const allRecipes: Recipe[] = [
         id: '16', name: 'Spinach And Feta Quiche', description: 'A classic savory tart.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
             { id: '227', type: 'ingredient', quantity: 0.012, uom: 'g' },
-            { id: '65', type: 'ingredient', quantity: 0.125, uom: 'g' },
+            { id: '65', type: 'ingredient', quantity: 0.25, uom: 'g' },
             { id: '41', type: 'ingredient', quantity: 0.2, uom: 'g' },
             { id: '15', type: 'ingredient', quantity: 0.001, uom: 'g' },
             { id: '25', type: 'ingredient', quantity: 0.1, uom: 'g' },
@@ -620,7 +620,7 @@ export const allRecipes: Recipe[] = [
         ingredients: [
             { id: '309', type: 'ingredient', quantity: 0.03, uom: 'ml' }, { id: '229', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '251', type: 'ingredient', quantity: 0.3, uom: 'g' },
             { id: '15', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '57', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '297', type: 'ingredient', quantity: 0.025, uom: 'g' },
-            { id: '252', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '302', type: 'ingredient', quantity: 0.02, uom: 'ml' }, { id: '253', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '252', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '239', type: 'ingredient', quantity: 0.02, uom: 'ml' }, { id: '253', type: 'ingredient', quantity: 0.25, uom: 'g' },
             { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }
         ]
     },
@@ -1179,5 +1179,6 @@ export const allCourses: Course[] = [
     { id: '5', name: 'Molecular Gastronomy', programManagerId: '13', facilitatorIds: ['7', '8'] },
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
+
 
 
