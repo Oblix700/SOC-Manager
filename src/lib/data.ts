@@ -47,6 +47,18 @@ export const allIngredients: IngredientAdmin[] = [
     { id: '26', name: 'Parmesan Cheese', categoryId: '8', packSizes: [{ size: 200, uom: 'g', remarks: '200g block' }, { size: 1, uom: 'kg', remarks: '1kg block' }, { size: 2, uom: 'kg', remarks: '2kg block (jobber)' }] },
     { id: '27', name: 'Dark Chocolate', categoryId: '20', packSizes: [{ size: 100, uom: 'g', remarks: '100g bar' }, { size: 200, uom: 'g', remarks: '200g block' }, { size: 5, uom: 'kg', remarks: '5kg couverture (B2B)' }] },
     { id: '28', name: 'Flour', categoryId: '20', packSizes: [{ size: 1, uom: 'kg', remarks: '1kg bag' }, { size: 10, uom: 'kg', remarks: '10kg bulk sack' }] },
+    { id: '29', name: 'Fresh Thyme', categoryId: '21' },
+    { id: '30', name: 'Black Pepper', categoryId: '21' },
+    { id: '31', name: 'Onion', categoryId: '14' },
+    { id: '32', name: 'Lasagne Sheets', categoryId: '13' },
+    { id: '33', name: 'Milk', categoryId: '7' },
+    { id: '34', name: 'Nutmeg', categoryId: '21' },
+    { id: '35', name: 'Beef Stock', categoryId: '10' },
+    { id: '36', name: 'Gruyère Cheese', categoryId: '8' },
+    { id: '37', name: 'Cream', categoryId: '7' },
+    { id: '38', name: 'Vanilla Pod', categoryId: '21' },
+    { id: '39', name: 'Caster Sugar', categoryId: '10' },
+
 ];
 
 export const allRecipes: Recipe[] = [
@@ -54,7 +66,7 @@ export const allRecipes: Recipe[] = [
     id: '1',
     name: 'Classic Tomato Bruschetta',
     description: 'A timeless Italian appetizer featuring fresh tomatoes, garlic, basil, and a hint of balsamic glaze on toasted bread.',
-    category: allRecipeCategories[0],
+    category: allRecipeCategories.find(c => c.id === '1')!,
     ingredients: [
       { id: '16', type: 'ingredient', quantity: 500, uom: 'g' },
       { id: '17', type: 'ingredient', quantity: 1, uom: 'pcs' },
@@ -67,7 +79,7 @@ export const allRecipes: Recipe[] = [
     id: '2',
     name: 'Lemon Herb Roasted Chicken',
     description: 'Juicy and tender roasted chicken infused with the bright flavors of lemon, rosemary, and thyme.',
-    category: allRecipeCategories[3],
+    category: allRecipeCategories.find(c => c.id === '4')!,
     ingredients: [
       { id: '20', type: 'ingredient', quantity: 1, uom: 'pcs'},
       { id: '21', type: 'ingredient', quantity: 2, uom: 'pcs'},
@@ -80,7 +92,7 @@ export const allRecipes: Recipe[] = [
     id: '3',
     name: 'Creamy Mushroom Risotto',
     description: 'A rich and velvety risotto with sautéed mushrooms, Parmesan cheese, and a touch of white wine.',
-    category: allRecipeCategories[8],
+    category: allRecipeCategories.find(c => c.id === '9')!,
     ingredients: [
       { id: '24', type: 'ingredient', quantity: 300, uom: 'g' },
       { id: '25', type: 'ingredient', quantity: 250, uom: 'g' },
@@ -92,7 +104,7 @@ export const allRecipes: Recipe[] = [
     id: '4',
     name: 'Decadent Chocolate Lava Cake',
     description: 'A rich chocolate cake with a gooey, molten center, served warm with a dusting of powdered sugar.',
-    category: allRecipeCategories[12],
+    category: allRecipeCategories.find(c => c.id === '13')!,
     ingredients: [
       { id: '27', type: 'ingredient', quantity: 200, uom: 'g' },
       { id: '6', type: 'ingredient', quantity: 100, uom: 'g' },
@@ -100,6 +112,79 @@ export const allRecipes: Recipe[] = [
       { id: '28', type: 'ingredient', quantity: 50, uom: 'g' },
     ],
     courseIds: ['2', '5'],
+  },
+  {
+    id: '5',
+    name: 'Béchamel Sauce',
+    description: 'A classic white sauce, fundamental to many dishes like lasagne and gratins.',
+    category: allRecipeCategories.find(c => c.id === '10')!,
+    ingredients: [
+      { id: '33', type: 'ingredient', quantity: 500, uom: 'ml' },
+      { id: '6', type: 'ingredient', quantity: 40, uom: 'g' },
+      { id: '28', type: 'ingredient', quantity: 40, uom: 'g' },
+      { id: '34', type: 'ingredient', quantity: 1, uom: 'pcs' },
+    ],
+    courseIds: ['2'],
+  },
+  {
+    id: '6',
+    name: 'Roast Chicken',
+    description: 'A succulent whole roast chicken with lemon and garlic.',
+    category: allRecipeCategories.find(c => c.id === '4')!,
+    ingredients: [
+        { id: '20', type: 'ingredient', quantity: 1.5, uom: 'kg' },
+        { id: '21', type: 'ingredient', quantity: 2, uom: 'each' },
+        { id: '18', type: 'ingredient', quantity: 1, uom: 'each' },
+        { id: '23', type: 'ingredient', quantity: 50, uom: 'ml' },
+        { id: '29', type: 'ingredient', quantity: 1, uom: 'each' },
+        { id: '15', type: 'ingredient', quantity: 5, uom: 'g' },
+        { id: '30', type: 'ingredient', quantity: 5, uom: 'g' },
+    ],
+    courseIds: ['2'],
+  },
+  {
+    id: '7',
+    name: 'Classic Beef Lasagne',
+    description: 'Layered pasta with a rich beef ragu and creamy béchamel sauce.',
+    category: allRecipeCategories.find(c => c.id === '4')!,
+    ingredients: [
+        { id: '4', type: 'ingredient', quantity: 500, uom: 'g' },
+        { id: '31', type: 'ingredient', quantity: 1, uom: 'each' },
+        { id: '18', type: 'ingredient', quantity: 2, uom: 'each' },
+        { id: '16', type: 'ingredient', quantity: 800, uom: 'g' },
+        { id: '32', type: 'ingredient', quantity: 250, uom: 'g' },
+        { id: '26', type: 'ingredient', quantity: 50, uom: 'g' },
+        { id: '5', type: 'recipe', quantity: 1, uom: 'each' },
+    ],
+    courseIds: ['2'],
+  },
+  {
+    id: '8',
+    name: 'French Onion Soup',
+    description: 'A classic, hearty soup with caramelized onions, beef broth, and a melted Gruyère cheese toast.',
+    category: allRecipeCategories.find(c => c.id === '2')!,
+    ingredients: [
+        { id: '31', type: 'ingredient', quantity: 1, uom: 'kg' },
+        { id: '35', type: 'ingredient', quantity: 1, uom: 'lt' },
+        { id: '6', type: 'ingredient', quantity: 50, uom: 'g' },
+        { id: '28', type: 'ingredient', quantity: 1, uom: 'each' },
+        { id: '17', type: 'ingredient', quantity: 4, uom: 'each' },
+        { id: '36', type: 'ingredient', quantity: 100, uom: 'g' },
+    ],
+    courseIds: ['2'],
+  },
+  {
+    id: '9',
+    name: 'Crème Brûlée',
+    description: 'A rich custard base topped with a layer of hardened caramelized sugar.',
+    category: allRecipeCategories.find(c => c.id === '13')!,
+    ingredients: [
+        { id: '37', type: 'ingredient', quantity: 500, uom: 'ml' },
+        { id: '38', type: 'ingredient', quantity: 1, uom: 'each' },
+        { id: '1', type: 'ingredient', quantity: 5, uom: 'each' },
+        { id: '39', type: 'ingredient', quantity: 50, uom: 'g' },
+    ],
+    courseIds: ['2'],
   },
 ];
 
@@ -186,3 +271,4 @@ export const allCourses: Course[] = [
     { id: '5', name: 'Molecular Gastronomy', programManagerId: '13', facilitatorIds: ['7', '8'] },
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
+
