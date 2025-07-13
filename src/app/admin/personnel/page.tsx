@@ -1,3 +1,7 @@
+
+"use client";
+
+import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
 import {
   Card,
@@ -14,33 +18,265 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { allPersonnel } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { allPersonnel, ranks, roles } from '@/lib/data';
+import type { Personnel } from '@/lib/types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+
+const personnelSchema = z.object({
+  id: z.string().optional(),
+  forceNumber: z.string().min(1, 'Force Number is required.'),
+  rank: z.string().min(1, 'Rank is required.'),
+  initials: z.string().min(1, 'Initials are required.'),
+  surname: z.string().min(1, 'Surname is required.'),
+  role: z.string().min(1, 'Role is required.'),
+});
+
+type PersonnelFormValues = z.infer<typeof personnelSchema>;
+
+function PersonnelDialog({
+  person,
+  onSave,
+  children,
+}: {
+  person?: Personnel;
+  onSave: (data: Personnel) => void;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const form = useForm<PersonnelFormValues>({
+    resolver: zodResolver(personnelSchema),
+    defaultValues: person || {
+      forceNumber: '',
+      rank: '',
+      initials: '',
+      surname: '',
+      role: '',
+    },
+  });
+
+  const onSubmit = (data: PersonnelFormValues) => {
+    const id = person?.id || `new-${Date.now()}`;
+    onSave({ ...data, id });
+    setIsOpen(false);
+    form.reset();
+  };
+  
+  React.useEffect(() => {
+    if (isOpen) {
+      form.reset(person || {
+        forceNumber: '',
+        rank: '',
+        initials: '',
+        surname: '',
+        role: '',
+      });
+    }
+  }, [isOpen, person, form]);
+
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{person ? 'Edit' : 'Add'} Personnel</DialogTitle>
+          <DialogDescription>
+            {person ? 'Update the details of the personnel.' : 'Add a new member to the personnel list.'}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+            <FormField
+              control={form.control}
+              name="forceNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Force Number</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="rank"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Rank</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a rank" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {ranks.map((rank) => (
+                        <SelectItem key={rank} value={rank}>{rank}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="initials"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Initials</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="surname"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Surname</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Role</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {roles.map((role) => (
+                        <SelectItem key={role} value={role}>{role}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function PersonnelPage() {
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(allPersonnel);
+
+  const handleSave = (person: Personnel) => {
+    const isEditing = personnelList.some(p => p.id === person.id);
+    if (isEditing) {
+      setPersonnelList(personnelList.map(p => p.id === person.id ? person : p));
+    } else {
+      setPersonnelList([...personnelList, person]);
+    }
+  }
+
+  const handleDelete = (id: string) => {
+    if(window.confirm('Are you sure you want to delete this person?')) {
+      setPersonnelList(personnelList.filter(p => p.id !== id));
+    }
+  }
+
   return (
     <MainLayout>
       <Card>
-        <CardHeader>
-          <CardTitle>Personnel Management</CardTitle>
-          <CardDescription>
-            Manage all personnel in the system.
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Personnel Management</CardTitle>
+            <CardDescription>
+              Manage all personnel in the system.
+            </CardDescription>
+          </div>
+          <PersonnelDialog onSave={handleSave}>
+            <Button>
+              <PlusCircle className="mr-2" />
+              Add Personnel
+            </Button>
+          </PersonnelDialog>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
                 <TableHead>Force Number</TableHead>
+                <TableHead>Rank</TableHead>
+                <TableHead>Initials & Surname</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {allPersonnel.map((person) => (
+              {personnelList.map((person) => (
                 <TableRow key={person.id}>
-                  <TableCell className="font-medium">{person.name}</TableCell>
                   <TableCell>{person.forceNumber}</TableCell>
+                  <TableCell>{person.rank}</TableCell>
+                  <TableCell className="font-medium">{`${person.initials} ${person.surname}`}</TableCell>
                   <TableCell>{person.role}</TableCell>
+                  <TableCell className="text-right">
+                    <PersonnelDialog person={person} onSave={handleSave}>
+                       <Button variant="ghost" size="icon">
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </PersonnelDialog>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

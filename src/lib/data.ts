@@ -1,4 +1,4 @@
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory } from './types';
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank } from './types';
 
 export const recentRecipes: Recipe[] = [
   {
@@ -74,21 +74,24 @@ export const allStockItems: StockItem[] = [
     { id: '9', name: 'Onions', uom: 'kg', stock: 7, reorderLevel: 5, supplier: 'Fresh Farms', category: 'Produce' },
 ]
 
+export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
+export const ranks: Rank[] = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof'];
+
 export const allPersonnel: Personnel[] = [
-    { id: '1', name: 'Alex Ryder', role: 'Developer', forceNumber: 'FN001' },
-    { id: '2', name: 'Brenda Smith', role: 'Main Admin', forceNumber: 'FN002' },
-    { id: '3', name: 'Charles Xavier', role: 'Principal', forceNumber: 'FN003' },
-    { id: '4', name: 'Diana Prince', role: 'Facilitator', forceNumber: 'FN101' },
-    { id: '5', name: 'Ethan Hunt', role: 'Facilitator', forceNumber: 'FN102' },
-    { id: '6', name: 'Fiona Glenanne', role: 'Facilitator', forceNumber: 'FN103' },
-    { id: '7', name: 'George Kirk', role: 'Facilitator', forceNumber: 'FN104' },
-    { id: '8', name: 'Helen Troy', role: 'Facilitator', forceNumber: 'FN105' },
-    { id: '9', name: 'Ian Malcolm', role: 'Program Manager', forceNumber: 'FN201' },
-    { id: '10', name: 'Jane Foster', role: 'Program Manager', forceNumber: 'FN202' },
-    { id: '11', name: 'Kyle Reese', role: 'Program Manager', forceNumber: 'FN203' },
-    { id: '12', name: 'Lara Croft', role: 'Program Manager', forceNumber: 'FN204' },
-    { id: '13', name: 'Maximus Decimus', role: 'Program Manager', forceNumber: 'FN205' },
-    { id: '14', name: 'Neo Anderson', role: 'Program Manager', forceNumber: 'FN206' },
+    { id: '1', forceNumber: 'FN001', rank: 'Mr', initials: 'A', surname: 'Ryder', role: 'Developer' },
+    { id: '2', forceNumber: 'FN002', rank: 'Mrs', initials: 'B', surname: 'Smith', role: 'Main Admin' },
+    { id: '3', forceNumber: 'FN003', rank: 'Prof', initials: 'C', surname: 'Xavier', role: 'Principal' },
+    { id: '4', forceNumber: 'FN101', rank: 'Ms', initials: 'D', surname: 'Prince', role: 'Facilitator' },
+    { id: '5', forceNumber: 'FN102', rank: 'Mr', initials: 'E', surname: 'Hunt', role: 'Facilitator' },
+    { id: '6', forceNumber: 'FN103', rank: 'Ms', initials: 'F', surname: 'Glenanne', role: 'Facilitator' },
+    { id: '7', forceNumber: 'FN104', rank: 'Mr', initials: 'G', surname: 'Kirk', role: 'Facilitator' },
+    { id: '8', forceNumber: 'FN105', rank: 'Ms', initials: 'H', surname: 'Troy', role: 'Facilitator' },
+    { id: '9', forceNumber: 'FN201', rank: 'Dr', initials: 'I', surname: 'Malcolm', role: 'Program Manager' },
+    { id: '10', forceNumber: 'FN202', rank: 'Dr', initials: 'J', surname: 'Foster', role: 'Program Manager' },
+    { id: '11', forceNumber: 'FN203', rank: 'Mr', initials: 'K', surname: 'Reese', role: 'Program Manager' },
+    { id: '12', forceNumber: 'FN204', rank: 'Ms', initials: 'L', surname: 'Croft', role: 'Program Manager' },
+    { id: '13', forceNumber: 'FN205', rank: 'Mr', initials: 'M D', surname: 'Maximus', role: 'Program Manager' },
+    { id: '14', forceNumber: 'FN206', rank: 'Mr', initials: 'N', surname: 'Anderson', role: 'Program Manager' },
 ];
 
 export const allUOMs: UnitOfMeasure[] = [
