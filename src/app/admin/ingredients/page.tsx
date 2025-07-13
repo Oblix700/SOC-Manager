@@ -158,22 +158,45 @@ function IngredientDialog({
 
 
 export default function IngredientsPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [categoryFilter, setCategoryFilter] = React.useState('all');
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedIngredients = localStorage.getItem('ingredients');
+      if (storedIngredients) {
+        setIngredientList(JSON.parse(storedIngredients));
+      } else {
+        setIngredientList(allIngredients);
+      }
+    } catch (error) {
+      console.error("Failed to parse ingredients from localStorage", error);
+      setIngredientList(allIngredients);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('ingredients', JSON.stringify(ingredientList));
+    }
+  }, [ingredientList, isLoaded]);
 
   const handleSave = (ingredient: IngredientAdmin) => {
-    const isEditing = ingredientList.some(i => i.id === ingredient.id);
-    if (isEditing) {
-      setIngredientList(ingredientList.map(i => i.id === ingredient.id ? ingredient : i));
-    } else {
-      setIngredientList([...ingredientList, ingredient]);
-    }
+    setIngredientList(prevList => {
+      const isEditing = prevList.some(i => i.id === ingredient.id);
+      if (isEditing) {
+        return prevList.map(i => i.id === ingredient.id ? ingredient : i);
+      }
+      return [...prevList, ingredient];
+    });
   };
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this ingredient?')) {
-      setIngredientList(ingredientList.filter(i => i.id !== id));
+      setIngredientList(prevList => prevList.filter(i => i.id !== id));
     }
   };
 
@@ -197,6 +220,9 @@ export default function IngredientsPage() {
       );
   }, [ingredientList, searchTerm, categoryFilter]);
 
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>
