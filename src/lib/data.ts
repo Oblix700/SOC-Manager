@@ -1,4 +1,4 @@
-import type { Recipe, StockItem } from './types';
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course } from './types';
 
 export const recentRecipes: Recipe[] = [
   {
@@ -8,10 +8,10 @@ export const recentRecipes: Recipe[] = [
     imageUrl: 'https://placehold.co/400x250.png',
     category: 'Appetizer',
     ingredients: [
-      { id: '1', name: 'Tomatoes', quantity: 500, uom: 'g' },
-      { id: '2', name: 'Baguette', quantity: 1, uom: 'pcs' },
-      { id: '3', name: 'Garlic', quantity: 2, uom: 'pcs' },
-      { id: '4', name: 'Basil', quantity: 20, uom: 'g' },
+      { id: '1', name: 'Tomatoes', quantity: 500, uom: 'g', category: 'Produce' },
+      { id: '2', name: 'Baguette', quantity: 1, uom: 'pcs', category: 'Bakery' },
+      { id: '3', name: 'Garlic', quantity: 2, uom: 'pcs', category: 'Produce' },
+      { id: '4', name: 'Basil', quantity: 20, uom: 'g', category: 'Produce' },
     ],
   },
   {
@@ -21,10 +21,10 @@ export const recentRecipes: Recipe[] = [
     imageUrl: 'https://placehold.co/400x250.png',
     category: 'Main Course',
     ingredients: [
-      { id: '5', name: 'Whole Chicken', quantity: 1, uom: 'pcs' },
-      { id: '6', name: 'Lemon', quantity: 2, uom: 'pcs' },
-      { id: '7', name: 'Rosemary', quantity: 10, uom: 'g' },
-      { id: '8', name: 'Olive Oil', quantity: 50, uom: 'ml' },
+      { id: '5', name: 'Whole Chicken', quantity: 1, uom: 'pcs', category: 'Meat & Poultry' },
+      { id: '6', name: 'Lemon', quantity: 2, uom: 'pcs', category: 'Produce' },
+      { id: '7', name: 'Rosemary', quantity: 10, uom: 'g', category: 'Produce' },
+      { id: '8', name: 'Olive Oil', quantity: 50, uom: 'ml', category: 'Oils & Vinegars' },
     ],
   },
 ];
@@ -38,9 +38,9 @@ export const allRecipes: Recipe[] = [
       imageUrl: 'https://placehold.co/400x250.png',
       category: 'Main Course',
       ingredients: [
-        { id: '9', name: 'Arborio Rice', quantity: 300, uom: 'g' },
-        { id: '10', name: 'Mushrooms', quantity: 250, uom: 'g' },
-        { id: '11', name: 'Parmesan Cheese', quantity: 100, uom: 'g' },
+        { id: '9', name: 'Arborio Rice', quantity: 300, uom: 'g', category: 'Grains, Rice & Pasta' },
+        { id: '10', name: 'Mushrooms', quantity: 250, uom: 'g', category: 'Produce' },
+        { id: '11', name: 'Parmesan Cheese', quantity: 100, uom: 'g', category: 'Dairy & Cheese' },
       ],
     },
     {
@@ -50,26 +50,68 @@ export const allRecipes: Recipe[] = [
       imageUrl: 'https://placehold.co/400x250.png',
       category: 'Dessert',
       ingredients: [
-        { id: '12', name: 'Dark Chocolate', quantity: 200, uom: 'g' },
-        { id: '13', name: 'Butter', quantity: 100, uom: 'g' },
-        { id: '14', name: 'Eggs', quantity: 4, uom: 'pcs' },
-        { id: '15', name: 'Flour', quantity: 50, uom: 'g' },
+        { id: '12', name: 'Dark Chocolate', quantity: 200, uom: 'g', category: 'Baking' },
+        { id: '13', name: 'Butter', quantity: 100, uom: 'g', category: 'Dairy & Cheese' },
+        { id: '14', name: 'Eggs', quantity: 4, uom: 'pcs', category: 'Dairy & Cheese' },
+        { id: '15', name: 'Flour', quantity: 50, uom: 'g', category: 'Baking' },
       ],
     },
 ]
 
 export const lowStockItems: StockItem[] = [
-  { id: '1', name: 'Flour', uom: 'kg', stock: 5, reorderLevel: 10, supplier: 'Bulk Foods Inc.' },
-  { id: '2', name: 'Sugar', uom: 'kg', stock: 8, reorderLevel: 10, supplier: 'Sweet Supply Co.' },
-  { id: '3', name: 'Olive Oil', uom: 'l', stock: 2, reorderLevel: 5, supplier: 'Italian Imports' },
-  { id: '4', name: 'Balsamic Vinegar', uom: 'l', stock: 1, reorderLevel: 2, supplier: 'Italian Imports' },
-  { id: '5', name: 'Tomatoes', uom: 'kg', stock: 3, reorderLevel: 5, supplier: 'Fresh Farms' },
+  { id: '1', name: 'Flour', uom: 'kg', stock: 5, reorderLevel: 10, supplier: 'Bulk Foods Inc.', category: 'Baking' },
+  { id: '2', name: 'Sugar', uom: 'kg', stock: 8, reorderLevel: 10, supplier: 'Sweet Supply Co.', category: 'Baking' },
+  { id: '3', name: 'Olive Oil', uom: 'l', stock: 2, reorderLevel: 5, supplier: 'Italian Imports', category: 'Oils & Vinegars' },
+  { id: '4', name: 'Balsamic Vinegar', uom: 'l', stock: 1, reorderLevel: 2, supplier: 'Italian Imports', category: 'Oils & Vinegars' },
+  { id: '5', name: 'Tomatoes', uom: 'kg', stock: 3, reorderLevel: 5, supplier: 'Fresh Farms', category: 'Produce' },
 ];
 
 export const allStockItems: StockItem[] = [
     ...lowStockItems,
-    { id: '6', name: 'Chicken Breast', uom: 'kg', stock: 15, reorderLevel: 10, supplier: 'Poultry Palace' },
-    { id: '7', name: 'Pasta', uom: 'kg', stock: 25, reorderLevel: 10, supplier: 'Bulk Foods Inc.' },
-    { id: '8', name: 'Garlic', uom: 'kg', stock: 4, reorderLevel: 2, supplier: 'Fresh Farms' },
-    { id: '9', name: 'Onions', uom: 'kg', stock: 7, reorderLevel: 5, supplier: 'Fresh Farms' },
+    { id: '6', name: 'Chicken Breast', uom: 'kg', stock: 15, reorderLevel: 10, supplier: 'Poultry Palace', category: 'Meat & Poultry' },
+    { id: '7', name: 'Pasta', uom: 'kg', stock: 25, reorderLevel: 10, supplier: 'Bulk Foods Inc.', category: 'Grains, Rice & Pasta' },
+    { id: '8', name: 'Garlic', uom: 'kg', stock: 4, reorderLevel: 2, supplier: 'Fresh Farms', category: 'Produce' },
+    { id: '9', name: 'Onions', uom: 'kg', stock: 7, reorderLevel: 5, supplier: 'Fresh Farms', category: 'Produce' },
 ]
+
+export const allPersonnel: Personnel[] = [
+    { id: '1', name: 'Alice Developer', role: 'Developer' },
+    { id: '2', name: 'Bob Principal', role: 'Principal' },
+    { id: '3', name: 'Charlie Manager', role: 'Program Manager' },
+    { id: '4', name: 'Diana Facilitator', role: 'Facilitator' },
+    { id: '5', name: 'Eve Student', role: 'Student' },
+];
+
+export const allUOMs: UnitOfMeasure[] = [
+    { id: '1', name: 'Kilogram', abbreviation: 'kg' },
+    { id: '2', name: 'Gram', abbreviation: 'g' },
+    { id: '3', name: 'Liter', abbreviation: 'lt' },
+    { id: '4', name: 'Milliliter', abbreviation: 'ml' },
+    { id: '5', name: 'Each', abbreviation: 'each' },
+    { id: '6', name: 'Pieces', abbreviation: 'pcs' },
+];
+
+export const allIngredientCategories: IngredientCategory[] = [
+    { id: '1', name: 'Produce' },
+    { id: '2', name: 'Meat & Poultry' },
+    { id: '3', name: 'Seafood' },
+    { id: '4', name: 'Dairy & Cheese' },
+    { id: '5', name: 'Bakery & Breads' },
+    { id: '6', name: 'Grains, Rice & Pasta' },
+    { id: '7', name: 'Canned & Jarred Goods' },
+    { id: '8', name: 'Spices & Seasonings' },
+    { id: '9', name: 'Oils, Vinegars & Condiments' },
+    { id: '10', name: 'Baking' },
+    { id: '11', name: 'Sweeteners' },
+    { id: '12', name: 'Nuts & Seeds' },
+    { id: '13', name: 'Beverages' },
+    { id: '14', name: 'Frozen Foods' },
+];
+
+export const allCourses: Course[] = [
+    { id: '1', name: 'Culinary Arts Basics' },
+    { id: '2', name: 'Advanced Pastry' },
+    { id: '3', name: 'International Cuisine' },
+    { id: '4', name: 'Farm to Table' },
+    { id: '5', name: 'Molecular Gastronomy' },
+];

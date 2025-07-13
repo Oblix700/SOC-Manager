@@ -1,9 +1,10 @@
-export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs';
+export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt';
 
 export interface Ingredient {
   id: string;
   name: string;
   uom: UOM;
+  category?: string;
 }
 
 export interface RecipeIngredient extends Ingredient {
@@ -35,4 +36,28 @@ export interface DemandRequest {
         requestedQty: number;
         issuedQty: number;
     }[];
+}
+
+export type PersonnelRole = 'Developer' | 'Principal' | 'Program Manager' | 'Facilitator' | 'Student';
+
+export interface Personnel {
+    id: string;
+    name: string;
+    role: PersonnelRole;
+}
+
+export interface UnitOfMeasure {
+    id: string;
+    name: string;
+    abbreviation: UOM;
+}
+
+export interface IngredientCategory {
+    id: string;
+    name: string;
+}
+
+export interface Course {
+    id: string;
+    name: string;
 }

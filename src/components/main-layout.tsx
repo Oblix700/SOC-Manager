@@ -1,3 +1,4 @@
+
 "use client"
 import * as React from 'react';
 import Link from 'next/link';
@@ -10,6 +11,11 @@ import {
   Settings,
   ShoppingCart,
   Warehouse,
+  Users,
+  Ruler,
+  ClipboardPen,
+  School,
+  ChevronDown
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -21,9 +27,14 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarInset,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Header } from '@/components/header';
 import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collapsible';
 
 
 const menuItems = [
@@ -34,16 +45,26 @@ const menuItems = [
   { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },
 ];
 
-const bottomMenuItems = [
-    { href: '/admin', icon: Settings, label: 'Settings' },
-];
+const adminMenuItems = [
+    { href: '/admin/personnel', icon: Users, label: 'Personnel' },
+    { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
+    { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
+    { href: '/admin/courses', icon: School, label: 'Courses' },
+]
 
-
-export function MainLayout({ children }: { children: React.ReactNode }) {
+function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { state } = useSidebar();
+  const [isAdminOpen, setIsAdminOpen] = React.useState(pathname.startsWith('/admin'));
+
+  React.useEffect(() => {
+    if (state === 'collapsed') {
+      setIsAdminOpen(true);
+    }
+  }, [state]);
 
   return (
-    <SidebarProvider>
+    <>
       <Sidebar>
         <SidebarHeader className="p-4">
             <div className="flex items-center gap-2">
@@ -69,27 +90,38 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                 </Link>
               </SidebarMenuItem>
             ))}
+             <Collapsible open={isAdminOpen} onOpenChange={setIsAdminOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip="Admin" className="w-full">
+                            <Settings />
+                            <span>Admin</span>
+                             <ChevronDown
+                                className={cn(
+                                'ml-auto size-4 transition-transform',
+                                isAdminOpen && 'rotate-180'
+                                )}
+                            />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent asChild>
+                    <SidebarMenuSub>
+                        {adminMenuItems.map((item) => (
+                             <SidebarMenuSubItem key={item.href}>
+                                <Link href={item.href} passHref>
+                                    <SidebarMenuSubButton isActive={pathname === item.href} asChild>
+                                        <span>{item.label}</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                             </SidebarMenuSubItem>
+                        ))}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+             </Collapsible>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            <SidebarMenu>
-                 {bottomMenuItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                        <Link href={item.href} passHref>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={pathname === item.href}
-                            tooltip={item.label}
-                        >
-                            <div>
-                              <item.icon />
-                              <span>{item.label}</span>
-                            </div>
-                        </SidebarMenuButton>
-                        </Link>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -98,6 +130,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <main className="flex-1 p-4 sm:p-6">{children}</main>
         </div>
       </SidebarInset>
+    </>
+  );
+}
+
+export function MainLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <MainLayoutContent>{children}</MainLayoutContent>
     </SidebarProvider>
   );
 }
