@@ -248,7 +248,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: '220', name: 'Cheese Cream' },
     { id: '221', name: 'Gelatine Powder' },
     { id: '222', name: 'Tennis Biscuits' },
-    { id: '223', name: "Bailey's Irish Cream Fresh Liqueur" },
+    { id: '223', name: 'Bailey\'s Irish Cream Fresh Liqueur' },
     { id: '224', name: 'Fruit Syrup' },
     { id: '225', name: 'Fruits' },
 ];
@@ -325,7 +325,13 @@ export const allStockItems: StockItem[] = [
 ]
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
-export const ranks: Rank[] = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof'];
+export const allRanks: Rank[] = [
+    {id: '1', name: 'Mr'},
+    {id: '2', name: 'Mrs'},
+    {id: '3', name: 'Ms'},
+    {id: '4', name: 'Dr'},
+    {id: '5', name: 'Prof'},
+];
 
 export const allPersonnel: Personnel[] = [
     { id: '1', forceNumber: 'FN001', rank: 'Mr', initials: 'A', surname: 'Ryder', role: 'Developer' },

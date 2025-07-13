@@ -45,7 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allPersonnel, ranks, roles } from '@/lib/data';
+import { allPersonnel, allRanks, roles } from '@/lib/data';
 import type { Personnel } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -143,8 +143,8 @@ function PersonnelDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {ranks.map((rank) => (
-                        <SelectItem key={rank} value={rank}>{rank}</SelectItem>
+                      {allRanks.map((rank) => (
+                        <SelectItem key={rank.id} value={rank.name}>{rank.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
