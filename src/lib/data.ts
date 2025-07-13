@@ -191,7 +191,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: '160', name: 'Marjoram', categoryId: '21' },
     { id: '161', name: 'Polenta', categoryId: '13' },
     { id: '162', name: 'Anchovy Paste', categoryId: '19' },
-    { id: '163', name: 'Demi- Glace', categoryId: '10' },
+    { id: '163', name: 'Demi Glace', categoryId: '10' },
     { id: '164', name: 'Marhiran', categoryId: '21' },
     { id: '165', name: 'Veal Mince', categoryId: '4' },
     { id: '166', name: 'Chilli Puree', categoryId: '19' },
@@ -339,32 +339,32 @@ export const allIngredients: IngredientAdmin[] = [
     { id: '308', name: 'Cheese Parmesan', categoryId: '8' },
     { id: '309', name: 'Oil', categoryId: '9' },
     { id: '310', name: 'Pepper', categoryId: '21' },
-    { id: '311', name: 'Cake Flour ', categoryId: '20' },
+    { id: '311', name: 'Cake Flour', categoryId: '20' },
     { id: '312', name: 'Sugar', categoryId: '10' },
     { id: '313', name: 'Chicken', categoryId: '4' },
     { id: '314', name: 'Chorizo Sausage', categoryId: '2' },
     { id: '315', name: 'Tomato', categoryId: '14' },
     { id: '316', name: 'Spring Onions', categoryId: '14' },
     { id: '317', name: 'Tarragon', categoryId: '21' },
-    { id: '318', name: 'Coriander ', categoryId: '21' },
-    { id: '319', name: 'Cake Flour ', categoryId: '20' },
+    { id: '318', name: 'Coriander', categoryId: '21' },
+    { id: '319', name: 'Cake Flour', categoryId: '20' },
     { id: '320', name: 'Lemon Zest', categoryId: '21' },
     { id: '321', name: 'Golden Syrup', categoryId: '10' },
-    { id: '322', name: 'Salt ', categoryId: '21' },
-    { id: '323', name: 'Coconut ', categoryId: '15' },
-    { id: '324', name: 'Almond Essence ', categoryId: '21' },
-    { id: '325', name: 'Hazelnut ', categoryId: '20' },
-    { id: '326', name: 'Mixed Spice ', categoryId: '21' },
+    { id: '322', name: 'Salt', categoryId: '21' },
+    { id: '323', name: 'Coconut', categoryId: '15' },
+    { id: '324', name: 'Almond Essence', categoryId: '21' },
+    { id: '325', name: 'Hazelnut', categoryId: '20' },
+    { id: '326', name: 'Mixed Spice', categoryId: '21' },
     { id: '327', name: 'Thyme', categoryId: '21' },
-    { id: '328', name: 'Thyme ', categoryId: '21' },
-    { id: '329', name: 'Mirepoix ', categoryId: '14' },
-    { id: '330', 'name': 'Fish  ', categoryId: '5' },
-    { id: '331', 'name': 'Demi Glace ', categoryId: '10' },
-    { id: '332', 'name': 'Turkey Liver ', categoryId: '4' },
-    { id: '333', 'name': 'Sesame Seeds ', categoryId: '21' },
-    { id: '334', 'name': 'Lettuce Mixed ', categoryId: '14' },
-    { id: '335', 'name': 'Raw Veal Bones ', categoryId: '4' },
-    { id: '336', 'name': 'Beef Stock ', categoryId: '10' },
+    { id: '328', name: 'Thyme', categoryId: '21' },
+    { id: '329', name: 'Mirepoix', categoryId: '14' },
+    { id: '330', 'name': 'Fish', categoryId: '5' },
+    { id: '331', 'name': 'Demi Glace', categoryId: '10' },
+    { id: '332', 'name': 'Turkey Liver', categoryId: '4' },
+    { id: '333', 'name': 'Sesame Seeds', categoryId: '21' },
+    { id: '334', 'name': 'Lettuce Mixed', categoryId: '14' },
+    { id: '335', 'name': 'Raw Veal Bones', categoryId: '4' },
+    { id: '336', 'name': 'Beef Stock', categoryId: '10' },
 ];
 
 const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.name === name)!;
@@ -374,702 +374,700 @@ export const allRecipes: Recipe[] = [
     {
         id: '1', name: 'Cold Cucumber Soup', description: 'A refreshing cold soup.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '110', type: 'ingredient', quantity: 250, uom: 'ml'}, {id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '227', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '50', type: 'ingredient', quantity: 500, uom: 'ml'}, {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '226', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '229', type: 'ingredient', quantity: 4, uom: 'each'}
+            { id: '110', type: 'ingredient', quantity: 250, uom: 'ml' }, { id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '227', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '50', type: 'ingredient', quantity: 500, uom: 'ml' }, { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '226', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '229', type: 'ingredient', quantity: 4, uom: 'each' }
         ]
     },
     {
         id: '2', name: 'Cold Vegetable Terrine', description: 'A layered vegetable terrine.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '303', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '112', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '98', type: 'ingredient', quantity: 5, uom: 'each'}, {id: '299', type: 'ingredient', quantity: 9, uom: 'each'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '114', type: 'ingredient', quantity: 2500, uom: 'ml'}, {id: '25', type: 'ingredient', quantity: 0.375, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.75, uom: 'ml'},
-            {id: '34', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '111', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '113', type: 'ingredient', quantity: 0.4, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '36', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '304', type: 'ingredient', quantity: 0.5, uom: 'g'}
+            { id: '303', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '112', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '98', type: 'ingredient', quantity: 5, uom: 'each' }, { id: '299', type: 'ingredient', quantity: 9, uom: 'each' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '114', type: 'ingredient', quantity: 2500, uom: 'ml' }, { id: '25', type: 'ingredient', quantity: 0.375, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.75, uom: 'ml' },
+            { id: '34', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '111', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '113', type: 'ingredient', quantity: 0.4, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '36', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '304', type: 'ingredient', quantity: 0.5, uom: 'g' }
         ]
     },
     {
         id: '3', name: 'Aspic Trout', description: 'Trout in a savory jelly.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '102', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '117', type: 'ingredient', quantity: 6, uom: 'each'}, {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '116', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.075, uom: 'ml'},
-            {id: '115', type: 'ingredient', quantity: 390, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '45', type: 'ingredient', quantity: 0.25, uom: 'ml'},
-            {id: '230', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '43', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '208', type: 'ingredient', quantity: 2, uom: 'each'},
-            {id: '226', type: 'ingredient', quantity: 0.15, uom: 'g'}
+            { id: '102', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '117', type: 'ingredient', quantity: 6, uom: 'each' }, { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '116', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.075, uom: 'ml' },
+            { id: '115', type: 'ingredient', quantity: 390, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '45', type: 'ingredient', quantity: 0.25, uom: 'ml' },
+            { id: '230', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '43', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '208', type: 'ingredient', quantity: 2, uom: 'each' },
+            { id: '226', type: 'ingredient', quantity: 0.15, uom: 'g' }
         ]
     },
     {
         id: '4', name: 'Oak Smoked Chicken Breasts', description: 'Smoked chicken with a delicate flavor.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '118', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '293', type: 'ingredient', quantity: 0.7, uom: 'g'}, {id: '43', type: 'ingredient', quantity: 4, uom: 'each'},
-            {id: '15', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '231', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '119', type: 'ingredient', quantity: 0.15, uom: 'g'}
+            { id: '118', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '293', type: 'ingredient', quantity: 0.7, uom: 'g' }, { id: '43', type: 'ingredient', quantity: 4, uom: 'each' },
+            { id: '15', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '231', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '119', type: 'ingredient', quantity: 0.15, uom: 'g' }
         ]
     },
     {
         id: '5', name: 'Green Fig Preserve (Confit)', description: 'Sweet preserved green figs.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '286', type: 'ingredient', quantity: 1500, uom: 'ml'}, {id: '121', type: 'ingredient', quantity: 0.025, uom: 'ml'}, {id: '312', type: 'ingredient', quantity: 1250, uom: 'g'},
-            {id: '120', type: 'ingredient', quantity: 0.6, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.02, uom: 'ml'}
+            { id: '286', type: 'ingredient', quantity: 1500, uom: 'ml' }, { id: '121', type: 'ingredient', quantity: 0.025, uom: 'ml' }, { id: '312', type: 'ingredient', quantity: 1250, uom: 'g' },
+            { id: '120', type: 'ingredient', quantity: 0.6, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.02, uom: 'ml' }
         ]
     },
     {
         id: '6', name: 'Lemon And Lime Sorbet', description: 'A zesty and refreshing sorbet.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '312', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '286', type: 'ingredient', quantity: 0.5, uom: 'ml'}, {id: '21', type: 'ingredient', quantity: 0.3, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}
+            { id: '312', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '286', type: 'ingredient', quantity: 0.5, uom: 'ml' }, { id: '21', type: 'ingredient', quantity: 0.3, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }
         ]
     },
     {
         id: '7', name: 'Braised Spinach And Mushroom Roulade', description: 'A savory roulade with spinach and mushrooms.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '122', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '291', type: 'ingredient', quantity: 0.225, uom: 'g'},
-            {id: '125', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '124', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '123', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '126', type: 'ingredient', quantity: 0.15, uom: 'ml'}, {id: '34', type: 'ingredient', quantity: 0.003, uom: 'g'},
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '122', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '291', type: 'ingredient', quantity: 0.225, uom: 'g' },
+            { id: '125', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '124', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '123', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '126', type: 'ingredient', quantity: 0.15, uom: 'ml' }, { id: '34', type: 'ingredient', quantity: 0.003, uom: 'g' },
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '8', name: 'Chicken Galantine Coated With White Chaud Froid', description: 'An elegant chicken dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '98', type: 'ingredient', quantity: 10, uom: 'each'}, {id: '128', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '129', type: 'ingredient', quantity: 0.95, uom: 'g'},
-            {id: '127', type: 'ingredient', quantity: 0.35, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.07, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 2, uom: 'each'},
-            {id: '130', type: 'ingredient', quantity: 1000, uom: 'ml'}, {id: '133', type: 'ingredient', quantity: 0.07, uom: 'g'}, {id: '233', type: 'ingredient', quantity: 0.35, uom: 'g'},
-            {id: '132', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '131', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 1000, uom: 'ml'},
-            {id: '134', type: 'ingredient', quantity: 0.35, uom: 'g'}, {id: '40', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.04, uom: 'g'},
-            {id: '40', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '20', type: 'ingredient', quantity: 1800, uom: 'g'}, {id: '50', type: 'ingredient', quantity: 0.25, uom: 'ml'},
-            {id: '232', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '98', type: 'ingredient', quantity: 10, uom: 'each' }, { id: '128', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '129', type: 'ingredient', quantity: 0.95, uom: 'g' },
+            { id: '127', type: 'ingredient', quantity: 0.35, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.07, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 2, uom: 'each' },
+            { id: '130', type: 'ingredient', quantity: 1000, uom: 'ml' }, { id: '133', type: 'ingredient', quantity: 0.07, uom: 'g' }, { id: '233', type: 'ingredient', quantity: 0.35, uom: 'g' },
+            { id: '132', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '131', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 1000, uom: 'ml' },
+            { id: '134', type: 'ingredient', quantity: 0.35, uom: 'g' }, { id: '40', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.04, uom: 'g' },
+            { id: '40', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '20', type: 'ingredient', quantity: 1800, uom: 'g' }, { id: '50', type: 'ingredient', quantity: 0.25, uom: 'ml' },
+            { id: '232', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '9', name: 'Granita', description: 'A semi-frozen dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '135', type: 'ingredient', quantity: 0.75, uom: 'g'}, {id: '234', type: 'ingredient', quantity: 0.454, uom: 'g'}, {id: '286', type: 'ingredient', quantity: 0.25, uom: 'ml'}
+            { id: '135', type: 'ingredient', quantity: 0.75, uom: 'g' }, { id: '234', type: 'ingredient', quantity: 0.454, uom: 'g' }, { id: '286', type: 'ingredient', quantity: 0.25, uom: 'ml' }
         ]
     },
     {
         id: '10', name: 'Mango Chutney', description: 'A sweet and spicy chutney.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '235', type: 'ingredient', quantity: 1500, uom: 'g'}, {id: '312', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.004, uom: 'g'},
-            {id: '138', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '137', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '76', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '290', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '139', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '136', type: 'ingredient', quantity: 0.0065, uom: 'g'}
+            { id: '235', type: 'ingredient', quantity: 1500, uom: 'g' }, { id: '312', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.004, uom: 'g' },
+            { id: '138', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '137', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '76', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '290', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '139', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '136', type: 'ingredient', quantity: 0.0065, uom: 'g' }
         ]
     },
     {
         id: '11', name: 'Apple Crumble', description: 'A comforting dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '6', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '312', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '140', type: 'ingredient', quantity: 0.004, uom: 'g'},
-            {id: '312', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '141', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '236', type: 'ingredient', quantity: 0.6, uom: 'g'},
-            {id: '237', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.175, uom: 'g'}
+            { id: '6', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '312', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '140', type: 'ingredient', quantity: 0.004, uom: 'g' },
+            { id: '312', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '141', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '236', type: 'ingredient', quantity: 0.6, uom: 'g' },
+            { id: '237', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.175, uom: 'g' }
         ]
     },
     {
         id: '12', name: 'Upside Down Nectarine Flan', description: 'A fruity and delicious flan.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '238', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '6', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '130', type: 'ingredient', quantity: 0.07, uom: 'ml'}, {id: '39', type: 'ingredient', quantity: 0.083, uom: 'g'}, {id: '142', type: 'ingredient', quantity: 0.852, uom: 'g'},
-            {id: '143', type: 'ingredient', quantity: 0.005, uom: 'ml'}, {id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml'}
+            { id: '238', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '6', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '130', type: 'ingredient', quantity: 0.07, uom: 'ml' }, { id: '39', type: 'ingredient', quantity: 0.083, uom: 'g' }, { id: '142', type: 'ingredient', quantity: 0.852, uom: 'g' },
+            { id: '143', type: 'ingredient', quantity: 0.005, uom: 'ml' }, { id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml' }
         ]
     },
     {
         id: '13', name: 'Paw-Paw Mouse', description: 'A light and fruity mousse.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '75', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '144', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.15, uom: 'ml'},
-            {id: '144', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '75', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '144', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.15, uom: 'ml' },
+            { id: '144', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '14', name: 'Beetroot Crisps', description: 'A healthy and crunchy snack.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '240', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '145', type: 'ingredient', quantity: 30, uom: 'ml'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '240', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '145', type: 'ingredient', quantity: 30, uom: 'ml' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '15', name: 'Caramelised Sweet Potato', description: 'A sweet and savory side dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '301', type: 'ingredient', quantity: 0.11, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.058, uom: 'g'}, {id: '302', type: 'ingredient', quantity: 0.7, uom: 'ml'},
-            {id: '146', type: 'ingredient', quantity: 0.228, uom: 'g'}
+            { id: '301', type: 'ingredient', quantity: 0.11, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.058, uom: 'g' }, { id: '302', type: 'ingredient', quantity: 0.7, uom: 'ml' },
+            { id: '146', type: 'ingredient', quantity: 0.228, uom: 'g' }
         ]
     },
     {
         id: '16', name: 'Spinach And Feta Quiche', description: 'A classic savory tart.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '227', type: 'ingredient', quantity: 0.012, uom: 'g'}, {id: '65', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '65', type: 'ingredient', quantity: 0.125, uom: 'g'},
-            {id: '41', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.001, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.115, uom: 'g'}, {id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '310', type: 'ingredient', quantity: 0.001, uom: 'g'},
-            {id: '94', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.11, uom: 'g'},
-            {id: '147', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 250, uom: 'g'}
+            { id: '227', type: 'ingredient', quantity: 0.012, uom: 'g' }, { id: '65', type: 'ingredient', quantity: 0.125, uom: 'g' },
+            { id: '41', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.001, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.115, uom: 'g' }, { id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '310', type: 'ingredient', quantity: 0.001, uom: 'g' },
+            { id: '94', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '290', type: 'ingredient', quantity: 0.11, uom: 'g' },
+            { id: '147', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 250, uom: 'g' }
         ]
     },
     {
         id: '17', name: 'Pecan Nut Tart', description: 'A sweet and nutty tart.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '301', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '109', type: 'ingredient', quantity: 0.375, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.045, uom: 'g'},
-            {id: '148', type: 'ingredient', quantity: 0.2, uom: 'ml'}, {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'},
-            {id: '39', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.045, uom: 'g'}
+            { id: '301', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '109', type: 'ingredient', quantity: 0.375, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.045, uom: 'g' },
+            { id: '148', type: 'ingredient', quantity: 0.2, uom: 'ml' }, { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' },
+            { id: '39', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.045, uom: 'g' }
         ]
     },
     {
         id: '18', name: 'Potato Duchess', description: 'Elegant piped potatoes.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '48', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 2, uom: 'each'},
-            {id: '15', type: 'ingredient', quantity: 0.001, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.001, uom: 'g'}
+            { id: '48', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 2, uom: 'each' },
+            { id: '15', type: 'ingredient', quantity: 0.001, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.001, uom: 'g' }
         ]
     },
     {
         id: '19', name: 'Lancashire Hot Pot', description: 'A hearty British stew.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '43', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '48', type: 'ingredient', quantity: 0.6, uom: 'g'}, {id: '178', type: 'ingredient', quantity: 0.5, uom: 'g'},
-            {id: '304', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '149', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '145', type: 'ingredient', quantity: 0.03, uom: 'ml'},
-            {id: '122', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '336', type: 'ingredient', quantity: 1000, uom: 'ml'}
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '43', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '48', type: 'ingredient', quantity: 0.6, uom: 'g' }, { id: '178', type: 'ingredient', quantity: 0.5, uom: 'g' },
+            { id: '304', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '149', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.03, uom: 'ml' },
+            { id: '122', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '336', type: 'ingredient', quantity: 1000, uom: 'ml' }
         ]
     },
     {
         id: '20', name: 'Lyonnaise Potato', description: 'Potatoes cooked with onions.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '290', type: 'ingredient', quantity: 0.06, uom: 'g'}, {id: '48', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'}
+            { id: '290', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '48', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' }
         ]
     },
     {
         id: '21', name: 'Grilled Potato Bake', description: 'A creamy potato bake.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '150', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '48', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.2, uom: 'ml'}, {id: '308', type: 'ingredient', quantity: 50, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '298', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '43', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '150', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '48', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.2, uom: 'ml' }, { id: '308', type: 'ingredient', quantity: 50, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '298', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '43', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '22', name: 'Potato Baskets', description: 'Crispy potato baskets.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '309', type: 'ingredient', quantity: 0.75, uom: 'ml'}, {id: '300', type: 'ingredient', quantity: 0.03, uom: 'ml'}, {id: '151', type: 'ingredient', quantity: 0.07, uom: 'ml'},
-            {id: '48', type: 'ingredient', quantity: 0.9, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '305', type: 'ingredient', quantity: 0.02, uom: 'g'}
+            { id: '309', type: 'ingredient', quantity: 0.75, uom: 'ml' }, { id: '300', type: 'ingredient', quantity: 0.03, uom: 'ml' }, { id: '151', type: 'ingredient', quantity: 0.07, uom: 'ml' },
+            { id: '48', type: 'ingredient', quantity: 0.9, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '305', type: 'ingredient', quantity: 0.02, uom: 'g' }
         ]
     },
     {
         id: '23', name: 'Warm Tofu And Asparagus Salad', description: 'A healthy and flavorful salad.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '145', type: 'ingredient', quantity: 0.02, uom: 'ml'}, {id: '242', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '92', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '155', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '334', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '154', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '152', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '333', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '228', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '241', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '145', type: 'ingredient', quantity: 0.02, uom: 'ml' }, { id: '242', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '92', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '155', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '334', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '154', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '152', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '333', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '228', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '241', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '24', name: 'Soya Chilli Con Carne', description: 'A vegetarian take on a classic.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '16', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '158', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '296', type: 'ingredient', quantity: 0.5, uom: 'ml'},
-            {id: '159', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '227', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '156', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '244', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '157', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '295', type: 'ingredient', quantity: 0.4, uom: 'g'}
+            { id: '16', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '158', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '296', type: 'ingredient', quantity: 0.5, uom: 'ml' },
+            { id: '159', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '227', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '156', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '244', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '157', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '295', type: 'ingredient', quantity: 0.4, uom: 'g' }
         ]
     },
     {
         id: '25', name: 'Vegetable Moulds (Mousse)', description: 'A light and airy vegetable mousse.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '245', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '304', type: 'ingredient', quantity: 0.4, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}
+            { id: '245', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '304', type: 'ingredient', quantity: 0.4, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }
         ]
     },
     {
         id: '26', name: 'Grilled Polenta', description: 'A simple and delicious side dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '145', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '160', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '298', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '308', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '133', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '327', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '161', type: 'ingredient', quantity: 0.375, uom: 'g'}
+            { id: '145', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '160', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '298', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '308', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '133', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '327', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '161', type: 'ingredient', quantity: 0.375, uom: 'g' }
         ]
     },
     {
         id: '27', name: 'Gnocchi', description: 'Soft potato dumplings.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '34', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '247', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '48', type: 'ingredient', quantity: 0.3, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'},
-            {id: '6', type: 'ingredient', quantity: 0.025, uom: 'g'}
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '34', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '247', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '48', type: 'ingredient', quantity: 0.3, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' },
+            { id: '6', type: 'ingredient', quantity: 0.025, uom: 'g' }
         ]
     },
     {
         id: '28', name: 'Ravioli With Fish And Mushroom Filling', description: 'A delicate and flavorful pasta dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '163', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '44', type: 'ingredient', quantity: 0.06, uom: 'g'}, {id: '307', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '122', type: 'ingredient', quantity: 0.3, uom: 'g'}, {id: '145', type: 'ingredient', quantity: 0.035, uom: 'ml'}, {id: '162', type: 'ingredient', quantity: 0.06, uom: 'ml'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 150, uom: 'g'}, {id: '248', type: 'ingredient', quantity: 0.2, uom: 'g'}
+            { id: '163', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '44', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '307', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '122', type: 'ingredient', quantity: 0.3, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.035, uom: 'ml' }, { id: '162', type: 'ingredient', quantity: 0.06, uom: 'ml' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 150, uom: 'g' }, { id: '248', type: 'ingredient', quantity: 0.2, uom: 'g' }
         ]
     },
     {
         id: '29', name: 'Cannelloni Stuffed With Mince, Spinach And Herbs', description: 'A hearty baked pasta dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '307', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 2, uom: 'each'},
-            {id: '249', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '163', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '4', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '287', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '250', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '164', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '308', type: 'ingredient', quantity: 0.075, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '165', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.02, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '307', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 2, uom: 'each' },
+            { id: '249', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '163', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '4', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '287', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '250', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '164', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '308', type: 'ingredient', quantity: 0.075, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '165', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.02, uom: 'g' }
         ]
     },
     {
         id: '30', name: 'Rice Noodle Salad With Duck, Orange, And Thai Coconut Dressing', description: 'A vibrant and refreshing salad.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '309', type: 'ingredient', quantity: 0.03, uom: 'ml'}, {id: '229', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '251', type: 'ingredient', quantity: 0.3, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '57', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '297', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '252', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '302', type: 'ingredient', quantity: 0.02, uom: 'ml'}, {id: '253', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'}
+            { id: '309', type: 'ingredient', quantity: 0.03, uom: 'ml' }, { id: '229', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '251', type: 'ingredient', quantity: 0.3, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '57', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '297', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '252', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '302', type: 'ingredient', quantity: 0.02, uom: 'ml' }, { id: '253', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }
         ]
     },
     {
         id: '31', name: 'Thai Coconut Dressing', description: 'A creamy and tangy dressing.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '57', type: 'ingredient', quantity: 0.025, uom: 'ml'}, {id: '167', type: 'ingredient', quantity: 0.06, uom: 'ml'},
-            {id: '166', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '312', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '254', type: 'ingredient', quantity: 0.125, uom: 'ml'},
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '57', type: 'ingredient', quantity: 0.025, uom: 'ml' }, { id: '167', type: 'ingredient', quantity: 0.06, uom: 'ml' },
+            { id: '166', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '312', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '254', type: 'ingredient', quantity: 0.125, uom: 'ml' },
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '32', name: 'Pumpkin Tortellini With Brown Butter Balsamic Vinegar', description: 'A delicious autumn pasta dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '255', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '168', type: 'ingredient', quantity: 0.025, uom: 'ml'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '322', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '145', type: 'ingredient', quantity: 0.012, uom: 'ml'}, {id: '145', type: 'ingredient', quantity: 0.035, uom: 'ml'}, {id: '169', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '34', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '246', type: 'ingredient', quantity: 0.015, uom: 'g'},
-            {id: '256', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '107', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '39', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '255', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '168', type: 'ingredient', quantity: 0.025, uom: 'ml' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '145', type: 'ingredient', quantity: 0.012, uom: 'ml' }, { id: '145', type: 'ingredient', quantity: 0.035, uom: 'ml' }, { id: '169', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '34', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '246', type: 'ingredient', quantity: 0.015, uom: 'g' },
+            { id: '256', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '107', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '39', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '33', name: 'Oatmeal Cookies', description: 'Classic chewy oatmeal cookies.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '170', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '173', type: 'ingredient', quantity: 0.06, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.001, uom: 'g'}, {id: '8', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '301', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.185, uom: 'g'}, {id: '323', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '172', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '174', type: 'ingredient', quantity: 0.03, uom: 'ml'}
+            { id: '170', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '173', type: 'ingredient', quantity: 0.06, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.001, uom: 'g' }, { id: '8', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '301', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.185, uom: 'g' }, { id: '323', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '172', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '174', type: 'ingredient', quantity: 0.03, uom: 'ml' }
         ]
     },
     {
         id: '34', name: 'Corn Bread', description: 'A moist and delicious cornbread.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 2, uom: 'each'}, {id: '176', type: 'ingredient', quantity: 0.34, uom: 'g'}, {id: '257', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '15', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '319', type: 'ingredient', quantity: 0.18, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.155, uom: 'g'}, {id: '161', type: 'ingredient', quantity: 0.09, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 2, uom: 'each' }, { id: '176', type: 'ingredient', quantity: 0.34, uom: 'g' }, { id: '257', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '15', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '319', type: 'ingredient', quantity: 0.18, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.155, uom: 'g' }, { id: '161', type: 'ingredient', quantity: 0.09, uom: 'g' }
         ]
     },
     {
         id: '35', name: 'Chateaubriand', description: 'A classic and elegant beef dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '73', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '60', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '231', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.04, uom: 'ml'}
+            { id: '73', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '60', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '231', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.04, uom: 'ml' }
         ]
     },
     {
         id: '36', name: 'Stuffed Roast Leg Of Lamb (Jus Rôti)', description: 'A succulent and flavorful roast lamb.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '335', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '304', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '88', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '97', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '336', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '298', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '258', type: 'ingredient', quantity: 2200, uom: 'g'},
-            {id: '309', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '256', type: 'ingredient', quantity: 0.28, uom: 'g'}, {id: '327', type: 'ingredient', quantity: 0.015, uom: 'g'},
-            {id: '49', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '65', type: 'ingredient', quantity: 0.17, uom: 'g'}
+            { id: '335', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '304', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '88', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '97', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '336', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '298', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '290', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '258', type: 'ingredient', quantity: 2200, uom: 'g' },
+            { id: '309', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '256', type: 'ingredient', quantity: 0.28, uom: 'g' }, { id: '327', type: 'ingredient', quantity: 0.015, uom: 'g' },
+            { id: '49', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '65', type: 'ingredient', quantity: 0.17, uom: 'g' }
         ]
     },
     {
         id: '37', name: 'Yorkshire Pudding', description: 'A classic British side dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '309', type: 'ingredient', quantity: 0.25, uom: 'ml'},
-            {id: '122', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '309', type: 'ingredient', quantity: 0.25, uom: 'ml' },
+            { id: '122', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '38', name: 'Fillet De Pork Au Paprika', description: 'A creamy and flavorful pork dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '177', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '259', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '292', type: 'ingredient', quantity: 0.012, uom: 'ml'},
-            {id: '110', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '169', type: 'ingredient', quantity: 0.05, uom: 'g'}
+            { id: '177', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '259', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '292', type: 'ingredient', quantity: 0.012, uom: 'ml' },
+            { id: '110', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '169', type: 'ingredient', quantity: 0.05, uom: 'g' }
         ]
     },
     {
         id: '39', name: 'Chicken Kiev', description: 'A classic breaded chicken dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '260', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '122', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '249', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '293', type: 'ingredient', quantity: 0.35, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '6', type: 'ingredient', quantity: 0.045, uom: 'g'}
+            { id: '260', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '122', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '249', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '293', type: 'ingredient', quantity: 0.35, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '6', type: 'ingredient', quantity: 0.045, uom: 'g' }
         ]
     },
     {
         id: '40', name: 'Roast Turkey With Stuffing', description: 'A festive and flavorful roast turkey.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.04, uom: 'g'},
-            {id: '262', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '181', type: 'ingredient', quantity: 5000, uom: 'g'}, {id: '264', type: 'ingredient', quantity: 0.6, uom: 'g'},
-            {id: '263', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '261', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '327', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.3, uom: 'ml'}, {id: '6', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '35', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '312', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '249', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '332', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '44', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '40', type: 'ingredient', quantity: 0.3, uom: 'g'},
-            {id: '260', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml'}
+            { id: '310', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.04, uom: 'g' },
+            { id: '262', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '181', type: 'ingredient', quantity: 5000, uom: 'g' }, { id: '264', type: 'ingredient', quantity: 0.6, uom: 'g' },
+            { id: '263', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '261', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '327', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.3, uom: 'ml' }, { id: '6', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '35', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '312', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '249', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '332', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '44', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '40', type: 'ingredient', quantity: 0.3, uom: 'g' },
+            { id: '260', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml' }
         ]
     },
     {
         id: '41', name: 'Smoked Beef Carpaccio', description: 'A delicate and flavorful appetizer.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '21', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '265', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '182', type: 'ingredient', quantity: 0.75, uom: 'g'},
-            {id: '308', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '145', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '297', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '312', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '73', type: 'ingredient', quantity: 500, uom: 'g'}, {id: '168', type: 'ingredient', quantity: 0.015, uom: 'ml'},
-            {id: '183', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '170', type: 'ingredient', quantity: 0.05, uom: 'g'}
+            { id: '21', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '265', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '182', type: 'ingredient', quantity: 0.75, uom: 'g' },
+            { id: '308', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '297', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '312', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '73', type: 'ingredient', quantity: 500, uom: 'g' }, { id: '168', type: 'ingredient', quantity: 0.015, uom: 'ml' },
+            { id: '183', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '170', type: 'ingredient', quantity: 0.05, uom: 'g' }
         ]
     },
     {
         id: '42', name: 'Venison Potjie', description: 'A hearty and flavorful stew.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '15', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '57', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '184', type: 'ingredient', quantity: 0.4, uom: 'g'},
-            {id: '76', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '75', type: 'ingredient', quantity: 0.04, uom: 'ml'}, {id: '301', type: 'ingredient', quantity: 0.03, uom: 'g'},
-            {id: '309', type: 'ingredient', quantity: 0.04, uom: 'ml'}, {id: '50', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.02, uom: 'g'},
-            {id: '266', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '15', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '57', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '184', type: 'ingredient', quantity: 0.4, uom: 'g' },
+            { id: '76', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '75', type: 'ingredient', quantity: 0.04, uom: 'ml' }, { id: '301', type: 'ingredient', quantity: 0.03, uom: 'g' },
+            { id: '309', type: 'ingredient', quantity: 0.04, uom: 'ml' }, { id: '50', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.02, uom: 'g' },
+            { id: '266', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '43', name: 'Rognons Sautés Turbigo', description: 'A classic French kidney dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '185', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '262', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '331', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '185', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '262', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '163', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '44', name: 'Coeurs D’Agneau Braisés', description: 'A hearty and flavorful lamb heart dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '21', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '331', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '35', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '159', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'},
-            {id: '186', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '249', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '327', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '322', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '44', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '304', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '310', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '21', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '163', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '35', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '159', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' },
+            { id: '186', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '249', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '290', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '327', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '44', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '304', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '45', name: 'Bisqué', description: 'A creamy shellfish soup.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '329', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '60', type: 'ingredient', quantity: 0.05, uom: 'ml'},
-            {id: '44', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.12, uom: 'g'}, {id: '62', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '159', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '188', type: 'ingredient', quantity: 0.6, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.03, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '122', type: 'ingredient', quantity: 0.06, uom: 'g'}
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '329', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '60', type: 'ingredient', quantity: 0.05, uom: 'ml' },
+            { id: '44', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.12, uom: 'g' }, { id: '62', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '159', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '188', type: 'ingredient', quantity: 0.6, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.03, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '122', type: 'ingredient', quantity: 0.06, uom: 'g' }
         ]
     },
     {
         id: '46', name: 'Grilled Round Fish', description: 'A simple and healthy grilled fish dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '257', type: 'ingredient', quantity: 0.06, uom: 'g'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '145', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '122', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '330', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '257', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '145', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '122', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '330', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '47', name: 'Fish Brochettes', description: 'Flavorful fish skewers.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '270', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '145', type: 'ingredient', quantity: 0.1, uom: 'ml'},
-            {id: '44', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '322', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '269', type: 'ingredient', quantity: 0.3, uom: 'g'},
-            {id: '145', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.05, uom: 'ml'},
-            {id: '189', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '270', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.1, uom: 'ml' },
+            { id: '44', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '269', type: 'ingredient', quantity: 0.3, uom: 'g' },
+            { id: '145', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.05, uom: 'ml' },
+            { id: '189', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '48', name: 'Homard Au Langouste Thermidor', description: 'A classic and elegant lobster dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '271', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '191', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '316', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '307', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '308', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '190', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '130', type: 'ingredient', quantity: 0.2, uom: 'ml'}
+            { id: '271', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '191', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '192', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '307', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '308', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '190', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '130', type: 'ingredient', quantity: 0.2, uom: 'ml' }
         ]
     },
     {
         id: '49', name: 'Brochettes De Crevettes', description: 'Flavorful prawn skewers.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '228', type: 'ingredient', quantity: 0.1, uom: 'ml'}, {id: '12', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '207', type: 'ingredient', quantity: 2, uom: 'each'},
-            {id: '122', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '108', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '145', type: 'ingredient', quantity: 0.025, uom: 'ml'},
-            {id: '59', type: 'ingredient', quantity: 12, uom: 'each'}, {id: '206', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '205', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '171', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '30', type: 'ingredient', quantity: 0.02, uom: 'g'},
-            {id: '159', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.01, uom: 'ml'}, {id: '204', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '290', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '228', type: 'ingredient', quantity: 0.1, uom: 'ml' }, { id: '12', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '207', type: 'ingredient', quantity: 2, uom: 'each' },
+            { id: '122', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '108', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.025, uom: 'ml' },
+            { id: '59', type: 'ingredient', quantity: 12, uom: 'each' }, { id: '206', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '205', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '171', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '30', type: 'ingredient', quantity: 0.02, uom: 'g' },
+            { id: '159', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.01, uom: 'ml' }, { id: '204', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '290', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '50', name: 'Paella', description: 'A classic Spanish rice dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '313', type: 'ingredient', quantity: 0.26, uom: 'g'}, {id: '273', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '272', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '314', type: 'ingredient', quantity: 0.35, uom: 'g'}, {id: '59', type: 'ingredient', quantity: 0.6, uom: 'g'},
-            {id: '159', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '245', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '50', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '274', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.06, uom: 'g'},
-            {id: '145', type: 'ingredient', quantity: 0.06, uom: 'ml'}
+            { id: '313', type: 'ingredient', quantity: 0.26, uom: 'g' }, { id: '273', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '272', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '193', type: 'ingredient', quantity: 0.35, uom: 'g' }, { id: '59', type: 'ingredient', quantity: 0.6, uom: 'g' }, { id: '159', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '245', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '50', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '274', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '145', type: 'ingredient', quantity: 0.06, uom: 'ml' }
         ]
     },
     {
         id: '51', name: 'Chasseur Sauce', description: 'A classic French brown sauce.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '194', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '44', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '315', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '331', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '317', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '316', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '6', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.05, uom: 'g'}
+            { id: '194', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '44', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '315', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '163', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '195', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '192', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.05, uom: 'g' }
         ]
     },
     {
         id: '52', name: 'Brown Stock', description: 'A rich, dark stock.', category: findRecipeCategory('Stocks, Sauces, And Soups'), courseIds: ['2'],
         ingredients: [
-            {id: '329', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '117', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '276', type: 'ingredient', quantity: 1000, uom: 'g'}
+            { id: '329', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '117', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '276', type: 'ingredient', quantity: 1000, uom: 'g' }
         ]
     },
     {
         id: '52b', name: 'Béarnaise Sauce', description: 'A classic French sauce.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '317', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '316', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '117', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '196', type: 'ingredient', quantity: 0.05, uom: 'ml'}
+            { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '195', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '192', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '117', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '196', type: 'ingredient', quantity: 0.05, uom: 'ml' }
         ]
     },
     {
         id: '53', name: 'Blonde Stock', description: 'A light-colored stock.', category: findRecipeCategory('Stocks, Sauces, And Soups'), courseIds: ['2'],
         ingredients: [
-            {id: '117', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '329', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '275', type: 'ingredient', quantity: 1000, uom: 'g'}
+            { id: '117', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '329', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '275', type: 'ingredient', quantity: 1000, uom: 'g' }
         ]
     },
     {
         id: '54', name: 'Gravel And Dust (Dessert)', description: 'A sweet and crunchy topping.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '312', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '312', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '55', name: 'Gravel And Dust (Savoury)', description: 'A savory and crunchy topping.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '15', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '16', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '15', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '16', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '56', name: 'Scotch Eggs', description: 'A classic British picnic food.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '199', type: 'ingredient', quantity: 0.01, uom: 'ml'}, {id: '5', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '318', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '4', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '34', type: 'ingredient', quantity: 0.005, uom: 'g'}
+            { id: '199', type: 'ingredient', quantity: 0.01, uom: 'ml' }, { id: '5', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '318', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '4', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '34', type: 'ingredient', quantity: 0.005, uom: 'g' }
         ]
     },
     {
         id: '57', name: 'Choux Paste', description: 'A light pastry dough.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '122', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '200', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.5, uom: 'ml'}
+            { id: '122', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '200', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.5, uom: 'ml' }
         ]
     },
     {
         id: '58', name: 'Cheese Straw', description: 'A savory and cheesy snack.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '308', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '62', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '307', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '327', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.5, uom: 'g'},
-            {id: '122', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '30', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml'}
+            { id: '308', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '62', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '307', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '327', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.5, uom: 'g' },
+            { id: '122', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '30', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml' }
         ]
     },
     {
         id: '59', name: 'Shortbread Dough', description: 'A classic buttery dough.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '122', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '39', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'},
-            {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '122', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '39', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' },
+            { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '60', name: 'Piped Biscuits', description: 'Delicate and decorative biscuits.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '320', type: 'ingredient', quantity: 0.03, uom: 'g'}, {id: '201', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '237', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml'}
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '320', type: 'ingredient', quantity: 0.03, uom: 'g' }, { id: '201', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '237', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml' }
         ]
     },
     {
         id: '61', name: 'Brandy Snaps', description: 'A classic crunchy biscuit.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '39', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '202', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '107', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml'},
-            {id: '321', type: 'ingredient', quantity: 0.125, uom: 'ml'}
+            { id: '39', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '202', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '107', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml' },
+            { id: '321', type: 'ingredient', quantity: 0.125, uom: 'ml' }
         ]
     },
     {
         id: '62', name: 'Ginger Biscuits', description: 'A classic spiced biscuit.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '170', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '312', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '148', type: 'ingredient', quantity: 0.45, uom: 'ml'}, {id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '6', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 1000, uom: 'g'}, {id: '203', type: 'ingredient', quantity: 0.02, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '170', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '312', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '148', type: 'ingredient', quantity: 0.45, uom: 'ml' }, { id: '130', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '6', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 1000, uom: 'g' }, { id: '203', type: 'ingredient', quantity: 0.02, uom: 'g' }
         ]
     },
     {
         id: '63', name: 'Beef Samoosas', description: 'A savory and spicy pastry.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '322', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '280', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '4', type: 'ingredient', quantity: 0.5, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '227', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '290', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '54', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '244', type: 'ingredient', quantity: 0.02, uom: 'g'},
-            {id: '309', type: 'ingredient', quantity: 0.75, uom: 'ml'}, {id: '309', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '279', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '205', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '280', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '4', type: 'ingredient', quantity: 0.5, uom: 'g' },
+            { id: '6', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '227', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '290', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '54', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '244', type: 'ingredient', quantity: 0.02, uom: 'g' },
+            { id: '309', type: 'ingredient', quantity: 0.75, uom: 'ml' }, { id: '309', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '279', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '205', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '64', name: 'Gauteau St Honorè', description: 'A classic French dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '122', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml'},
-            {id: '39', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '312', type: 'ingredient', quantity: 0.075, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '143', type: 'ingredient', quantity: 0.01, uom: 'ml'}, {id: '122', type: 'ingredient', quantity: 0.5, uom: 'g'},
-            {id: '281', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.06, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 8, uom: 'each'},
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '6', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '208', type: 'ingredient', quantity: 2, uom: 'each'}
+            { id: '122', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml' },
+            { id: '39', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '312', type: 'ingredient', quantity: 0.075, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '143', type: 'ingredient', quantity: 0.01, uom: 'ml' }, { id: '122', type: 'ingredient', quantity: 0.5, uom: 'g' },
+            { id: '281', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 8, uom: 'each' },
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '6', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '208', type: 'ingredient', quantity: 2, uom: 'each' }
         ]
     },
     {
         id: '65', name: 'St Honorê Cream Fresh', description: 'A classic French pastry cream.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml'}, {id: '122', type: 'ingredient', quantity: 0.06, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 8, uom: 'each'},
-            {id: '208', type: 'ingredient', quantity: 2, uom: 'each'}, {id: '312', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '143', type: 'ingredient', quantity: 0.01, uom: 'ml'}
+            { id: '130', type: 'ingredient', quantity: 0.375, uom: 'ml' }, { id: '122', type: 'ingredient', quantity: 0.06, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 8, uom: 'each' },
+            { id: '208', type: 'ingredient', quantity: 2, uom: 'each' }, { id: '312', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '143', type: 'ingredient', quantity: 0.01, uom: 'ml' }
         ]
     },
     {
         id: '66', name: 'Chocolate Espresso And Hazelnut Roulade', description: 'A rich and decadent roulade.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '238', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '39', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 7, uom: 'each'},
-            {id: '300', type: 'ingredient', quantity: 0.375, uom: 'ml'}, {id: '325', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '103', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '282', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '257', type: 'ingredient', quantity: 0.025, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.02, uom: 'g'},
-            {id: '96', type: 'ingredient', quantity: 0.05, uom: 'g'}
+            { id: '238', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '39', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 7, uom: 'each' },
+            { id: '300', type: 'ingredient', quantity: 0.375, uom: 'ml' }, { id: '325', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '103', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '282', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '257', type: 'ingredient', quantity: 0.025, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.02, uom: 'g' },
+            { id: '96', type: 'ingredient', quantity: 0.05, uom: 'g' }
         ]
     },
     {
         id: '67', name: 'Decorated Rich Fruit Cake', description: 'A classic fruit cake.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '284', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '21', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '107', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '210', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '201', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '326', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '108', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '138', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '122', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.15, uom: 'g'},
-            {id: '211', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '39', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '281', type: 'ingredient', quantity: 0.075, uom: 'g'},
-            {id: '34', type: 'ingredient', quantity: 0.005, uom: 'g'}
+            { id: '284', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '21', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '107', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '210', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '201', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '326', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '108', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '138', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '122', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.15, uom: 'g' },
+            { id: '211', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '39', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '281', type: 'ingredient', quantity: 0.075, uom: 'g' },
+            { id: '34', type: 'ingredient', quantity: 0.005, uom: 'g' }
         ]
     },
     {
         id: '68', name: 'Almod Paste', description: 'A sweet and nutty paste.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 1000, uom: 'g'}, {id: '201', type: 'ingredient', quantity: 0.4, uom: 'g'},
-            {id: '324', type: 'ingredient', quantity: 0.01, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 1000, uom: 'g' }, { id: '201', type: 'ingredient', quantity: 0.4, uom: 'g' },
+            { id: '278', type: 'ingredient', quantity: 0.01, uom: 'g' }
         ]
     },
     {
         id: '69', name: 'Royal Icing', description: 'A hard white icing.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 2, uom: 'each'}, {id: '210', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '96', type: 'ingredient', quantity: 0.4, uom: 'g'},
-            {id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml'}
+            { id: '299', type: 'ingredient', quantity: 2, uom: 'each' }, { id: '210', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '96', type: 'ingredient', quantity: 0.4, uom: 'g' },
+            { id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml' }
         ]
     },
     {
         id: '70', name: 'Malay Roti', description: 'A flaky and buttery flatbread.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '215', type: 'ingredient', quantity: 0.015, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '257', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '319', type: 'ingredient', quantity: 0.75, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.075, uom: 'g'}
+            { id: '215', type: 'ingredient', quantity: 0.015, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '257', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '319', type: 'ingredient', quantity: 0.75, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.075, uom: 'g' }
         ]
     },
     {
         id: '71', name: 'Wraps', description: 'A simple and versatile flatbread.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '122', type: 'ingredient', quantity: 0.8, uom: 'g'}, {id: '257', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '15', type: 'ingredient', quantity: 0.005, uom: 'g'}
+            { id: '122', type: 'ingredient', quantity: 0.8, uom: 'g' }, { id: '257', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '15', type: 'ingredient', quantity: 0.005, uom: 'g' }
         ]
     },
     {
         id: '72', name: 'Tacos', description: 'A classic Mexican dish.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 1, uom: 'each'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.25, uom: 'g'},
-            {id: '175', type: 'ingredient', quantity: 0.125, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 1, uom: 'each' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.25, uom: 'g' },
+            { id: '175', type: 'ingredient', quantity: 0.125, uom: 'g' }
         ]
     },
     {
         id: '73', name: 'Lemon Meringue', description: 'A classic sweet and tangy pie.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '96', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '320', type: 'ingredient', quantity: 0.01, uom: 'g'},
-            {id: '228', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '39', type: 'ingredient', quantity: 0.075, uom: 'g'}, {id: '216', type: 'ingredient', quantity: 0.397, uom: 'g'},
-            {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}
+            { id: '96', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '320', type: 'ingredient', quantity: 0.01, uom: 'g' },
+            { id: '228', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '39', type: 'ingredient', quantity: 0.075, uom: 'g' }, { id: '216', type: 'ingredient', quantity: 0.397, uom: 'g' },
+            { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }
         ]
     },
     {
         id: '74', name: 'Chicken Pie', description: 'A hearty and comforting pie.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '40', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '25', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 1, uom: 'each'},
-            {id: '328', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '130', type: 'ingredient', quantity: 0.2, uom: 'ml'},
-            {id: '309', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '290', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml'},
-            {id: '6', type: 'ingredient', quantity: 0.5, uom: 'g'}, {id: '50', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.03, uom: 'g'},
-            {id: '294', type: 'ingredient', quantity: 1400, uom: 'g'}
+            { id: '40', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '25', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 1, uom: 'each' },
+            { id: '328', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '130', type: 'ingredient', quantity: 0.2, uom: 'ml' },
+            { id: '309', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '290', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.015, uom: 'ml' },
+            { id: '6', type: 'ingredient', quantity: 0.5, uom: 'g' }, { id: '50', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.03, uom: 'g' },
+            { id: '294', type: 'ingredient', quantity: 1400, uom: 'g' }
         ]
     },
     {
         id: '75', name: 'Braised Pork Pie', description: 'A classic British pork pie.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '310', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '268', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '177', type: 'ingredient', quantity: 0.3, uom: 'g'},
-            {id: '326', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '208', type: 'ingredient', quantity: 2, uom: 'each'}, {id: '5', type: 'ingredient', quantity: 0.05, uom: 'g'},
-            {id: '285', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '40', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '130', type: 'ingredient', quantity: 0.1, uom: 'ml'},
-            {id: '336', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '322', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '122', type: 'ingredient', quantity: 0.25, uom: 'g'}
+            { id: '310', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '268', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '177', type: 'ingredient', quantity: 0.3, uom: 'g' },
+            { id: '326', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '208', type: 'ingredient', quantity: 2, uom: 'each' }, { id: '5', type: 'ingredient', quantity: 0.05, uom: 'g' },
+            { id: '285', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '40', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '130', type: 'ingredient', quantity: 0.1, uom: 'ml' },
+            { id: '336', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '122', type: 'ingredient', quantity: 0.25, uom: 'g' }
         ]
     },
     {
         id: '76', name: 'Fruit Mince Pie', description: 'A classic Christmas treat.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '312', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '284', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '12', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '138', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '218', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '252', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '217', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '219', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '326', type: 'ingredient', quantity: 0.005, uom: 'g'},
-            {id: '116', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '60', type: 'ingredient', quantity: 0.06, uom: 'ml'}, {id: '108', type: 'ingredient', quantity: 0.1, uom: 'g'}
+            { id: '312', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '284', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '12', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '138', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '218', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '252', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '217', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '219', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '326', type: 'ingredient', quantity: 0.005, uom: 'g' },
+            { id: '116', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '60', type: 'ingredient', quantity: 0.06, uom: 'ml' }, { id: '108', type: 'ingredient', quantity: 0.1, uom: 'g' }
         ]
     },
     {
         id: '77', name: 'Macaroons', description: 'A classic French confection.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 6, uom: 'each'}, {id: '96', type: 'ingredient', quantity: 0.24, uom: 'g'}, {id: '96', type: 'ingredient', quantity: 0.075, uom: 'g'},
-            {id: '39', type: 'ingredient', quantity: 0.08, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.15, uom: 'g'}, {id: '201', type: 'ingredient', quantity: 0.18, uom: 'g'}
+            { id: '299', type: 'ingredient', quantity: 6, uom: 'each' }, { id: '96', type: 'ingredient', quantity: 0.24, uom: 'g' }, { id: '96', type: 'ingredient', quantity: 0.075, uom: 'g' },
+            { id: '39', type: 'ingredient', quantity: 0.08, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.15, uom: 'g' }, { id: '201', type: 'ingredient', quantity: 0.18, uom: 'g' }
         ]
     },
     {
         id: '78', name: 'Orange And Chocolate Soufflè', description: 'A light and airy dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '288', type: 'ingredient', quantity: 0.12, uom: 'g'}, {id: '103', type: 'ingredient', quantity: 0.085, uom: 'g'}, {id: '208', type: 'ingredient', quantity: 4, uom: 'each'},
-            {id: '300', type: 'ingredient', quantity: 0.3, uom: 'ml'}, {id: '39', type: 'ingredient', quantity: 0.02, uom: 'g'}, {id: '309', type: 'ingredient', quantity: 0.01, uom: 'ml'},
-            {id: '312', type: 'ingredient', quantity: 0.085, uom: 'g'}, {id: '252', type: 'ingredient', quantity: 0.17, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 3, uom: 'each'},
-            {id: '130', type: 'ingredient', quantity: 0.44, uom: 'ml'}
+            { id: '288', type: 'ingredient', quantity: 0.12, uom: 'g' }, { id: '103', type: 'ingredient', quantity: 0.085, uom: 'g' }, { id: '208', type: 'ingredient', quantity: 4, uom: 'each' },
+            { id: '300', type: 'ingredient', quantity: 0.3, uom: 'ml' }, { id: '39', type: 'ingredient', quantity: 0.02, uom: 'g' }, { id: '309', type: 'ingredient', quantity: 0.01, uom: 'ml' },
+            { id: '312', type: 'ingredient', quantity: 0.085, uom: 'g' }, { id: '252', type: 'ingredient', quantity: 0.17, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 3, uom: 'each' },
+            { id: '130', type: 'ingredient', quantity: 0.44, uom: 'ml' }
         ]
     },
     {
         id: '79', name: 'Strawberry Cheese Cake', description: 'A classic no-bake cheesecake.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '143', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.1, uom: 'g'}, {id: '96', type: 'ingredient', quantity: 0.025, uom: 'g'},
-            {id: '220', type: 'ingredient', quantity: 0.6, uom: 'g'}, {id: '13', type: 'ingredient', quantity: 0.4, uom: 'g'}, {id: '96', type: 'ingredient', quantity: 0.1, uom: 'g'},
-            {id: '221', type: 'ingredient', quantity: 0.04, uom: 'g'}, {id: '222', type: 'ingredient', quantity: 0.25, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.3, uom: 'ml'}
+            { id: '143', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.1, uom: 'g' }, { id: '96', type: 'ingredient', quantity: 0.025, uom: 'g' },
+            { id: '220', type: 'ingredient', quantity: 0.6, uom: 'g' }, { id: '13', type: 'ingredient', quantity: 0.4, uom: 'g' }, { id: '96', type: 'ingredient', quantity: 0.1, uom: 'g' },
+            { id: '221', type: 'ingredient', quantity: 0.04, uom: 'g' }, { id: '222', type: 'ingredient', quantity: 0.25, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.3, uom: 'ml' }
         ]
     },
     {
         id: '80', name: 'Baked Alaska', description: 'A classic dessert of ice cream and cake topped with browned meringue.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '223', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml'},
-            {id: '39', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '6', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 4, uom: 'each'},
-            {id: '39', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 8, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '300', type: 'ingredient', quantity: 0.125, uom: 'ml'}, {id: '122', type: 'ingredient', quantity: 0.2, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 3, uom: 'each'},
-            {id: '224', type: 'ingredient', quantity: 0.06, uom: 'ml'}
+            { id: '223', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '130', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml' },
+            { id: '39', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '6', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 4, uom: 'each' },
+            { id: '39', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 8, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '300', type: 'ingredient', quantity: 0.125, uom: 'ml' }, { id: '122', type: 'ingredient', quantity: 0.2, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 3, uom: 'each' },
+            { id: '224', type: 'ingredient', quantity: 0.06, uom: 'ml' }
         ]
     },
     {
         id: '81', name: 'Pavlova', description: 'A meringue dessert with a crisp crust and soft, light inside.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '299', type: 'ingredient', quantity: 4, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 0.225, uom: 'g'}, {id: '143', type: 'ingredient', quantity: 0.005, uom: 'ml'},
-            {id: '15', type: 'ingredient', quantity: 0.01, uom: 'g'}, {id: '228', type: 'ingredient', quantity: 0.005, uom: 'ml'}, {id: '225', type: 'ingredient', quantity: 0.45, uom: 'g'},
-            {id: '266', type: 'ingredient', quantity: 0.005, uom: 'g'}, {id: '300', type: 'ingredient', quantity: 0.29, uom: 'ml'}
+            { id: '299', type: 'ingredient', quantity: 4, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 0.225, uom: 'g' }, { id: '143', type: 'ingredient', quantity: 0.005, uom: 'ml' },
+            { id: '15', type: 'ingredient', quantity: 0.01, uom: 'g' }, { id: '228', type: 'ingredient', quantity: 0.005, uom: 'ml' }, { id: '225', type: 'ingredient', quantity: 0.45, uom: 'g' },
+            { id: '266', type: 'ingredient', quantity: 0.005, uom: 'g' }, { id: '300', type: 'ingredient', quantity: 0.29, uom: 'ml' }
         ]
     },
     {
         id: '82', name: 'Baileys Ice Cream Fresh', description: 'A creamy and boozy ice cream.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml'}, {id: '299', type: 'ingredient', quantity: 6, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 0.125, uom: 'g'},
-            {id: '223', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '130', type: 'ingredient', quantity: 0.5, uom: 'ml'}
+            { id: '143', type: 'ingredient', quantity: 0.015, uom: 'ml' }, { id: '299', type: 'ingredient', quantity: 6, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 0.125, uom: 'g' },
+            { id: '223', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '130', type: 'ingredient', quantity: 0.5, uom: 'ml' }
         ]
     },
     {
         id: '83', name: 'Chocolate Mouse', description: 'A light and airy chocolate dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '300', type: 'ingredient', quantity: 0.05, uom: 'ml'}, {id: '27', type: 'ingredient', quantity: 0.125, uom: 'g'}, {id: '60', type: 'ingredient', quantity: 0.01, uom: 'ml'},
-            {id: '299', type: 'ingredient', quantity: 3, uom: 'each'}
+            { id: '300', type: 'ingredient', quantity: 0.05, uom: 'ml' }, { id: '27', type: 'ingredient', quantity: 0.125, uom: 'g' }, { id: '60', type: 'ingredient', quantity: 0.01, uom: 'ml' },
+            { id: '299', type: 'ingredient', quantity: 3, uom: 'each' }
         ]
     },
     {
         id: '84', name: 'Cold Lemon Soufflé', description: 'A light and refreshing dessert.', category: findRecipeCategory('Chef Course'), courseIds: ['2'],
         ingredients: [
-            {id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml'}, {id: '208', type: 'ingredient', quantity: 3, uom: 'each'}, {id: '39', type: 'ingredient', quantity: 0.2, uom: 'g'},
-            {id: '21', type: 'ingredient', quantity: 0.05, uom: 'g'}, {id: '299', type: 'ingredient', quantity: 5, uom: 'each'}
+            { id: '300', type: 'ingredient', quantity: 0.25, uom: 'ml' }, { id: '208', type: 'ingredient', quantity: 3, uom: 'each' }, { id: '39', type: 'ingredient', quantity: 0.2, uom: 'g' },
+            { id: '21', type: 'ingredient', quantity: 0.05, uom: 'g' }, { id: '299', type: 'ingredient', quantity: 5, uom: 'each' }
         ]
     },
 ];
-
 
 export const recentRecipes = allRecipes.slice(0, 4);
 
@@ -1161,4 +1159,3 @@ export const allCourses: Course[] = [
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
 
-    
