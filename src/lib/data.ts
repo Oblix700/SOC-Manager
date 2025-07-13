@@ -104,11 +104,20 @@ export const allUOMs: UnitOfMeasure[] = [
 ];
 
 export const allRecipeCategories: RecipeCategory[] = [
-    { id: '1', name: 'Appetizer' },
-    { id: '2', name: 'Main Course' },
-    { id: '3', name: 'Dessert' },
-    { id: '4', name: 'Salad' },
-    { id: '5', name: 'Soup' },
+    { id: '1', name: 'Appetizers & Starters' },
+    { id: '2', name: 'Soups' },
+    { id: '3', name: 'Salads' },
+    { id: '4', name: 'Meat & Poultry' },
+    { id: '5', name: 'Fish & Seafood' },
+    { id: '6', name: 'Vegetarian' },
+    { id: '7', name: 'Pasta & Noodles' },
+    { id: '8', name: 'Potato Dishes' },
+    { id: '9', name: 'Grains & Rice' },
+    { id: '10', name: 'Stocks, Sauces & Soups' },
+    { id: '11', name: 'Egg Dishes' },
+    { id: '12', name: 'Cold Dishes' },
+    { id: '13', name: 'Desserts & Puddings' },
+    { id: '14', name: 'Baking & Breads' },
 ];
 
 export const allIngredientCategories: IngredientCategory[] = [
