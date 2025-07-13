@@ -46,15 +46,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allCourses, allPersonnel } from '@/lib/data';
-import type { Course, Personnel } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+
 
 const courseSchema = z.object({
   id: z.string().optional(),
@@ -166,54 +169,46 @@ function CourseDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Facilitators</FormLabel>
-                  <Popover>
+                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
-                        <Button variant="outline" role="combobox" className="w-full justify-between">
-                            <span className="truncate">
-                                {field.value?.length > 0 
-                                ? `${field.value.length} selected`
-                                : "Select facilitators"}
-                            </span>
+                        <Button variant="outline" className="w-full justify-start text-left font-normal">
+                          <div className="flex gap-1 flex-wrap">
+                            {field.value.length === 0 && 'Select facilitators'}
+                            {field.value.slice(0, 2).map((id) => (
+                              <Badge key={id} variant="secondary">{getPersonnelName(id)}</Badge>
+                            ))}
+                            {field.value.length > 2 && <Badge variant="outline">+{field.value.length - 2}</Badge>}
+                          </div>
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-full p-0">
-                        <ScrollArea className="h-48">
+                    <PopoverContent className="w-[300px] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search facilitators..." />
+                        <CommandList>
+                          <CommandEmpty>No results found.</CommandEmpty>
+                          <CommandGroup>
                             {facilitators.map((facilitator) => (
-                                <FormField
-                                    key={facilitator.id}
-                                    control={form.control}
-                                    name="facilitatorIds"
-                                    render={({ field }) => {
-                                        return (
-                                        <FormItem
-                                            key={facilitator.id}
-                                            className="flex flex-row items-center space-x-3 space-y-0 p-2"
-                                        >
-                                            <FormControl>
-                                            <Checkbox
-                                                checked={field.value?.includes(facilitator.id)}
-                                                onCheckedChange={(checked) => {
-                                                return checked
-                                                    ? field.onChange([...field.value, facilitator.id])
-                                                    : field.onChange(
-                                                        field.value?.filter(
-                                                        (value) => value !== facilitator.id
-                                                        )
-                                                    )
-                                                }}
-                                            />
-                                            </FormControl>
-                                            <FormLabel className="text-sm font-normal">
-                                                {`${facilitator.rank} ${facilitator.initials} ${facilitator.surname}`}
-                                            </FormLabel>
-                                        </FormItem>
-                                        )
-                                    }}
+                              <CommandItem
+                                key={facilitator.id}
+                                onSelect={() => {
+                                  const newValue = field.value.includes(facilitator.id)
+                                    ? field.value.filter((id) => id !== facilitator.id)
+                                    : [...field.value, facilitator.id];
+                                  field.onChange(newValue);
+                                }}
+                              >
+                                <Checkbox
+                                  checked={field.value.includes(facilitator.id)}
+                                  className="mr-2"
                                 />
-                             ))}
-                        </ScrollArea>
+                                <span>{`${facilitator.rank} ${facilitator.initials} ${facilitator.surname}`}</span>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
                     </PopoverContent>
                   </Popover>
                   <FormMessage />
@@ -230,6 +225,65 @@ function CourseDialog({
         </Form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FacilitatorMultiSelect({
+  courseId,
+  selectedIds,
+  onUpdate,
+}: {
+  courseId: string;
+  selectedIds: string[];
+  onUpdate: (courseId: string, facilitatorIds: string[]) => void;
+}) {
+  const handleSelect = (facilitatorId: string) => {
+    const newIds = selectedIds.includes(facilitatorId)
+      ? selectedIds.filter((id) => id !== facilitatorId)
+      : [...selectedIds, facilitatorId];
+    onUpdate(courseId, newIds);
+  };
+  
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
+          <div className="flex gap-1 flex-wrap items-center">
+            {selectedIds.length > 0 ? (
+              selectedIds.map(id => (
+                <Badge key={id} variant="secondary" className="flex items-center gap-1">
+                  {getPersonnelName(id)}
+                </Badge>
+              ))
+            ) : (
+              "Select facilitators"
+            )}
+          </div>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[300px] p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Search facilitators..." />
+          <CommandList>
+            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandGroup>
+              {facilitators.map((facilitator) => (
+                <CommandItem
+                  key={facilitator.id}
+                  onSelect={() => handleSelect(facilitator.id)}
+                >
+                  <Checkbox
+                    checked={selectedIds.includes(facilitator.id)}
+                    className="mr-2"
+                  />
+                  <span>{`${facilitator.rank} ${facilitator.initials} ${facilitator.surname}`}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -251,6 +305,26 @@ export default function CoursesPage() {
       setCourseList(courseList.filter(c => c.id !== id));
     }
   }
+
+  const handleProgramManagerChange = (courseId: string, newManagerId: string) => {
+    setCourseList(prevList => 
+      prevList.map(course => 
+        course.id === courseId 
+          ? { ...course, programManagerId: newManagerId } 
+          : course
+      )
+    );
+  };
+  
+  const handleFacilitatorChange = (courseId: string, newFacilitatorIds: string[]) => {
+    setCourseList(prevList => 
+      prevList.map(course => 
+        course.id === courseId 
+          ? { ...course, facilitatorIds: newFacilitatorIds } 
+          : course
+      )
+    );
+  };
 
   return (
     <MainLayout>
@@ -283,13 +357,29 @@ export default function CoursesPage() {
               {courseList.map((course) => (
                 <TableRow key={course.id}>
                   <TableCell className="font-medium">{course.name}</TableCell>
-                  <TableCell>{getPersonnelName(course.programManagerId)}</TableCell>
                   <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {course.facilitatorIds.map(id => (
-                        <Badge key={id} variant="secondary">{getPersonnelName(id)}</Badge>
-                      ))}
-                    </div>
+                     <Select 
+                      value={course.programManagerId} 
+                      onValueChange={(newManagerId) => handleProgramManagerChange(course.id, newManagerId)}
+                    >
+                      <SelectTrigger className="w-[200px]">
+                        <SelectValue placeholder="Select a manager" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {programManagers.map((manager) => (
+                          <SelectItem key={manager.id} value={manager.id}>
+                            {`${manager.rank} ${manager.initials} ${manager.surname}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <FacilitatorMultiSelect 
+                      courseId={course.id}
+                      selectedIds={course.facilitatorIds}
+                      onUpdate={handleFacilitatorChange}
+                    />
                   </TableCell>
                   <TableCell className="text-right">
                     <CourseDialog course={course} onSave={handleSave}>
