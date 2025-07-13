@@ -75,11 +75,20 @@ export const allStockItems: StockItem[] = [
 ]
 
 export const allPersonnel: Personnel[] = [
-    { id: '1', name: 'Alice Developer', role: 'Developer' },
-    { id: '2', name: 'Bob Principal', role: 'Principal' },
-    { id: '3', name: 'Charlie Manager', role: 'Program Manager' },
-    { id: '4', name: 'Diana Facilitator', role: 'Facilitator' },
-    { id: '5', name: 'Eve Student', role: 'Student' },
+    { id: '1', name: 'Alex Ryder', role: 'Developer', forceNumber: 'FN001' },
+    { id: '2', name: 'Brenda Smith', role: 'Main Admin', forceNumber: 'FN002' },
+    { id: '3', name: 'Charles Xavier', role: 'Principal', forceNumber: 'FN003' },
+    { id: '4', name: 'Diana Prince', role: 'Facilitator', forceNumber: 'FN101' },
+    { id: '5', name: 'Ethan Hunt', role: 'Facilitator', forceNumber: 'FN102' },
+    { id: '6', name: 'Fiona Glenanne', role: 'Facilitator', forceNumber: 'FN103' },
+    { id: '7', name: 'George Kirk', role: 'Facilitator', forceNumber: 'FN104' },
+    { id: '8', name: 'Helen Troy', role: 'Facilitator', forceNumber: 'FN105' },
+    { id: '9', name: 'Ian Malcolm', role: 'Program Manager', forceNumber: 'FN201' },
+    { id: '10', name: 'Jane Foster', role: 'Program Manager', forceNumber: 'FN202' },
+    { id: '11', name: 'Kyle Reese', role: 'Program Manager', forceNumber: 'FN203' },
+    { id: '12', name: 'Lara Croft', role: 'Program Manager', forceNumber: 'FN204' },
+    { id: '13', name: 'Maximus Decimus', role: 'Program Manager', forceNumber: 'FN205' },
+    { id: '14', name: 'Neo Anderson', role: 'Program Manager', forceNumber: 'FN206' },
 ];
 
 export const allUOMs: UnitOfMeasure[] = [
@@ -122,4 +131,5 @@ export const allCourses: Course[] = [
     { id: '3', name: 'International Cuisine' },
     { id: '4', name: 'Farm to Table' },
     { id: '5', name: 'Molecular Gastronomy' },
+    { id: '6', name: 'Sourdough Baking' },
 ];

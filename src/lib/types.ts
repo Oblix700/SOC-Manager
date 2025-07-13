@@ -38,12 +38,13 @@ export interface DemandRequest {
     }[];
 }
 
-export type PersonnelRole = 'Developer' | 'Principal' | 'Program Manager' | 'Facilitator' | 'Student';
+export type PersonnelRole = 'Developer' | 'Main Admin' | 'Principal' | 'Facilitator' | 'Program Manager';
 
 export interface Personnel {
     id: string;
     name: string;
     role: PersonnelRole;
+    forceNumber: string;
 }
 
 export interface UnitOfMeasure {
