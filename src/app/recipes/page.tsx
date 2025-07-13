@@ -47,7 +47,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
-import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure } from '@/lib/types';
+import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -100,7 +100,7 @@ const getIngredientName = (id: string, type: 'ingredient' | 'recipe', ingredient
   return recipes.find(r => r.id === id)?.name || 'Unknown Recipe';
 }
 
-function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: RecipeCategory[] }) {
+function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: IngredientCategory[] }) {
   const form = useForm<NewIngredientFormValues>({
     resolver: zodResolver(newIngredientSchema),
     defaultValues: {
@@ -212,7 +212,7 @@ function RecipeDialog({
   courseList: Course[];
   recipeCategoryList: RecipeCategory[];
   uomList: UnitOfMeasure[];
-  ingredientCategoryList: RecipeCategory[];
+  ingredientCategoryList: IngredientCategory[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isAddIngredientOpen, setIsAddIngredientOpen] = React.useState(false);
@@ -524,7 +524,7 @@ export default function RecipesPage() {
   const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
   const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<RecipeCategory[]>([]);
+  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -554,7 +554,7 @@ export default function RecipesPage() {
       setCourseList(allCourses);
       setRecipeCategoryList(allRecipeCategories);
       setUomList(allUOMs);
-      setIngredientCategoryList(allIngredientCategories);
+      setIngredientCategoryList(allIngredientCategories as IngredientCategory[]);
     }
     setIsLoaded(true);
   }, []);
