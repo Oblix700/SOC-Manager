@@ -54,7 +54,6 @@ export const allRecipes: Recipe[] = [
     id: '1',
     name: 'Classic Tomato Bruschetta',
     description: 'A timeless Italian appetizer featuring fresh tomatoes, garlic, basil, and a hint of balsamic glaze on toasted bread.',
-    imageUrl: 'https://placehold.co/400x250.png',
     category: allRecipeCategories[0],
     ingredients: [
       { id: '16', type: 'ingredient', quantity: 500, uom: 'g' },
@@ -62,12 +61,12 @@ export const allRecipes: Recipe[] = [
       { id: '18', type: 'ingredient', quantity: 2, uom: 'pcs' },
       { id: '19', type: 'ingredient', quantity: 20, uom: 'g' },
     ],
+    courseIds: ['1', '3'],
   },
   {
     id: '2',
     name: 'Lemon Herb Roasted Chicken',
     description: 'Juicy and tender roasted chicken infused with the bright flavors of lemon, rosemary, and thyme.',
-    imageUrl: 'https://placehold.co/400x250.png',
     category: allRecipeCategories[3],
     ingredients: [
       { id: '20', type: 'ingredient', quantity: 1, uom: 'pcs'},
@@ -75,24 +74,24 @@ export const allRecipes: Recipe[] = [
       { id: '22', type: 'ingredient', quantity: 10, uom: 'g'},
       { id: '23', type: 'ingredient', quantity: 50, uom: 'ml'},
     ],
+    courseIds: ['1'],
   },
   {
     id: '3',
     name: 'Creamy Mushroom Risotto',
     description: 'A rich and velvety risotto with sautéed mushrooms, Parmesan cheese, and a touch of white wine.',
-    imageUrl: 'https://placehold.co/400x250.png',
     category: allRecipeCategories[8],
     ingredients: [
       { id: '24', type: 'ingredient', quantity: 300, uom: 'g' },
       { id: '25', type: 'ingredient', quantity: 250, uom: 'g' },
       { id: '26', type: 'ingredient', quantity: 100, uom: 'g' },
     ],
+    courseIds: ['3'],
   },
   {
     id: '4',
     name: 'Decadent Chocolate Lava Cake',
     description: 'A rich chocolate cake with a gooey, molten center, served warm with a dusting of powdered sugar.',
-    imageUrl: 'https://placehold.co/400x250.png',
     category: allRecipeCategories[12],
     ingredients: [
       { id: '27', type: 'ingredient', quantity: 200, uom: 'g' },
@@ -100,6 +99,7 @@ export const allRecipes: Recipe[] = [
       { id: '1', type: 'ingredient', quantity: 4, uom: 'pcs' },
       { id: '28', type: 'ingredient', quantity: 50, uom: 'g' },
     ],
+    courseIds: ['2', '5'],
   },
 ];
 

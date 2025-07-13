@@ -104,17 +104,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="grid gap-6 md:grid-cols-2">
               {recentRecipes.map((recipe) => (
-                <div key={recipe.id} className="flex flex-col group">
-                  <div className="overflow-hidden rounded-lg">
-                    <Image
-                      src={recipe.imageUrl}
-                      alt={recipe.name}
-                      width={400}
-                      height={250}
-                      className="aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-105"
-                      data-ai-hint="food photography"
-                    />
-                  </div>
+                <div key={recipe.id} className="flex flex-col group border p-4 rounded-lg">
                   <div className="p-1">
                     <Badge variant="secondary" className="mt-4">{recipe.category.name}</Badge>
                     <h3 className="mt-2 font-headline text-lg font-semibold">{recipe.name}</h3>

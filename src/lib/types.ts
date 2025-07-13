@@ -13,9 +13,9 @@ export interface Recipe {
   id: string;
   name: string;
   description: string;
-  imageUrl: string;
   category: RecipeCategory;
   ingredients: RecipeIngredient[];
+  courseIds: string[];
 }
 
 export interface StockItem {
@@ -29,7 +29,7 @@ export interface StockItem {
 }
 
 export interface DemandRequest {
-    id: string;
+    id:string;
     date: string;
     kitchen: string;
     status: 'Pending' | 'Issued' | 'Partial';

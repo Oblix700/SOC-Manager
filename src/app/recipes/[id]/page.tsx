@@ -2,7 +2,6 @@
 
 import { MainLayout } from '@/components/main-layout';
 import { allIngredients, allRecipes } from '@/lib/data';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
   Card,
@@ -54,17 +53,7 @@ export default function RecipePage({ params }: { params: { id: string } }) {
         <Card>
           <CardHeader>
             <div className="flex flex-col md:flex-row md:items-start gap-8">
-              <div className="w-full md:w-1/3">
-                <Image
-                  src={recipe.imageUrl}
-                  alt={recipe.name}
-                  width={400}
-                  height={250}
-                  className="rounded-lg object-cover aspect-[16/10]"
-                  data-ai-hint="food photography"
-                />
-              </div>
-              <div className="w-full md:w-2/3">
+              <div className="w-full">
                 <Badge variant="secondary">{recipe.category.name}</Badge>
                 <CardTitle className="mt-2 font-headline text-4xl">{recipe.name}</CardTitle>
                 <CardDescription className="mt-4 text-base">{recipe.description}</CardDescription>
@@ -106,5 +95,3 @@ export default function RecipePage({ params }: { params: { id: string } }) {
     </MainLayout>
   );
 }
-
-    
