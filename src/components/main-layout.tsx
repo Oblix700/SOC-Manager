@@ -76,7 +76,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
@@ -109,7 +109,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                     <SidebarMenuSub>
                         {adminMenuItems.map((item) => (
                              <SidebarMenuSubItem key={item.href}>
-                                <Link href={item.href} passHref>
+                                <Link href={item.href}>
                                     <SidebarMenuSubButton isActive={pathname === item.href} asChild>
                                         <span>{item.label}</span>
                                     </SidebarMenuSubButton>
