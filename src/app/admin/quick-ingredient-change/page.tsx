@@ -12,14 +12,13 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { allRecipes, allIngredients } from '@/lib/data';
-import type { Recipe, IngredientAdmin, RecipeIngredient } from '@/lib/types';
+import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ChevronsUpDown, ArrowRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast";
 
-interface UniqueRecipeIngredient {
+interface ComboboxItem {
     id: string;
     name: string;
 }
@@ -32,7 +31,7 @@ const Combobox = ({
     searchPlaceholder,
     emptyText,
 }: {
-    items: { id: string; name: string }[];
+    items: ComboboxItem[];
     value: string;
     onChange: (value: string) => void;
     placeholder: string;
@@ -41,6 +40,15 @@ const Combobox = ({
 }) => {
     const [open, setOpen] = React.useState(false);
     const selectedItem = items.find((item) => item.id === value);
+
+    const handleFilter = (value: string, search: string) => {
+        const item = items.find(i => i.id === value);
+        if (item?.name.toLowerCase().includes(search.toLowerCase())) {
+            return 1;
+        }
+        return 0;
+    };
+
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -56,7 +64,7 @@ const Combobox = ({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                <Command>
+                <Command filter={handleFilter}>
                     <CommandInput placeholder={searchPlaceholder} />
                     <CommandList>
                         <CommandEmpty>{emptyText}</CommandEmpty>
@@ -64,7 +72,7 @@ const Combobox = ({
                             {items.map((item) => (
                                 <CommandItem
                                     key={item.id}
-                                    value={item.name}
+                                    value={item.id} // Use ID for value to enable custom filtering
                                     onSelect={() => {
                                         onChange(item.id);
                                         setOpen(false);
@@ -154,8 +162,9 @@ export default function QuickIngredientChangePage() {
         });
 
         if (replacementCount > 0) {
-            setRecipeList(updatedRecipes);
-            localStorage.setItem('recipes', JSON.stringify(updatedRecipes));
+            const newRecipeList = updatedRecipes.filter(r => r !== undefined) as Recipe[];
+            setRecipeList(newRecipeList);
+            localStorage.setItem('recipes', JSON.stringify(newRecipeList));
             toast({
                 title: "Replacement Successful",
                 description: `Replaced "${fromName}" with "${toName}" in ${replacementCount} places across your recipes.`,
