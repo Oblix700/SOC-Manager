@@ -621,7 +621,7 @@ export default function RecipesPage() {
             <div>
               <CardTitle>Recipe Management</CardTitle>
               <CardDescription>
-                Browse, create, and manage all your recipes.
+                Browse, create, and manage all {recipeList.length} of your recipes.
               </CardDescription>
             </div>
             <RecipeDialog 
@@ -646,7 +646,10 @@ export default function RecipesPage() {
           {Object.entries(groupedRecipes).sort(([catA], [catB]) => catA.localeCompare(catB)).map(([categoryName, recipes]) => (
             <Card key={categoryName}>
               <CardHeader>
-                <CardTitle className="font-headline text-2xl">{categoryName}</CardTitle>
+                <div className="flex items-center gap-4">
+                  <CardTitle className="font-headline text-2xl">{categoryName}</CardTitle>
+                  <Badge variant="outline">{recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}</Badge>
+                </div>
               </CardHeader>
               <CardContent>
                 <Table>
