@@ -67,6 +67,12 @@ export interface IngredientCategory {
     name: string;
 }
 
+export interface IngredientAdmin {
+    id: string;
+    name: string;
+    categoryId: string;
+}
+
 export interface Course {
     id: string;
     name: string;

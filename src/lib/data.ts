@@ -1,4 +1,4 @@
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank } from './types';
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin } from './types';
 
 export const recentRecipes: Recipe[] = [
   {
@@ -137,7 +137,7 @@ export const allIngredientCategories: IngredientCategory[] = [
     { id: '14', name: 'VEGETABLES FRESH, FROZEN, PRE-PREPARED' },
     { id: '15', name: 'FRESH FRUIT IN SEASON' },
     { id: '16', name: 'JAMS and SPREADS' },
-    { id: '17', name: 'BEVERAGES' },
+    { id: '17', 'name': 'BEVERAGES' },
     { id: '18', name: 'FRUIT JUICE' },
     { id: '19', name: 'DINNING / KITCHEN COMMODITIES' },
     { id: '20', name: 'GENERAL ITEMS' },
@@ -146,6 +146,24 @@ export const allIngredientCategories: IngredientCategory[] = [
     { id: '23', name: 'SOUP POWDER' },
     { id: '24', name: 'SACHET/PORTIONS FOR TAKE-AWAY MEALS' },
     { id: '25', name: 'DESSERT SAUCES' },
+];
+
+export const allIngredients: IngredientAdmin[] = [
+    { id: '1', name: 'Egg', categoryId: '1' },
+    { id: '2', name: 'Sausage', categoryId: '2' },
+    { id: '3', name: 'Chicken Breast', categoryId: '3' },
+    { id: '4', name: 'Beef Mince', categoryId: '4' },
+    { id: '5', name: 'White Bread', categoryId: '5' },
+    { id: '6', name: 'Butter', categoryId: '9' },
+    { id: '7', name: 'White Sugar', categoryId: '10' },
+    { id: '8', name: 'Oats', categoryId: '11' },
+    { id: '9', name: 'Corn Flakes', categoryId: '12' },
+    { id: '10', name: 'Potato', categoryId: '13' },
+    { id: '11', name: 'Carrots', categoryId: '14' },
+    { id: '12', name: 'Apples', categoryId: '15' },
+    { id: '13', name: 'Strawberry Jam', categoryId: '16' },
+    { id: '14', name: 'Coffee', categoryId: '17' },
+    { id: '15', name: 'Salt', categoryId: '21' },
 ];
 
 export const allCourses: Course[] = [

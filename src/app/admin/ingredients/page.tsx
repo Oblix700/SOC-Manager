@@ -1,0 +1,231 @@
+
+"use client";
+
+import * as React from 'react';
+import { MainLayout } from '@/components/main-layout';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { allIngredientCategories, allIngredients } from '@/lib/data';
+import type { IngredientAdmin } from '@/lib/types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+
+const ingredientSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Ingredient name is required.'),
+  categoryId: z.string().min(1, 'Category is required.'),
+});
+
+type IngredientFormValues = z.infer<typeof ingredientSchema>;
+
+function IngredientDialog({
+  ingredient,
+  onSave,
+  children,
+}: {
+  ingredient?: IngredientAdmin;
+  onSave: (data: IngredientAdmin) => void;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const form = useForm<IngredientFormValues>({
+    resolver: zodResolver(ingredientSchema),
+    defaultValues: ingredient || {
+      name: '',
+      categoryId: '',
+    },
+  });
+
+  const onSubmit = (data: IngredientFormValues) => {
+    const id = ingredient?.id || `new-${Date.now()}`;
+    onSave({ ...data, id });
+    setIsOpen(false);
+    form.reset();
+  };
+  
+  React.useEffect(() => {
+    if (isOpen) {
+      form.reset(ingredient || {
+        name: '',
+        categoryId: '',
+      });
+    }
+  }, [isOpen, ingredient, form]);
+
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{ingredient ? 'Edit' : 'Add'} Ingredient</DialogTitle>
+          <DialogDescription>
+            {ingredient ? 'Update the details of the ingredient.' : 'Add a new ingredient to the list.'}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="e.g. Flour" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="categoryId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {allIngredientCategories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+export default function IngredientsPage() {
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+
+  const getCategoryName = (categoryId: string) => {
+    return allIngredientCategories.find(c => c.id === categoryId)?.name || 'N/A';
+  }
+
+  const handleSave = (ingredient: IngredientAdmin) => {
+    const isEditing = ingredientList.some(i => i.id === ingredient.id);
+    if (isEditing) {
+      setIngredientList(ingredientList.map(i => i.id === ingredient.id ? ingredient : i));
+    } else {
+      setIngredientList([...ingredientList, ingredient]);
+    }
+  }
+
+  const handleDelete = (id: string) => {
+    if(window.confirm('Are you sure you want to delete this ingredient?')) {
+      setIngredientList(ingredientList.filter(i => i.id !== id));
+    }
+  }
+
+  return (
+    <MainLayout>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Ingredient Management</CardTitle>
+            <CardDescription>
+              Manage all ingredients and their categories.
+            </CardDescription>
+          </div>
+          <IngredientDialog onSave={handleSave}>
+            <Button>
+              <PlusCircle className="mr-2" />
+              Add Ingredient
+            </Button>
+          </IngredientDialog>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Ingredient Name</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ingredientList.map((ingredient) => (
+                <TableRow key={ingredient.id}>
+                  <TableCell className="font-medium">{ingredient.name}</TableCell>
+                  <TableCell>{getCategoryName(ingredient.categoryId)}</TableCell>
+                  <TableCell className="text-right">
+                    <IngredientDialog ingredient={ingredient} onSave={handleSave}>
+                       <Button variant="ghost" size="icon">
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </IngredientDialog>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(ingredient.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </MainLayout>
+  );
+}
