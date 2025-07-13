@@ -217,12 +217,18 @@ function PersonnelDialog({
 
 
 export default function PersonnelPage() {
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(allPersonnel);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
   const [rankList, setRankList] = React.useState<Rank[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
   React.useEffect(() => {
     try {
+      const storedPersonnel = localStorage.getItem('personnel');
+      if (storedPersonnel) {
+        setPersonnelList(JSON.parse(storedPersonnel));
+      } else {
+        setPersonnelList(allPersonnel);
+      }
       const storedRanks = localStorage.getItem('ranks');
       if (storedRanks) {
         setRankList(JSON.parse(storedRanks));
@@ -230,24 +236,32 @@ export default function PersonnelPage() {
         setRankList(allRanks);
       }
     } catch (error) {
-      console.error("Failed to parse ranks from localStorage", error);
+      console.error("Failed to parse data from localStorage", error);
+      setPersonnelList(allPersonnel);
       setRankList(allRanks);
     }
     setIsLoaded(true);
   }, []);
 
-  const handleSave = (person: Personnel) => {
-    const isEditing = personnelList.some(p => p.id === person.id);
-    if (isEditing) {
-      setPersonnelList(personnelList.map(p => p.id === person.id ? person : p));
-    } else {
-      setPersonnelList([...personnelList, person]);
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('personnel', JSON.stringify(personnelList));
     }
+  }, [personnelList, isLoaded]);
+
+  const handleSave = (person: Personnel) => {
+    setPersonnelList(prevList => {
+      const isEditing = prevList.some(p => p.id === person.id);
+      if (isEditing) {
+        return prevList.map(p => p.id === person.id ? person : p);
+      }
+      return [...prevList, person];
+    });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this person?')) {
-      setPersonnelList(personnelList.filter(p => p.id !== id));
+      setPersonnelList(prevList => prevList.filter(p => p.id !== id));
     }
   }
   

@@ -47,11 +47,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
-import type { Recipe, RecipeIngredient, IngredientAdmin, PackSize, IngredientCategory, UnitOfMeasure } from '@/lib/types';
+import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, Check, ChevronsUpDown } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -93,14 +93,14 @@ const recipeSchema = z.object({
 
 type RecipeFormValues = z.infer<typeof recipeSchema>;
 
-const getIngredientName = (id: string, type: 'ingredient' | 'recipe') => {
+const getIngredientName = (id: string, type: 'ingredient' | 'recipe', ingredients: IngredientAdmin[], recipes: Recipe[]) => {
   if (type === 'ingredient') {
-    return allIngredients.find(i => i.id === id)?.name || 'Unknown Ingredient';
+    return ingredients.find(i => i.id === id)?.name || 'Unknown Ingredient';
   }
-  return allRecipes.find(r => r.id === id)?.name || 'Unknown Recipe';
+  return recipes.find(r => r.id === id)?.name || 'Unknown Recipe';
 }
 
-function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string }) {
+function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: RecipeCategory[] }) {
   const form = useForm<NewIngredientFormValues>({
     resolver: zodResolver(newIngredientSchema),
     defaultValues: {
@@ -125,7 +125,7 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { o
       ...data,
     };
     onSave(newIngredient);
-    form.reset();
+    onOpenChange(false);
   };
 
   return (
@@ -146,7 +146,7 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { o
               <FormItem><FormLabel>Category</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                  <SelectContent>{allIngredientCategories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                  <SelectContent>{ingredientCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                 </Select><FormMessage />
               </FormItem>
             )} />
@@ -163,7 +163,7 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { o
                             <FormItem className="col-span-3"><FormLabel>UOM</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                    <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.name} ({u.abbreviation})</SelectItem>)}</SelectContent>
+                                    <SelectContent>{uomList.map(u => <SelectItem key={u.id} value={u.abbreviation as string}>{u.name} ({u.abbreviation})</SelectItem>)}</SelectContent>
                                 </Select>
                             </FormItem>
                         )}/>
@@ -181,7 +181,7 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName }: { o
             </Card>
             
             <DialogFooter className="mt-4">
-              <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+              <DialogClose asChild><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button></DialogClose>
               <Button type="submit">Save Ingredient</Button>
             </DialogFooter>
           </form>
@@ -195,13 +195,26 @@ function RecipeDialog({
   recipe,
   onSave,
   children,
+  masterIngredients,
+  setMasterIngredients,
+  recipeList,
+  courseList,
+  recipeCategoryList,
+  uomList,
+  ingredientCategoryList
 }: {
   recipe?: Recipe;
   onSave: (data: Recipe) => void;
   children: React.ReactNode;
+  masterIngredients: IngredientAdmin[];
+  setMasterIngredients: React.Dispatch<React.SetStateAction<IngredientAdmin[]>>;
+  recipeList: Recipe[];
+  courseList: Course[];
+  recipeCategoryList: RecipeCategory[];
+  uomList: UnitOfMeasure[];
+  ingredientCategoryList: RecipeCategory[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
   const [isAddIngredientOpen, setIsAddIngredientOpen] = React.useState(false);
   const [newIngredientName, setNewIngredientName] = React.useState('');
   const [currentIngredientIndex, setCurrentIngredientIndex] = React.useState<number | null>(null);
@@ -224,7 +237,7 @@ function RecipeDialog({
 
   const onSubmit = (data: RecipeFormValues) => {
     const id = recipe?.id || `new-${Date.now()}`;
-    const category = allRecipeCategories.find(c => c.id === data.categoryId)!;
+    const category = recipeCategoryList.find(c => c.id === data.categoryId)!;
     onSave({ ...data, id, category, courseIds: data.courseIds || [] });
     setIsOpen(false);
     form.reset();
@@ -239,12 +252,15 @@ function RecipeDialog({
         ingredients: [],
         courseIds: [],
       });
-      setMasterIngredients(allIngredients);
     }
   }, [isOpen, recipe, form]);
 
   const handleNewIngredientSave = (newIngredient: IngredientAdmin) => {
-    setMasterIngredients(prev => [...prev, newIngredient]);
+    setMasterIngredients(prev => {
+        const newList = [...prev, newIngredient];
+        localStorage.setItem('ingredients', JSON.stringify(newList));
+        return newList;
+    });
     if (currentIngredientIndex !== null) {
       const currentIngredientField = form.getValues(`ingredients.${currentIngredientIndex}`);
       update(currentIngredientIndex, { ...currentIngredientField, id: newIngredient.id });
@@ -255,12 +271,14 @@ function RecipeDialog({
   };
   
   const handleIngredientSelect = (value: string, index: number) => {
-    const existingIngredient = masterIngredients.find(i => i.name.toLowerCase() === value.toLowerCase() || i.id === value);
+    const itemType = form.watch(`ingredients.${index}.type`);
+    const sourceList = itemType === 'ingredient' ? masterIngredients : recipeList;
+    const existingItem = sourceList.find(i => i.name.toLowerCase() === value.toLowerCase() || i.id === value);
 
-    if (existingIngredient) {
+    if (existingItem) {
        const currentIngredientField = form.getValues(`ingredients.${index}`);
-       update(index, { ...currentIngredientField, id: existingIngredient.id });
-    } else {
+       update(index, { ...currentIngredientField, id: existingItem.id });
+    } else if (itemType === 'ingredient') {
         setNewIngredientName(value);
         setCurrentIngredientIndex(index);
         setIsAddIngredientOpen(true);
@@ -274,6 +292,8 @@ function RecipeDialog({
         onOpenChange={setIsAddIngredientOpen}
         onSave={handleNewIngredientSave}
         ingredientName={newIngredientName}
+        uomList={uomList}
+        ingredientCategoryList={ingredientCategoryList}
       />
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>{children}</DialogTrigger>
@@ -294,7 +314,7 @@ function RecipeDialog({
                   <FormItem><FormLabel>Category</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                      <SelectContent>{allRecipeCategories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                      <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                     </Select><FormMessage />
                   </FormItem>
                 )} />
@@ -308,7 +328,7 @@ function RecipeDialog({
                             <div className="flex gap-1 flex-wrap">
                               {field.value?.length === 0 && 'Select courses'}
                               {field.value && field.value.length > 0 && field.value.slice(0, 3).map((id) => (
-                                <Badge key={id} variant="secondary">{allCourses.find(c => c.id === id)?.name || '?'}</Badge>
+                                <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>
                               ))}
                               {field.value && field.value.length > 3 && <Badge variant="outline">+{field.value.length - 3}</Badge>}
                             </div>
@@ -321,7 +341,7 @@ function RecipeDialog({
                           <CommandList>
                             <CommandEmpty>No results found.</CommandEmpty>
                             <CommandGroup>
-                              {allCourses.map((course) => (
+                              {courseList.map((course) => (
                                 <CommandItem key={course.id} onSelect={() => {
                                     const currentIds = field.value || [];
                                     const newValue = currentIds.includes(course.id) ? currentIds.filter((id) => id !== course.id) : [...currentIds, course.id];
@@ -364,32 +384,33 @@ function RecipeDialog({
                                     <PopoverTrigger asChild>
                                       <FormControl>
                                         <Button variant="outline" role="combobox" className={cn("justify-between", !itemField.value && "text-muted-foreground")}>
-                                          {itemField.value ? getIngredientName(itemField.value, form.watch(`ingredients.${index}.type`)) : "Select..."}
+                                          {itemField.value ? getIngredientName(itemField.value, form.watch(`ingredients.${index}.type`), masterIngredients, recipeList) : "Select..."}
                                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
                                       </FormControl>
                                     </PopoverTrigger>
                                     <PopoverContent className="p-0 w-[300px]">
                                       <Command filter={(value, search) => {
-                                          const item = (form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).find(i => i.id === value);
+                                          const sourceList = form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : recipeList;
+                                          const item = sourceList.find(i => i.id === value);
                                           if (item?.name.toLowerCase().includes(search.toLowerCase())) return 1;
                                           return 0;
                                         }}>
                                         <CommandInput placeholder="Search..." onValueChange={(search) => {
-                                            if (!(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).some(i => i.name.toLowerCase() === search.toLowerCase())) {
+                                            if (!(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : recipeList).some(i => i.name.toLowerCase() === search.toLowerCase())) {
                                                 setNewIngredientName(search);
                                             }
                                         }}/>
                                         <CommandList>
                                             <CommandEmpty>
                                               {form.watch(`ingredients.${index}.type`) === 'ingredient' ? (
-                                                <Button variant="outline" className="w-full" onClick={() => handleIngredientSelect(newIngredientName, index)}>
+                                                <Button type="button" variant="outline" className="w-full" onClick={() => handleIngredientSelect(newIngredientName, index)}>
                                                   <PlusCircle className="mr-2"/> Add "{newIngredientName}"
                                                 </Button>
                                               ) : "No recipe found." }
                                             </CommandEmpty>
                                             <CommandGroup>
-                                            {(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : allRecipes).map(item => (
+                                            {(form.watch(`ingredients.${index}.type`) === 'ingredient' ? masterIngredients : recipeList).map(item => (
                                                 <CommandItem key={item.id} value={item.id} onSelect={() => {
                                                     form.setValue(`ingredients.${index}.id`, item.id)
                                                 }}>{item.name}</CommandItem>
@@ -409,7 +430,7 @@ function RecipeDialog({
                               <FormItem className="col-span-2"><FormLabel>UOM</FormLabel>
                                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                                       <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                      <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.abbreviation}</SelectItem>)}</SelectContent>
+                                      <SelectContent>{uomList.map(u => <SelectItem key={u.id} value={u.abbreviation as string}>{u.abbreviation}</SelectItem>)}</SelectContent>
                                   </Select>
                               </FormItem>
                           )}/>
@@ -442,10 +463,12 @@ function CourseMultiSelect({
   recipeId,
   selectedIds,
   onUpdate,
+  courseList,
 }: {
   recipeId: string;
   selectedIds: string[];
   onUpdate: (recipeId: string, courseIds: string[]) => void;
+  courseList: Course[];
 }) {
   const handleSelect = (courseId: string) => {
     const newIds = selectedIds.includes(courseId)
@@ -454,7 +477,7 @@ function CourseMultiSelect({
     onUpdate(recipeId, newIds);
   };
   
-  const getCourseName = (id: string) => allCourses.find(c => c.id === id)?.name || 'Unknown';
+  const getCourseName = (id: string) => courseList.find(c => c.id === id)?.name || 'Unknown';
   
   return (
     <Popover>
@@ -475,7 +498,7 @@ function CourseMultiSelect({
           <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup>
-              {allCourses.map((course) => (
+              {courseList.map((course) => (
                 <CommandItem
                   key={course.id}
                   onSelect={() => handleSelect(course.id)}
@@ -496,7 +519,58 @@ function CourseMultiSelect({
 }
 
 export default function RecipesPage() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
+  const [courseList, setCourseList] = React.useState<Course[]>([]);
+  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
+  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<RecipeCategory[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedRecipes = localStorage.getItem('recipes');
+      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
+
+      const storedIngredients = localStorage.getItem('ingredients');
+      setMasterIngredients(storedIngredients ? JSON.parse(storedIngredients) : allIngredients);
+      
+      const storedCourses = localStorage.getItem('courses');
+      setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
+      
+      const storedRecipeCategories = localStorage.getItem('recipeCategories');
+      setRecipeCategoryList(storedRecipeCategories ? JSON.parse(storedRecipeCategories) : allRecipeCategories);
+      
+      const storedUoms = localStorage.getItem('uoms');
+      setUomList(storedUoms ? JSON.parse(storedUoms) : allUOMs);
+      
+      const storedIngredientCategories = localStorage.getItem('ingredientCategories');
+      setIngredientCategoryList(storedIngredientCategories ? JSON.parse(storedIngredientCategories) : allIngredientCategories);
+
+    } catch (error) {
+      console.error("Failed to parse data from localStorage", error);
+      setRecipeList(allRecipes);
+      setMasterIngredients(allIngredients);
+      setCourseList(allCourses);
+      setRecipeCategoryList(allRecipeCategories);
+      setUomList(allUOMs);
+      setIngredientCategoryList(allIngredientCategories);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if(isLoaded) {
+      localStorage.setItem('recipes', JSON.stringify(recipeList));
+    }
+  }, [recipeList, isLoaded]);
+
+  React.useEffect(() => {
+    if(isLoaded) {
+      localStorage.setItem('ingredients', JSON.stringify(masterIngredients));
+    }
+  }, [masterIngredients, isLoaded]);
+
 
   const handleSave = (recipe: Recipe) => {
     setRecipeList(prevList => {
@@ -535,6 +609,10 @@ export default function RecipesPage() {
     }, {} as Record<string, Recipe[]>);
   }, [recipeList]);
 
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
+
   return (
     <MainLayout>
       <div className="flex flex-col gap-8">
@@ -546,7 +624,16 @@ export default function RecipesPage() {
                 Browse, create, and manage all your recipes.
               </CardDescription>
             </div>
-            <RecipeDialog onSave={handleSave}>
+            <RecipeDialog 
+              onSave={handleSave} 
+              masterIngredients={masterIngredients}
+              setMasterIngredients={setMasterIngredients}
+              recipeList={recipeList}
+              courseList={courseList}
+              recipeCategoryList={recipeCategoryList}
+              uomList={uomList}
+              ingredientCategoryList={ingredientCategoryList}
+            >
               <Button>
                 <PlusCircle className="mr-2" />
                 Add Recipe
@@ -587,6 +674,7 @@ export default function RecipesPage() {
                             recipeId={recipe.id}
                             selectedIds={recipe.courseIds}
                             onUpdate={handleCourseChange}
+                            courseList={courseList}
                           />
                         </TableCell>
                         <TableCell className="text-right">
@@ -601,7 +689,17 @@ export default function RecipesPage() {
                               <DropdownMenuItem asChild>
                                 <Link href={`/recipes/${recipe.id}`}>View Details</Link>
                               </DropdownMenuItem>
-                              <RecipeDialog recipe={recipe} onSave={handleSave}>
+                              <RecipeDialog 
+                                recipe={recipe} 
+                                onSave={handleSave}
+                                masterIngredients={masterIngredients}
+                                setMasterIngredients={setMasterIngredients}
+                                recipeList={recipeList}
+                                courseList={courseList}
+                                recipeCategoryList={recipeCategoryList}
+                                uomList={uomList}
+                                ingredientCategoryList={ingredientCategoryList}
+                              >
                                 <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                                   Edit Recipe
                                 </DropdownMenuItem>
@@ -624,5 +722,3 @@ export default function RecipesPage() {
     </MainLayout>
   );
 }
-
-    

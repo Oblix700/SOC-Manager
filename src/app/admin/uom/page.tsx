@@ -143,21 +143,49 @@ function UomDialog({
 
 
 export default function UomPage() {
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedUoms = localStorage.getItem('uoms');
+      if (storedUoms) {
+        setUomList(JSON.parse(storedUoms));
+      } else {
+        setUomList(allUOMs);
+      }
+    } catch (error) {
+      console.error("Failed to parse UOMs from localStorage", error);
+      setUomList(allUOMs);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('uoms', JSON.stringify(uomList));
+    }
+  }, [uomList, isLoaded]);
 
   const handleSave = (uom: UnitOfMeasure) => {
-    const isEditing = uomList.some(u => u.id === uom.id);
-    if (isEditing) {
-      setUomList(uomList.map(u => u.id === uom.id ? uom : u));
-    } else {
-      setUomList([...uomList, uom]);
-    }
+    setUomList(prevList => {
+      const isEditing = prevList.some(u => u.id === uom.id);
+      if (isEditing) {
+        return prevList.map(u => u.id === uom.id ? uom : u);
+      } else {
+        return [...prevList, uom];
+      }
+    });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this unit of measure?')) {
-      setUomList(uomList.filter(u => u.id !== id));
+      setUomList(prevList => prevList.filter(u => u.id !== id));
     }
+  }
+
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
   }
 
   return (

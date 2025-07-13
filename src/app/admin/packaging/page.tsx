@@ -46,11 +46,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allIngredients, allUOMs } from '@/lib/data';
-import type { IngredientAdmin, PackSize } from '@/lib/types';
+import type { IngredientAdmin, PackSize, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, Settings } from 'lucide-react';
+import { PlusCircle, Settings, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const packSizeSchema = z.object({
@@ -70,10 +70,12 @@ function PackagingDialog({
   ingredient,
   onSave,
   children,
+  uomList
 }: {
   ingredient: IngredientAdmin;
   onSave: (ingredientId: string, packSizes: PackSize[]) => void;
   children: React.ReactNode;
+  uomList: UnitOfMeasure[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -127,7 +129,7 @@ function PackagingDialog({
                             <FormItem className="col-span-3"><FormLabel>UOM</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                    <SelectContent>{allUOMs.map(u => <SelectItem key={u.id} value={u.abbreviation}>{u.name} ({u.abbreviation})</SelectItem>)}</SelectContent>
+                                    <SelectContent>{uomList.map(u => <SelectItem key={u.id} value={u.abbreviation as string}>{u.name} ({u.abbreviation})</SelectItem>)}</SelectContent>
                                 </Select>
                                 <FormMessage />
                             </FormItem>
@@ -155,7 +157,37 @@ function PackagingDialog({
 
 
 export default function PackagingPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedIngredients = localStorage.getItem('ingredients');
+      if (storedIngredients) {
+        setIngredientList(JSON.parse(storedIngredients));
+      } else {
+        setIngredientList(allIngredients);
+      }
+      const storedUoms = localStorage.getItem('uoms');
+      if (storedUoms) {
+        setUomList(JSON.parse(storedUoms));
+      } else {
+        setUomList(allUOMs);
+      }
+    } catch (error) {
+      console.error("Failed to parse data from localStorage", error);
+      setIngredientList(allIngredients);
+      setUomList(allUOMs);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('ingredients', JSON.stringify(ingredientList));
+    }
+  }, [ingredientList, isLoaded]);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => 
@@ -166,6 +198,10 @@ export default function PackagingPage() {
       )
     );
   };
+
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>
@@ -203,7 +239,7 @@ export default function PackagingPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <PackagingDialog ingredient={ingredient} onSave={handleSave}>
+                    <PackagingDialog ingredient={ingredient} onSave={handleSave} uomList={uomList}>
                        <Button>
                         <Settings className="mr-2 h-4 w-4" />
                         Manage

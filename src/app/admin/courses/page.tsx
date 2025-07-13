@@ -46,7 +46,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allCourses, allPersonnel } from '@/lib/data';
-import type { Course } from '@/lib/types';
+import type { Course, Personnel } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -66,11 +66,8 @@ const courseSchema = z.object({
 
 type CourseFormValues = z.infer<typeof courseSchema>;
 
-const programManagers = allPersonnel.filter(p => p.role === 'Program Manager');
-const facilitators = allPersonnel.filter(p => p.role === 'Facilitator');
-
-const getPersonnelName = (id: string) => {
-  const person = allPersonnel.find(p => p.id === id);
+const getPersonnelName = (id: string, personnelList: Personnel[]) => {
+  const person = personnelList.find(p => p.id === id);
   return person ? `${person.rank} ${person.initials} ${person.surname}` : 'Unknown';
 }
 
@@ -78,12 +75,17 @@ function CourseDialog({
   course,
   onSave,
   children,
+  personnelList,
 }: {
   course?: Course;
   onSave: (data: Course) => void;
   children: React.ReactNode;
+  personnelList: Personnel[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+
+  const programManagers = personnelList.filter(p => p.role === 'Program Manager');
+  const facilitators = personnelList.filter(p => p.role === 'Facilitator');
 
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema),
@@ -174,7 +176,7 @@ function CourseDialog({
                           <div className="flex gap-1 flex-wrap">
                             {field.value.length === 0 && 'Select facilitators'}
                             {field.value.slice(0, 2).map((id) => (
-                              <Badge key={id} variant="secondary">{getPersonnelName(id)}</Badge>
+                              <Badge key={id} variant="secondary">{getPersonnelName(id, personnelList)}</Badge>
                             ))}
                             {field.value.length > 2 && <Badge variant="outline">+{field.value.length - 2}</Badge>}
                           </div>
@@ -230,10 +232,14 @@ function FacilitatorMultiSelect({
   courseId,
   selectedIds,
   onUpdate,
+  personnelList,
+  facilitators,
 }: {
   courseId: string;
   selectedIds: string[];
   onUpdate: (courseId: string, facilitatorIds: string[]) => void;
+  personnelList: Personnel[];
+  facilitators: Personnel[];
 }) {
   const handleSelect = (facilitatorId: string) => {
     const newIds = selectedIds.includes(facilitatorId)
@@ -248,7 +254,7 @@ function FacilitatorMultiSelect({
         <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
           <div className="flex gap-1 flex-wrap items-center">
             {selectedIds.length > 0 ? (
-               selectedIds.map(id => getPersonnelName(id)).join(', ')
+               selectedIds.map(id => getPersonnelName(id, personnelList)).join(', ')
             ) : (
               "Select facilitators"
             )}
@@ -283,20 +289,52 @@ function FacilitatorMultiSelect({
 
 
 export default function CoursesPage() {
-  const [courseList, setCourseList] = React.useState<Course[]>(allCourses);
+  const [courseList, setCourseList] = React.useState<Course[]>([]);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedCourses = localStorage.getItem('courses');
+      if (storedCourses) {
+        setCourseList(JSON.parse(storedCourses));
+      } else {
+        setCourseList(allCourses);
+      }
+      const storedPersonnel = localStorage.getItem('personnel');
+      if (storedPersonnel) {
+        setPersonnelList(JSON.parse(storedPersonnel));
+      } else {
+        setPersonnelList(allPersonnel);
+      }
+    } catch (error) {
+      console.error("Failed to parse data from localStorage", error);
+      setCourseList(allCourses);
+      setPersonnelList(allPersonnel);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('courses', JSON.stringify(courseList));
+    }
+  }, [courseList, isLoaded]);
 
   const handleSave = (course: Course) => {
-    const isEditing = courseList.some(c => c.id === course.id);
-    if (isEditing) {
-      setCourseList(courseList.map(c => c.id === course.id ? course : c));
-    } else {
-      setCourseList([...courseList, course]);
-    }
+    setCourseList(prevList => {
+      const isEditing = prevList.some(c => c.id === course.id);
+      if (isEditing) {
+        return prevList.map(c => c.id === course.id ? course : c);
+      } else {
+        return [...prevList, course];
+      }
+    });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this course?')) {
-      setCourseList(courseList.filter(c => c.id !== id));
+      setCourseList(prevList => prevList.filter(c => c.id !== id));
     }
   }
 
@@ -319,6 +357,13 @@ export default function CoursesPage() {
       )
     );
   };
+  
+  const programManagers = personnelList.filter(p => p.role === 'Program Manager');
+  const facilitators = personnelList.filter(p => p.role === 'Facilitator');
+
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>
@@ -330,7 +375,7 @@ export default function CoursesPage() {
               Manage courses and assign personnel.
             </CardDescription>
           </div>
-          <CourseDialog onSave={handleSave}>
+          <CourseDialog onSave={handleSave} personnelList={personnelList}>
             <Button>
               <PlusCircle className="mr-2" />
               Add Course
@@ -373,10 +418,12 @@ export default function CoursesPage() {
                       courseId={course.id}
                       selectedIds={course.facilitatorIds}
                       onUpdate={handleFacilitatorChange}
+                      personnelList={personnelList}
+                      facilitators={facilitators}
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    <CourseDialog course={course} onSave={handleSave}>
+                    <CourseDialog course={course} onSave={handleSave} personnelList={personnelList}>
                        <Button variant="ghost" size="icon">
                         <Edit className="h-4 w-4" />
                       </Button>

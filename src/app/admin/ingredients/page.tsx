@@ -46,7 +46,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { allIngredientCategories, allIngredients } from '@/lib/data';
-import type { IngredientAdmin } from '@/lib/types';
+import type { IngredientAdmin, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -64,10 +64,12 @@ function IngredientDialog({
   ingredient,
   onSave,
   children,
+  categoryList,
 }: {
   ingredient?: IngredientAdmin;
   onSave: (data: IngredientAdmin) => void;
   children: React.ReactNode;
+  categoryList: IngredientCategory[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -81,7 +83,7 @@ function IngredientDialog({
 
   const onSubmit = (data: IngredientFormValues) => {
     const id = ingredient?.id || `new-${Date.now()}`;
-    onSave({ ...data, id });
+    onSave({ ...data, id, packSizes: ingredient?.packSizes || [] });
     setIsOpen(false);
     form.reset();
   };
@@ -134,7 +136,7 @@ function IngredientDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {allIngredientCategories.map((category) => (
+                      {categoryList.map((category) => (
                         <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -159,6 +161,7 @@ function IngredientDialog({
 
 export default function IngredientsPage() {
   const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
+  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [categoryFilter, setCategoryFilter] = React.useState('all');
   const [isLoaded, setIsLoaded] = React.useState(false);
@@ -171,9 +174,16 @@ export default function IngredientsPage() {
       } else {
         setIngredientList(allIngredients);
       }
+      const storedCategories = localStorage.getItem('ingredientCategories');
+      if (storedCategories) {
+        setCategoryList(JSON.parse(storedCategories));
+      } else {
+        setCategoryList(allIngredientCategories);
+      }
     } catch (error) {
-      console.error("Failed to parse ingredients from localStorage", error);
+      console.error("Failed to parse data from localStorage", error);
       setIngredientList(allIngredients);
+      setCategoryList(allIngredientCategories);
     }
     setIsLoaded(true);
   }, []);
@@ -235,7 +245,7 @@ export default function IngredientsPage() {
                 Manage all ingredients and their categories.
               </CardDescription>
             </div>
-            <IngredientDialog onSave={handleSave}>
+            <IngredientDialog onSave={handleSave} categoryList={categoryList}>
               <Button>
                 <PlusCircle className="mr-2" />
                 Add Ingredient
@@ -259,7 +269,7 @@ export default function IngredientsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {allIngredientCategories.map((category) => (
+                {categoryList.map((category) => (
                   <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
                 ))}
               </SelectContent>
@@ -288,14 +298,14 @@ export default function IngredientsPage() {
                         <SelectValue placeholder="Select a category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {allIngredientCategories.map((category) => (
+                        {categoryList.map((category) => (
                           <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </TableCell>
                   <TableCell className="text-right">
-                    <IngredientDialog ingredient={ingredient} onSave={handleSave}>
+                    <IngredientDialog ingredient={ingredient} onSave={handleSave} categoryList={categoryList}>
                        <Button variant="ghost" size="icon">
                         <Edit className="h-4 w-4" />
                       </Button>

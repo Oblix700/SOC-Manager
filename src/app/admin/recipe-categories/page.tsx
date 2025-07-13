@@ -124,21 +124,49 @@ function CategoryDialog({
 
 
 export default function RecipeCategoriesPage() {
-  const [categoryList, setCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
+  const [categoryList, setCategoryList] = React.useState<RecipeCategory[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedCategories = localStorage.getItem('recipeCategories');
+      if (storedCategories) {
+        setCategoryList(JSON.parse(storedCategories));
+      } else {
+        setCategoryList(allRecipeCategories);
+      }
+    } catch (error) {
+      console.error("Failed to parse recipe categories from localStorage", error);
+      setCategoryList(allRecipeCategories);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('recipeCategories', JSON.stringify(categoryList));
+    }
+  }, [categoryList, isLoaded]);
 
   const handleSave = (category: RecipeCategory) => {
-    const isEditing = categoryList.some(c => c.id === category.id);
-    if (isEditing) {
-      setCategoryList(categoryList.map(c => c.id === category.id ? category : c));
-    } else {
-      setCategoryList([...categoryList, category]);
-    }
+    setCategoryList(prevList => {
+      const isEditing = prevList.some(c => c.id === category.id);
+      if (isEditing) {
+        return prevList.map(c => c.id === category.id ? category : c);
+      } else {
+        return [...prevList, category];
+      }
+    });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this category?')) {
-      setCategoryList(categoryList.filter(c => c.id !== id));
+      setCategoryList(prevList => prevList.filter(c => c.id !== id));
     }
+  }
+
+  if (!isLoaded) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
   }
 
   return (
