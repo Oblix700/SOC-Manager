@@ -150,18 +150,17 @@ export default function RanksPage() {
 
 
   const handleSave = (rank: Rank) => {
-    setRankList(prevList => {
-      const isEditing = prevList.some(r => r.id === rank.id);
-      if (isEditing) {
-        return prevList.map(r => r.id === rank.id ? rank : r);
-      }
-      return [...prevList, rank];
-    });
+    const isEditing = rankList.some(r => r.id === rank.id);
+    if (isEditing) {
+      setRankList(rankList.map(r => (r.id === rank.id ? rank : r)));
+    } else {
+      setRankList([...rankList, rank]);
+    }
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this rank?')) {
-      setRankList(prevList => prevList.filter(r => r.id !== id));
+      setRankList(rankList.filter(r => r.id !== id));
     }
   }
 
