@@ -160,10 +160,6 @@ function IngredientDialog({
 export default function IngredientsPage() {
   const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
 
-  const getCategoryName = (categoryId: string) => {
-    return allIngredientCategories.find(c => c.id === categoryId)?.name || 'N/A';
-  }
-
   const handleSave = (ingredient: IngredientAdmin) => {
     const isEditing = ingredientList.some(i => i.id === ingredient.id);
     if (isEditing) {
@@ -171,13 +167,23 @@ export default function IngredientsPage() {
     } else {
       setIngredientList([...ingredientList, ingredient]);
     }
-  }
+  };
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this ingredient?')) {
       setIngredientList(ingredientList.filter(i => i.id !== id));
     }
-  }
+  };
+
+  const handleCategoryChange = (ingredientId: string, newCategoryId: string) => {
+    setIngredientList(prevList => 
+      prevList.map(ingredient => 
+        ingredient.id === ingredientId 
+          ? { ...ingredient, categoryId: newCategoryId } 
+          : ingredient
+      )
+    );
+  };
 
   return (
     <MainLayout>
@@ -209,7 +215,21 @@ export default function IngredientsPage() {
               {ingredientList.map((ingredient) => (
                 <TableRow key={ingredient.id}>
                   <TableCell className="font-medium">{ingredient.name}</TableCell>
-                  <TableCell>{getCategoryName(ingredient.categoryId)}</TableCell>
+                  <TableCell>
+                    <Select 
+                      value={ingredient.categoryId} 
+                      onValueChange={(newCategoryId) => handleCategoryChange(ingredient.id, newCategoryId)}
+                    >
+                      <SelectTrigger className="w-[280px]">
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allIngredientCategories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
                   <TableCell className="text-right">
                     <IngredientDialog ingredient={ingredient} onSave={handleSave}>
                        <Button variant="ghost" size="icon">
