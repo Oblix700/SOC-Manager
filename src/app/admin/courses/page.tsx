@@ -50,12 +50,10 @@ import type { Course } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, X } from 'lucide-react';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 
 
@@ -250,11 +248,7 @@ function FacilitatorMultiSelect({
         <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
           <div className="flex gap-1 flex-wrap items-center">
             {selectedIds.length > 0 ? (
-              selectedIds.map(id => (
-                <Badge key={id} variant="secondary" className="flex items-center gap-1">
-                  {getPersonnelName(id)}
-                </Badge>
-              ))
+               selectedIds.map(id => getPersonnelName(id)).join(', ')
             ) : (
               "Select facilitators"
             )}
