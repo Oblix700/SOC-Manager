@@ -50,7 +50,7 @@ export const allIngredientCategories: IngredientCategory[] = [
     { id: 'C19', name: 'JELLY POWDERS AND DESSERTS' },
     { id: 'C20', name: 'SOUP POWDER' },
     { id: 'C21', name: 'SACHET/PORTIONS FOR TAKE-AWAY MEALS' },
-    { id: 'C22', name: 'DESSERT SAUCES' },
+    { id: 'C22', name: 'DESSERT SAUCES' }
 ];
 
 export const allIngredients: IngredientAdmin[] = [
@@ -396,8 +396,8 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I340', name: 'Coconut Prepared', categoryId: 'C17' },
     { id: 'I341', name: 'Gravy Mix Beef Bisto', categoryId: 'C17' },
     { id: 'I342', name: 'Lentils Dry', categoryId: 'C17' },
-    { id: 'I343', name: 'Stock Cubes Beef (24 CUBES)', categoryId: 'C17' },
-    { id: 'I344', name: 'Stock Cubes Chicken (24 CUBES)', categoryId: 'C17' },
+    { id: 'I343', name: 'Stock Cubes Beef  (24 CUBES)', categoryId: 'C17' },
+    { id: 'I344', name: 'Stock Cubes Chicken  (24 CUBES)', categoryId: 'C17' },
     { id: 'I345', name: 'Vinegar Brown', categoryId: 'C17' },
     { id: 'I346', name: 'Dates', categoryId: 'C17' },
     { id: 'I347', name: 'Dried Apricots', categoryId: 'C17' },
@@ -499,8 +499,9 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I443', name: 'Assorted Chocolate', categoryId: 'C21' },
     { id: 'I444', name: 'Individually Wrapped Mixed Biscuits (9g)', categoryId: 'C21' },
     { id: 'I445', name: 'Mango Sauce', categoryId: 'C22' },
-    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' },
+    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' }
 ];
+
 
 const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.name === name)!;
 
