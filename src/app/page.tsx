@@ -1,4 +1,7 @@
 
+"use client";
+
+import * as React from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -8,7 +11,6 @@ import {
   PlusCircle
 } from 'lucide-react';
 import Link from 'next/link';
-import Image from "next/image";
 
 import { MainLayout } from '@/components/main-layout';
 import {
@@ -29,10 +31,39 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { lowStockItems, recentRecipes } from '@/lib/data';
+import { allRecipes, recentRecipes, lowStockItems as defaultLowStockItems, allStockItems } from '@/lib/data';
+import type { Recipe, StockItem } from '@/lib/types';
 
 export default function Dashboard() {
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const storedRecipes = localStorage.getItem('recipes');
+      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
+      
+      // For now, we'll continue using the mock data for low stock items,
+      // but this structure allows for dynamic inventory data in the future.
+      setLowStockItems(defaultLowStockItems);
+
+    } catch (error) {
+      console.error("Failed to parse data from localStorage", error);
+      setRecipeList(allRecipes);
+      setLowStockItems(defaultLowStockItems);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  if (!isLoaded) {
+    return (
+      <MainLayout>
+        <div>Loading dashboard...</div>
+      </MainLayout>
+    )
+  }
+
   return (
     <MainLayout>
       <div className="flex flex-col gap-8">
@@ -45,9 +76,9 @@ export default function Dashboard() {
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline">124</div>
+              <div className="text-2xl font-bold font-headline">{recipeList.length}</div>
               <p className="text-xs text-muted-foreground">
-                +2 from last week
+                Currently in the system
               </p>
             </CardContent>
           </Card>
