@@ -54,9 +54,7 @@ export const allIngredientCategories: IngredientCategory[] = [
 ];
 
 export const allIngredients: IngredientAdmin[] = [
-    // Eggs
     { id: 'I1', name: 'Eggs Large Fresh', categoryId: 'C1' },
-    // Meat
     { id: 'I2', name: 'Bacon Sliced Shoulder', categoryId: 'C2' },
     { id: 'I3', name: 'Beef Ground Mince', categoryId: 'C2' },
     { id: 'I4', name: 'Boerewors', categoryId: 'C2' },
@@ -142,7 +140,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I84', name: 'Pork Ribs', categoryId: 'C2' },
     { id: 'I85', name: 'Eisbein', categoryId: 'C2' },
     { id: 'I86', name: 'Sausage Russian Chicken', categoryId: 'C2' },
-    // BREAD AND ROLLS
     { id: 'I87', name: 'Bread White', categoryId: 'C3' },
     { id: 'I88', name: 'Bread Brown', categoryId: 'C3' },
     { id: 'I89', name: 'Bread Whole Wheat', categoryId: 'C3' },
@@ -158,7 +155,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I99', name: 'Muffin Bran (75g)', categoryId: 'C3' },
     { id: 'I100', name: 'Buns Bread White Fresh Cheese', categoryId: 'C3' },
     { id: 'I101', name: 'Buns Bread Fresh Garlic', categoryId: 'C3' },
-    // RUSKS and BISCUITS
     { id: 'I102', name: 'Rusks Buttermilk', categoryId: 'C4' },
     { id: 'I103', name: 'Marie Biscuit', categoryId: 'C4' },
     { id: 'I104', name: 'Tennis Biscuit', categoryId: 'C4' },
@@ -168,7 +164,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I108', name: 'Crackers Wheat (PROVITA)', categoryId: 'C4' },
     { id: 'I109', name: 'Crackers Cream', categoryId: 'C4' },
     { id: 'I110', name: 'Romany Creams', categoryId: 'C4' },
-    // MILK PRODUCTS
     { id: 'I111', name: 'Milk Fresh', categoryId: 'C5' },
     { id: 'I112', name: 'Milk Fresh Cartons', categoryId: 'C5' },
     { id: 'I113', name: 'Milk Fresh Plastic Bottles', categoryId: 'C5' },
@@ -176,7 +171,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I115', name: 'Milk Skim', categoryId: 'C5' },
     { id: 'I116', name: 'Milk Long Life', categoryId: 'C5' },
     { id: 'I117', name: 'Maas', categoryId: 'C5' },
-    // DAIRY PRODUCTS
     { id: 'I118', name: 'Cheese Cheddar', categoryId: 'C6' },
     { id: 'I119', name: 'Cheese Gouda', categoryId: 'C6' },
     { id: 'I120', name: 'Cheese Mozzarella', categoryId: 'C6' },
@@ -201,18 +195,14 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I139', name: 'Yoghurt Stewed Fruit', categoryId: 'C6' },
     { id: 'I140', name: 'Yoghurt Strawberry', categoryId: 'C6' },
     { id: 'I141', name: 'Yoghurt Vanilla', categoryId: 'C6' },
-    // FATS
     { id: 'I142', name: 'Margarine Soft Tub', categoryId: 'C7' },
     { id: 'I143', name: 'Butter', categoryId: 'C7' },
     { id: 'I144', name: 'Cream Long Life', categoryId: 'C7' },
-    // SUGAR
     { id: 'I145', name: 'Sugar White', categoryId: 'C8' },
     { id: 'I146', name: 'Sugar Brown', categoryId: 'C8' },
-    // PORRIDGES
     { id: 'I147', name: 'Rolled Oats', categoryId: 'C9' },
     { id: 'I148', name: 'Corn Meal (Mealie Meal)', categoryId: 'C9' },
     { id: 'I149', name: 'Maltabella', categoryId: 'C9' },
-    // CEREALS
     { id: 'I150', name: 'Cereal Premixed High Energy', categoryId: 'C10' },
     { id: 'I151', name: 'Cereal Corn Flakes', categoryId: 'C10' },
     { id: 'I152', name: 'Cereal Bran Flakes', categoryId: 'C10' },
@@ -220,7 +210,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I154', name: 'Cereal Puffed Rice', categoryId: 'C10' },
     { id: 'I155', name: 'Cereal Muesli Plain', categoryId: 'C10' },
     { id: 'I156', name: 'Cereal Coco Pops', categoryId: 'C10' },
-    // STARCH
     { id: 'I157', name: 'Potatoes Fresh', categoryId: 'C11' },
     { id: 'I158', name: 'Potato Fresh Pre-Prepared', categoryId: 'C11' },
     { id: 'I159', name: 'Potato Chips Frozen Oven Bake', categoryId: 'C11' },
@@ -244,7 +233,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I177', name: 'Potatoes Fresh Baby', categoryId: 'C11' },
     { id: 'I178', name: 'Vetkoek Plain Medium', categoryId: 'C11' },
     { id: 'I179', name: 'Wraps Plain Medium', categoryId: 'C11' },
-    // VEGETABLES FRESH, FROZEN, PRE-PREPARED
     { id: 'I180', name: 'Baby Marrow Fresh', categoryId: 'C12' },
     { id: 'I181', name: 'Beans Green Frozen', categoryId: 'C12' },
     { id: 'I182', name: 'Beetroot Fresh', categoryId: 'C12' },
@@ -298,7 +286,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I230', name: 'Salad Pre-Made Beetroot', categoryId: 'C12' },
     { id: 'I231', name: 'Salad Pre-Made Coleslaw', categoryId: 'C12' },
     { id: 'I232', name: 'Salad Pre-Made Potato Salad', categoryId: 'C12' },
-    // FRESH FRUIT IN SEASON
     { id: 'I233', name: 'Peaches Fresh', categoryId: 'C13' },
     { id: 'I234', name: 'Nectarines Fresh', categoryId: 'C13' },
     { id: 'I235', name: 'Litchis Fresh', categoryId: 'C13' },
@@ -317,7 +304,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I248', name: 'Lemons Fresh', categoryId: 'C13' },
     { id: 'I249', name: 'Guavas Fresh', categoryId: 'C13' },
     { id: 'I250', name: 'Plums Fresh', categoryId: 'C13' },
-    // JAMS and SPREADS
     { id: 'I251', name: 'Jam Strawberry Fine', categoryId: 'C14' },
     { id: 'I252', name: 'Jam Apricot Fine', categoryId: 'C14' },
     { id: 'I253', name: 'Jam Mixed Fruit', categoryId: 'C14' },
@@ -331,7 +317,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I261', name: 'Honey', categoryId: 'C14' },
     { id: 'I262', name: 'Jam Orange Marmalade', categoryId: 'C14' },
     { id: 'I263', name: 'Jam Peach Fine', categoryId: 'C14' },
-    // BEVERAGES
     { id: 'I264', name: 'Coffee Granules Instant', categoryId: 'C15' },
     { id: 'I265', name: 'Bags Tea', categoryId: 'C15' },
     { id: 'I266', name: 'Bags Tea Rooibos', categoryId: 'C15' },
@@ -342,7 +327,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I271', name: 'Hot Chocolate', categoryId: 'C15' },
     { id: 'I272', name: 'Milo', categoryId: 'C15' },
     { id: 'I273', name: 'Sorghum Drink Instant', categoryId: 'C15' },
-    // FRUIT JUICE
     { id: 'I274', name: 'Juice Fruit Punch Concentrated', categoryId: 'C16' },
     { id: 'I275', name: 'Juice Guava Concentrated', categoryId: 'C16' },
     { id: 'I276', name: 'Juice Litchi Concentrated', categoryId: 'C16' },
@@ -361,7 +345,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I289', name: 'Juice Orange Apple Or Grape', categoryId: 'C16' },
     { id: 'I290', name: 'Juice Peach Concentrated', categoryId: 'C16' },
     { id: 'I291', name: 'Juice Tomato Cocktail (200Ml)', categoryId: 'C16' },
-    // General Commodities
     { id: 'I292', name: 'Tomato Sauce', categoryId: 'C17' },
     { id: 'I293', name: 'Mustard Prepared Mild', categoryId: 'C17' },
     { id: 'I294', name: 'Chutney Mild', categoryId: 'C17' },
@@ -429,7 +412,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I356', name: 'Tinned Mixed Fruit Salad', categoryId: 'C17' },
     { id: 'I357', name: 'Tinned Peaches', categoryId: 'C17' },
     { id: 'I358', name: 'Tinned Pineapple', categoryId: 'C17' },
-    // HERBS AND SPICES
     { id: 'I359', name: 'Barbeque Spice', categoryId: 'C18' },
     { id: 'I360', name: 'Chicken Spice', categoryId: 'C18' },
     { id: 'I361', name: 'Aromat Seasoning Salt', categoryId: 'C18' },
@@ -469,7 +451,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I395', name: 'Steak and Chop', categoryId: 'C18' },
     { id: 'I396', name: 'Tamarind', categoryId: 'C18' },
     { id: 'I397', name: 'Vegetable Spice', categoryId: 'C18' },
-    // JELLY POWDERS AND DESSERTS
     { id: 'I398', name: 'Jelly Raspberry', categoryId: 'C19' },
     { id: 'I399', name: 'Jelly Lemon', categoryId: 'C19' },
     { id: 'I400', name: 'Jelly Orange', categoryId: 'C19' },
@@ -486,7 +467,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I411', name: 'Pre-Prepared Doghnuts Butter Cream', categoryId: 'C19' },
     { id: 'I412', name: 'Pre-Prepared Jelly & Custard', categoryId: 'C19' },
     { id: 'I413', name: 'Pre-Prepared Mint Caramel Crisp', categoryId: 'C19' },
-    // SOUP POWDER
     { id: 'I414', name: 'Soup Chicken', categoryId: 'C20' },
     { id: 'I415', name: 'Soup Brown Onion', categoryId: 'C20' },
     { id: 'I416', name: 'Soup Minestrone', categoryId: 'C20' },
@@ -495,7 +475,6 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I419', name: 'Soup Thick Vegetable', categoryId: 'C20' },
     { id: 'I420', name: 'Soup Tomato', categoryId: 'C20' },
     { id: 'I421', name: 'Soup White Onion', categoryId: 'C20' },
-    // SACHET/PORTIONS FOR TAKE-AWAY MEALS
     { id: 'I422', name: 'Sachets Pepper (5G)', categoryId: 'C21' },
     { id: 'I423', name: 'Sachets Salt (5G)', categoryId: 'C21' },
     { id: 'I424', name: 'Sachets Chutney Mild (8G)', categoryId: 'C21' },
@@ -519,9 +498,8 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I442', name: 'Assorted Simba Chips (36g)', categoryId: 'C21' },
     { id: 'I443', name: 'Assorted Chocolate', categoryId: 'C21' },
     { id: 'I444', name: 'Individually Wrapped Mixed Biscuits (9g)', categoryId: 'C21' },
-    // DESSERT SAUCES
     { id: 'I445', name: 'Mango Sauce', categoryId: 'C22' },
-    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' }
+    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' },
 ];
 
 const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.name === name)!;
