@@ -503,7 +503,6 @@ export const allIngredients: IngredientAdmin[] = [
 ];
 
 const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.name === name)!;
-const findCourse = (name: string) => allCourses.find(c => c.name === name)!;
 
 export const allRecipes: Recipe[] = [
     {
@@ -1275,6 +1274,5 @@ export const allCourses: Course[] = [
     { id: '5', name: 'Molecular Gastronomy', programManagerId: '13', facilitatorIds: ['7', '8'] },
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
-
 
     
