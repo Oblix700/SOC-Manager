@@ -521,7 +521,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I444', name: 'Individually Wrapped Mixed Biscuits (9g)', categoryId: 'C21' },
     // DESSERT SAUCES
     { id: 'I445', name: 'Mango Sauce', categoryId: 'C22' },
-    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' },
+    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' }
 ];
 
 const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.name === name)!;
