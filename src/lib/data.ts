@@ -227,7 +227,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I171', name: 'Noodle Shells Small', categoryId: 'C11' },
     { id: 'I172', name: 'Lasagne Sheets (with egg)', categoryId: 'C11' },
     { id: 'I173', name: 'Samp', categoryId: 'C11' },
-    { id: 'I174', name: 'Sorghum Pure Grain (Mabele a Tieng)', categoryId: 'C11' },
+    { id: 'I174', name: 'Sorghum Pure Grain (Mabele a\'Tieng)', categoryId: 'C11' },
     { id: 'I175', name: 'Noodles Ribbon', categoryId: 'C11' },
     { id: 'I176', name: 'Potato Chips Frozen 10mm', categoryId: 'C11' },
     { id: 'I177', name: 'Potatoes Fresh Baby', categoryId: 'C11' },
