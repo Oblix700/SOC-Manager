@@ -396,8 +396,8 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I340', name: 'Coconut Prepared', categoryId: 'C17' },
     { id: 'I341', name: 'Gravy Mix Beef Bisto', categoryId: 'C17' },
     { id: 'I342', name: 'Lentils Dry', categoryId: 'C17' },
-    { id: 'I343', name: 'Stock Cubes Beef  (24 CUBES)', categoryId: 'C17' },
-    { id: 'I344', name: 'Stock Cubes Chicken  (24 CUBES)', categoryId: 'C17' },
+    { id: 'I343', name: 'Stock Cubes Beef (24 CUBES)', categoryId: 'C17' },
+    { id: 'I344', name: 'Stock Cubes Chicken (24 CUBES)', categoryId: 'C17' },
     { id: 'I345', name: 'Vinegar Brown', categoryId: 'C17' },
     { id: 'I346', name: 'Dates', categoryId: 'C17' },
     { id: 'I347', name: 'Dried Apricots', categoryId: 'C17' },
@@ -1275,5 +1275,7 @@ export const allCourses: Course[] = [
     { id: '5', name: 'Molecular Gastronomy', programManagerId: '13', facilitatorIds: ['7', '8'] },
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
+
+    
 
     
