@@ -162,8 +162,8 @@ export default function SchedulePage() {
                         <>
                            <span className="self-start">{format(date, 'd')}</span>
                            <div className="flex-grow w-full mt-1 overflow-hidden">
-                             {dayRecipes.slice(0, 2).map(r => <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">{r.name}</Badge>)}
-                             {dayRecipes.length > 2 && <Badge variant="outline" className="w-full text-left block truncate">+{dayRecipes.length - 2} more</Badge>}
+                             {dayRecipes.slice(0, 3).map(r => <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">{r.name}</Badge>)}
+                             {dayRecipes.length > 3 && <Badge variant="outline" className="w-full text-left block truncate">+{dayRecipes.length - 3} more</Badge>}
                            </div>
                         </>
                     );
