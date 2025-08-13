@@ -38,12 +38,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { allRanks } from '@/lib/data';
+import { getRanks, addRank, updateRank, deleteRank } from '@/lib/firebase/ranks';
 import type { Rank } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const rankSchema = z.object({
   id: z.string().optional(),
@@ -62,6 +63,7 @@ function RankDialog({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<RankFormValues>({
     resolver: zodResolver(rankSchema),
@@ -70,11 +72,23 @@ function RankDialog({
     },
   });
 
-  const onSubmit = (data: RankFormValues) => {
-    const id = rank?.id || `new-${Date.now()}`;
-    onSave({ ...data, id });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: RankFormValues) => {
+    try {
+        if (rank?.id) {
+            await updateRank(rank.id, data);
+            onSave({ ...data, id: rank.id });
+             toast({ title: "Success", description: "Rank updated successfully." });
+        } else {
+            const newRank = await addRank(data);
+            onSave(newRank);
+            toast({ title: "Success", description: "Rank added successfully." });
+        }
+        setIsOpen(false);
+        form.reset();
+    } catch (error) {
+        console.error("Failed to save rank:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save rank." });
+    }
   };
   
   React.useEffect(() => {
@@ -125,47 +139,51 @@ function RankDialog({
 
 export default function RanksPage() {
   const [rankList, setRankList] = React.useState<Rank[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
 
-  React.useEffect(() => {
+  const fetchRanks = React.useCallback(async () => {
     try {
-      const storedRanks = localStorage.getItem('ranks');
-      if (storedRanks) {
-        setRankList(JSON.parse(storedRanks));
-      } else {
-        setRankList(allRanks);
-      }
+      setIsLoading(true);
+      const ranks = await getRanks();
+      setRankList(ranks);
     } catch (error) {
-      console.error("Failed to parse ranks from localStorage", error);
-      setRankList(allRanks);
+      console.error("Failed to fetch ranks:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch ranks." });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoaded(true);
-  }, []);
+  }, [toast]);
 
   React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('ranks', JSON.stringify(rankList));
-    }
-  }, [rankList, isLoaded]);
+    fetchRanks();
+  }, [fetchRanks]);
 
 
-  const handleSave = (rank: Rank) => {
-    const isEditing = rankList.some(r => r.id === rank.id);
+  const handleSave = (savedRank: Rank) => {
+    const isEditing = rankList.some(r => r.id === savedRank.id);
     if (isEditing) {
-      setRankList(rankList.map(r => (r.id === rank.id ? rank : r)));
+      setRankList(rankList.map(r => (r.id === savedRank.id ? savedRank : r)));
     } else {
-      setRankList([...rankList, rank]);
+      setRankList([...rankList, savedRank].sort((a, b) => a.name.localeCompare(b.name)));
     }
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this rank?')) {
-      setRankList(rankList.filter(r => r.id !== id));
+        try {
+            await deleteRank(id);
+            setRankList(rankList.filter(r => r.id !== id));
+            toast({ title: "Success", description: "Rank deleted successfully." });
+        } catch (error) {
+            console.error("Failed to delete rank:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete rank." });
+        }
     }
   }
 
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
+  if (isLoading) {
+    return <MainLayout><div>Loading ranks...</div></MainLayout>;
   }
 
   return (

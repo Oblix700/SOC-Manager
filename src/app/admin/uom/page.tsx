@@ -38,12 +38,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { allUOMs } from '@/lib/data';
+import { getUoms, addUom, updateUom, deleteUom } from '@/lib/firebase/uoms';
 import type { UnitOfMeasure } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const uomSchema = z.object({
   id: z.string().optional(),
@@ -63,6 +64,7 @@ function UomDialog({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<UomFormValues>({
     resolver: zodResolver(uomSchema),
@@ -72,12 +74,26 @@ function UomDialog({
     },
   });
 
-  const onSubmit = (data: UomFormValues) => {
-    const id = uom?.id || `new-${Date.now()}`;
-    const abbreviation = data.abbreviation as UnitOfMeasure['abbreviation'];
-    onSave({ ...data, id, abbreviation });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: UomFormValues) => {
+    try {
+      const abbreviation = data.abbreviation as UnitOfMeasure['abbreviation'];
+      const uomData = { ...data, abbreviation };
+      
+      if (uom?.id) {
+        await updateUom(uom.id, uomData);
+        onSave({ ...uomData, id: uom.id });
+        toast({ title: "Success", description: "UOM updated successfully." });
+      } else {
+        const newUom = await addUom(uomData);
+        onSave(newUom);
+        toast({ title: "Success", description: "UOM added successfully." });
+      }
+      setIsOpen(false);
+      form.reset();
+    } catch (error) {
+      console.error("Failed to save UOM:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to save UOM." });
+    }
   };
   
   React.useEffect(() => {
@@ -144,48 +160,52 @@ function UomDialog({
 
 export default function UomPage() {
   const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
 
-  React.useEffect(() => {
+  const fetchUoms = React.useCallback(async () => {
     try {
-      const storedUoms = localStorage.getItem('uoms');
-      if (storedUoms) {
-        setUomList(JSON.parse(storedUoms));
-      } else {
-        setUomList(allUOMs);
-      }
+        setIsLoading(true);
+        const uoms = await getUoms();
+        setUomList(uoms);
     } catch (error) {
-      console.error("Failed to parse UOMs from localStorage", error);
-      setUomList(allUOMs);
+        console.error("Failed to fetch UOMs:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch UOMs." });
+    } finally {
+        setIsLoading(false);
     }
-    setIsLoaded(true);
-  }, []);
-
+  }, [toast]);
+  
   React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('uoms', JSON.stringify(uomList));
-    }
-  }, [uomList, isLoaded]);
+    fetchUoms();
+  }, [fetchUoms]);
 
-  const handleSave = (uom: UnitOfMeasure) => {
+  const handleSave = (savedUom: UnitOfMeasure) => {
     setUomList(prevList => {
-      const isEditing = prevList.some(u => u.id === uom.id);
+      const isEditing = prevList.some(u => u.id === savedUom.id);
       if (isEditing) {
-        return prevList.map(u => u.id === uom.id ? uom : u);
+        return prevList.map(u => u.id === savedUom.id ? savedUom : u);
       } else {
-        return [...prevList, uom];
+        return [...prevList, savedUom].sort((a, b) => a.name.localeCompare(b.name));
       }
     });
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this unit of measure?')) {
-      setUomList(prevList => prevList.filter(u => u.id !== id));
+        try {
+            await deleteUom(id);
+            setUomList(prevList => prevList.filter(u => u.id !== id));
+            toast({ title: "Success", description: "UOM deleted successfully." });
+        } catch(error) {
+            console.error("Failed to delete UOM:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete UOM." });
+        }
     }
   }
 
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
+  if (isLoading) {
+    return <MainLayout><div>Loading units of measure...</div></MainLayout>;
   }
 
   return (
