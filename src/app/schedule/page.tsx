@@ -2,13 +2,13 @@
 "use client";
 
 import * as React from 'react';
-import { format, addMonths, subMonths, getYear, getMonth, setYear, setMonth, startOfMonth } from 'date-fns';
+import { format, addMonths, subMonths, getYear, getMonth, setYear, setMonth } from 'date-fns';
 import { MainLayout } from '@/components/main-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Checkbox } from "@/components/ui/checkbox";
 import { allRecipes, allScheduledRecipes as initialScheduledRecipes } from '@/lib/data';
@@ -65,9 +65,16 @@ export default function SchedulePage() {
     setScheduledRecipes(prev => {
       const existing = prev.find(s => s.date === dateKey);
       if (existing) {
-        return prev.map(s => s.date === dateKey ? { ...s, recipeIds } : s);
+        // Filter out empty schedules, or update existing ones
+        const updatedRecipes = recipeIds.length > 0
+          ? prev.map(s => s.date === dateKey ? { ...s, recipeIds } : s)
+          : prev.filter(s => s.date !== dateKey);
+        return updatedRecipes;
       }
-      return [...prev, { date: dateKey, recipeIds }];
+      if (recipeIds.length > 0) {
+        return [...prev, { date: dateKey, recipeIds }];
+      }
+      return prev;
     });
 
     toast({
@@ -82,10 +89,6 @@ export default function SchedulePage() {
     const dateKey = format(selectedDate, 'yyyy-MM-dd');
     return scheduledRecipes.find(s => s.date === dateKey)?.recipeIds || [];
   }, [selectedDate, scheduledRecipes]);
-
-  const scheduledDays = React.useMemo(() => {
-    return scheduledRecipes.filter(s => s.recipeIds.length > 0).map(s => new Date(s.date));
-  }, [scheduledRecipes]);
 
   if (!isLoaded) {
     return <MainLayout><div>Loading...</div></MainLayout>;
@@ -157,7 +160,7 @@ export default function SchedulePage() {
                     const dayRecipes = daySchedule ? recipes.filter(r => daySchedule.recipeIds.includes(r.id)) : [];
                     return (
                         <>
-                           <span>{format(date, 'd')}</span>
+                           <span className="self-start">{format(date, 'd')}</span>
                            <div className="flex-grow w-full mt-1 overflow-hidden">
                              {dayRecipes.slice(0, 2).map(r => <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">{r.name}</Badge>)}
                              {dayRecipes.length > 2 && <Badge variant="outline" className="w-full text-left block truncate">+{dayRecipes.length - 2} more</Badge>}
@@ -235,4 +238,3 @@ function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeId
         </Dialog>
     );
 }
-
