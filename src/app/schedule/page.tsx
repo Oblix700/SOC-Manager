@@ -15,6 +15,7 @@ import { allRecipes, allScheduledRecipes as initialScheduledRecipes } from '@/li
 import type { Recipe, ScheduledRecipe } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
@@ -35,7 +36,7 @@ export default function SchedulePage() {
       setRecipes(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
 
       const storedSchedules = localStorage.getItem('scheduledRecipes');
-      setScheduledRecipes(storedSchedules ? JSON.parse(storedSchedules) : initialScheduledRecipes);
+      setScheduledRecipes(storedSchedules ? JSON.parse(JSON.parse(storedSchedules)) : initialScheduledRecipes);
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
       setRecipes(allRecipes);
@@ -163,7 +164,25 @@ export default function SchedulePage() {
                            <span className="self-start">{format(date, 'd')}</span>
                            <div className="flex-grow w-full mt-1 overflow-hidden">
                              {dayRecipes.slice(0, 3).map(r => <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">{r.name}</Badge>)}
-                             {dayRecipes.length > 3 && <Badge variant="outline" className="w-full text-left block truncate">+{dayRecipes.length - 3} more</Badge>}
+                             {dayRecipes.length > 3 && (
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                      <Badge variant="outline" className="w-full text-left block truncate cursor-pointer hover:bg-muted">
+                                          +{dayRecipes.length - 3} more
+                                      </Badge>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-64 p-2">
+                                      <div className="space-y-1">
+                                         <p className="font-semibold text-sm mb-2">All recipes for {format(date, 'MMM d')}:</p>
+                                         {dayRecipes.map(r => (
+                                              <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
+                                                  {r.name}
+                                              </Badge>
+                                         ))}
+                                      </div>
+                                  </PopoverContent>
+                                </Popover>
+                             )}
                            </div>
                         </>
                     );
@@ -238,3 +257,5 @@ function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeId
         </Dialog>
     );
 }
+
+    
