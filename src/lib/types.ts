@@ -1,6 +1,7 @@
 
 
 
+
 export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt' | 'cube' | 'bag' | 'jar' | 'leaves' | 'punnet' | 'stalk';
 
 export interface RecipeIngredient {
@@ -92,4 +93,9 @@ export interface Course {
     name: string;
     programManagerId: string;
     facilitatorIds: string[];
+}
+
+export interface ScheduledRecipe {
+  date: string; // "yyyy-MM-dd"
+  recipeIds: string[];
 }

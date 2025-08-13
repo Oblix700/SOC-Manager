@@ -20,7 +20,8 @@ import {
   Carrot,
   Package,
   GraduationCap,
-  Replace
+  Replace,
+  Calendar
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -45,6 +46,7 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collap
 const menuItems = [
   { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/recipes', icon: BookOpen, label: 'Recipes' },
+  { href: '/schedule', icon: Calendar, label: 'Schedule' },
   { href: '/inventory', icon: Warehouse, label: 'Inventory' },
   { href: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
   { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },

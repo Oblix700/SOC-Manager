@@ -1,5 +1,5 @@
 
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin } from './types';
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin, ScheduledRecipe } from './types';
 
 export const allRecipeCategories: RecipeCategory[] = [
     { id: '1', name: 'Appetizers & Starters' },
@@ -227,7 +227,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I171', name: 'Noodle Shells Small', categoryId: 'C11' },
     { id: 'I172', name: 'Lasagne Sheets (with egg)', categoryId: 'C11' },
     { id: 'I173', name: 'Samp', categoryId: 'C11' },
-    { id: 'I174', name: 'Sorghum Pure Grain (Mabele a\'Tieng)', categoryId: 'C11' },
+    { id: 'I174', name: "Sorghum Pure Grain (Mabele a'Tieng)", categoryId: 'C11' },
     { id: 'I175', name: 'Noodles Ribbon', categoryId: 'C11' },
     { id: 'I176', name: 'Potato Chips Frozen 10mm', categoryId: 'C11' },
     { id: 'I177', name: 'Potatoes Fresh Baby', categoryId: 'C11' },
@@ -396,8 +396,8 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I340', name: 'Coconut Prepared', categoryId: 'C17' },
     { id: 'I341', name: 'Gravy Mix Beef Bisto', categoryId: 'C17' },
     { id: 'I342', name: 'Lentils Dry', categoryId: 'C17' },
-    { id: 'I343', name: 'Stock Cubes Beef (24 CUBES)', categoryId: 'C17' },
-    { id: 'I344', name: 'Stock Cubes Chicken (24 CUBES)', categoryId: 'C17' },
+    { id: 'I343', name: 'Stock Cubes Beef  (24 CUBES)', categoryId: 'C17' },
+    { id: 'I344', name: 'Stock Cubes Chicken  (24 CUBES)', categoryId: 'C17' },
     { id: 'I345', name: 'Vinegar Brown', categoryId: 'C17' },
     { id: 'I346', name: 'Dates', categoryId: 'C17' },
     { id: 'I347', name: 'Dried Apricots', categoryId: 'C17' },
@@ -499,7 +499,7 @@ export const allIngredients: IngredientAdmin[] = [
     { id: 'I443', name: 'Assorted Chocolate', categoryId: 'C21' },
     { id: 'I444', name: 'Individually Wrapped Mixed Biscuits (9g)', categoryId: 'C21' },
     { id: 'I445', name: 'Mango Sauce', categoryId: 'C22' },
-    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' }
+    { id: 'I446', name: 'Strawberry Sauce', categoryId: 'C22' },
 ];
 
 
@@ -1276,6 +1276,7 @@ export const allCourses: Course[] = [
     { id: '6', name: 'Sourdough Baking', programManagerId: '14', facilitatorIds: ['4', '6'] },
 ];
 
-    
-
-    
+export const allScheduledRecipes: ScheduledRecipe[] = [
+  { date: '2024-08-26', recipeIds: ['R1', 'R2'] },
+  { date: '2024-08-28', recipeIds: ['R3'] },
+];
