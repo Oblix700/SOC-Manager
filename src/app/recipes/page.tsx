@@ -591,6 +591,16 @@ export default function RecipesPage() {
       )
     );
   };
+  
+  const handleCategoryChange = (recipeId: string, newCategoryId: string) => {
+    setRecipeList(prevList => 
+      prevList.map(recipe => 
+        recipe.id === recipeId 
+          ? { ...recipe, category: recipeCategoryList.find(c => c.id === newCategoryId)! } 
+          : recipe
+      )
+    );
+  };
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
@@ -656,7 +666,7 @@ export default function RecipesPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Name</TableHead>
-                      <TableHead>Description</TableHead>
+                      <TableHead>Recipe Category</TableHead>
                       <TableHead>Courses</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
@@ -669,8 +679,20 @@ export default function RecipesPage() {
                             {recipe.name}
                           </Link>
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-sm line-clamp-2">
-                          {recipe.description}
+                         <TableCell>
+                          <Select 
+                            value={recipe.category.id} 
+                            onValueChange={(newCategoryId) => handleCategoryChange(recipe.id, newCategoryId)}
+                          >
+                            <SelectTrigger className="w-full md:w-[280px]">
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {recipeCategoryList.map((category) => (
+                                <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </TableCell>
                         <TableCell>
                           <CourseMultiSelect 
