@@ -95,6 +95,57 @@ export default function SchedulePage() {
     return <MainLayout><div>Loading...</div></MainLayout>;
   }
 
+  const DayContent = React.memo(({ date }: { date: Date }) => {
+    const dateKey = format(date, 'yyyy-MM-dd');
+    const daySchedule = scheduledRecipes.find(s => s.date === dateKey);
+    const dayRecipes = daySchedule ? recipes.filter(r => daySchedule.recipeIds.includes(r.id)) : [];
+
+    const popoverContent = dayRecipes.length > 0 && (
+      <PopoverContent className="w-64 p-2 z-10" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <div className="space-y-1">
+          <p className="font-semibold text-sm mb-2">Recipes for {format(date, 'MMM d')}:</p>
+          {dayRecipes.map(r => (
+            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
+              {r.name}
+            </Badge>
+          ))}
+        </div>
+      </PopoverContent>
+    );
+
+    const dayDisplay = (
+      <>
+        <span className="self-start">{format(date, 'd')}</span>
+        <div className="flex-grow w-full mt-1 overflow-hidden">
+          {dayRecipes.slice(0, 2).map(r => (
+            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
+              {r.name}
+            </Badge>
+          ))}
+          {dayRecipes.length > 2 && (
+            <Badge variant="outline" className="w-full text-left block truncate mt-1">
+              +{dayRecipes.length - 2} more
+            </Badge>
+          )}
+        </div>
+      </>
+    );
+
+    if (dayRecipes.length > 0) {
+        return (
+            <Popover>
+                <PopoverTrigger asChild>
+                    <div className="h-full w-full flex flex-col">{dayDisplay}</div>
+                </PopoverTrigger>
+                {popoverContent}
+            </Popover>
+        )
+    }
+
+    return <div className="h-full w-full flex flex-col">{dayDisplay}</div>;
+  });
+  DayContent.displayName = 'DayContent';
+
   return (
     <MainLayout>
       <Card>
@@ -145,8 +196,8 @@ export default function SchedulePage() {
                 head_row: "flex",
                 head_cell:"text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
                 row: "flex w-full mt-2",
-                cell: "h-24 w-full text-center text-sm p-1 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start hover:bg-accent rounded-md",
+                cell: "h-24 w-full text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start hover:bg-accent rounded-md cursor-pointer",
                 day_selected:"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
                 day_today: "bg-accent text-accent-foreground",
                 day_outside:"text-muted-foreground opacity-50",
@@ -154,40 +205,7 @@ export default function SchedulePage() {
                 day_range_middle:"aria-selected:bg-accent aria-selected:text-accent-foreground",
                 day_hidden: "invisible",
             }}
-             components={{
-                DayContent: ({ date }) => {
-                    const dateKey = format(date, 'yyyy-MM-dd');
-                    const daySchedule = scheduledRecipes.find(s => s.date === dateKey);
-                    const dayRecipes = daySchedule ? recipes.filter(r => daySchedule.recipeIds.includes(r.id)) : [];
-                    return (
-                        <>
-                           <span className="self-start">{format(date, 'd')}</span>
-                           <div className="flex-grow w-full mt-1 overflow-hidden">
-                             {dayRecipes.slice(0, 3).map(r => <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">{r.name}</Badge>)}
-                             {dayRecipes.length > 3 && (
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                      <Badge variant="outline" className="w-full text-left block truncate cursor-pointer hover:bg-muted">
-                                          +{dayRecipes.length - 3} more
-                                      </Badge>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-64 p-2">
-                                      <div className="space-y-1">
-                                         <p className="font-semibold text-sm mb-2">All recipes for {format(date, 'MMM d')}:</p>
-                                         {dayRecipes.map(r => (
-                                              <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
-                                                  {r.name}
-                                              </Badge>
-                                         ))}
-                                      </div>
-                                  </PopoverContent>
-                                </Popover>
-                             )}
-                           </div>
-                        </>
-                    );
-                }
-             }}
+             components={{ DayContent }}
           />
         </CardContent>
       </Card>
@@ -257,5 +275,3 @@ function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeId
         </Dialog>
     );
 }
-
-    
