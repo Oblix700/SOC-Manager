@@ -46,7 +46,15 @@ export default function Dashboard() {
       
       // For now, we'll continue using the mock data for low stock items,
       // but this structure allows for dynamic inventory data in the future.
-      setLowStockItems(defaultLowStockItems);
+      // To implement dynamic stock, you would replace this with a fetch from your inventory data source
+      // and filter for items where stock <= reorderLevel.
+      const allItems = localStorage.getItem('stockItems');
+      if (allItems) {
+          const parsedItems = JSON.parse(allItems) as StockItem[];
+          setLowStockItems(parsedItems.filter(item => item.stock <= item.reorderLevel));
+      } else {
+           setLowStockItems(defaultLowStockItems);
+      }
 
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
@@ -148,9 +156,11 @@ export default function Dashboard() {
               ))}
             </CardContent>
              <CardFooter>
-              <Button variant="outline" className="w-full">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Recipe
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/recipes">
+                 <PlusCircle className="mr-2 h-4 w-4" />
+                 Add New Recipe
+                </Link>
               </Button>
             </CardFooter>
           </Card>
@@ -183,9 +193,11 @@ export default function Dashboard() {
               </Table>
             </CardContent>
             <CardFooter>
-              <Button className="w-full">
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Go to Inventory
+              <Button asChild className="w-full">
+                <Link href="/warehousing/inventory">
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    Go to Inventory
+                </Link>
               </Button>
             </CardFooter>
           </Card>
