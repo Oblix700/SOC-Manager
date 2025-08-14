@@ -36,7 +36,7 @@ export default function SchedulePage() {
       setRecipes(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
 
       const storedSchedules = localStorage.getItem('scheduledRecipes');
-      setScheduledRecipes(storedSchedules ? JSON.parse(JSON.parse(storedSchedules)) : initialScheduledRecipes);
+      setScheduledRecipes(storedSchedules ? JSON.parse(storedSchedules) : initialScheduledRecipes);
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
       setRecipes(allRecipes);
@@ -117,14 +117,14 @@ export default function SchedulePage() {
       <>
         <span className="self-start">{format(date, 'd')}</span>
         <div className="flex-grow w-full mt-1 overflow-hidden">
-          {dayRecipes.slice(0, 2).map(r => (
+          {dayRecipes.slice(0, 3).map(r => (
             <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
               {r.name}
             </Badge>
           ))}
-          {dayRecipes.length > 2 && (
+          {dayRecipes.length > 3 && (
             <Badge variant="outline" className="w-full text-left block truncate mt-1">
-              +{dayRecipes.length - 2} more
+              +{dayRecipes.length - 3} more
             </Badge>
           )}
         </div>
