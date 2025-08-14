@@ -45,13 +45,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allPersonnel, allRanks, roles } from '@/lib/data';
+import { allPersonnel as defaultPersonnel, allRanks as defaultRanks, roles } from '@/lib/data';
 import type { Personnel, Rank } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from "@/hooks/use-toast";
 
 const personnelSchema = z.object({
   id: z.string().optional(),
@@ -181,37 +182,9 @@ function PersonnelDialog({
 
 
 export default function PersonnelPage() {
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
-  const [rankList, setRankList] = React.useState<Rank[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedPersonnel = localStorage.getItem('personnel');
-      if (storedPersonnel) {
-        setPersonnelList(JSON.parse(storedPersonnel));
-      } else {
-        setPersonnelList(allPersonnel);
-      }
-      const storedRanks = localStorage.getItem('ranks');
-      if (storedRanks) {
-        setRankList(JSON.parse(storedRanks));
-      } else {
-        setRankList(allRanks);
-      }
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setPersonnelList(allPersonnel);
-      setRankList(allRanks);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('personnel', JSON.stringify(personnelList));
-    }
-  }, [personnelList, isLoaded]);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
+  const [rankList, setRankList] = React.useState<Rank[]>(defaultRanks);
+  const { toast } = useToast();
 
   const handleSave = (person: Personnel) => {
     setPersonnelList(prevList => {
@@ -220,19 +193,25 @@ export default function PersonnelPage() {
         return prevList.map(p => {
             if (p.id === person.id) {
                 const { password, ...rest } = person;
-                // If a new password was provided, update it. Otherwise, keep the old one.
-                return password ? person : { ...p, ...rest };
+                const newPerson = password ? person : { ...p, ...rest };
+                toast({ title: "Success", description: `${newPerson.rank} ${newPerson.surname} updated successfully.` });
+                return newPerson;
             }
             return p;
         });
       }
+      toast({ title: "Success", description: `${person.rank} ${person.surname} added successfully.` });
       return [...prevList, person];
     });
   }
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this person?')) {
+      const personToDelete = personnelList.find(p => p.id === id);
       setPersonnelList(prevList => prevList.filter(p => p.id !== id));
+      if (personToDelete) {
+        toast({ title: "Success", description: `${personToDelete.rank} ${personToDelete.surname} deleted successfully.` });
+      }
     }
   }
   
@@ -246,11 +225,6 @@ export default function PersonnelPage() {
       return acc;
     }, {} as Record<string, Personnel[]>);
   }, [personnelList]);
-
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   return (
     <MainLayout>

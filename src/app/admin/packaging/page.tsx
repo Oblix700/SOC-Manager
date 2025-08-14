@@ -52,6 +52,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Settings, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from "@/hooks/use-toast";
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -157,51 +158,22 @@ function PackagingDialog({
 
 
 export default function PackagingPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedIngredients = localStorage.getItem('ingredients');
-      if (storedIngredients) {
-        setIngredientList(JSON.parse(storedIngredients));
-      } else {
-        setIngredientList(allIngredients);
-      }
-      const storedUoms = localStorage.getItem('uoms');
-      if (storedUoms) {
-        setUomList(JSON.parse(storedUoms));
-      } else {
-        setUomList(allUOMs);
-      }
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setIngredientList(allIngredients);
-      setUomList(allUOMs);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('ingredients', JSON.stringify(ingredientList));
-    }
-  }, [ingredientList, isLoaded]);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const { toast } = useToast();
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
-    setIngredientList(prevList => 
-      prevList.map(ingredient => 
+    setIngredientList(prevList => {
+      const newList = prevList.map(ingredient => 
         ingredient.id === ingredientId 
           ? { ...ingredient, packSizes: packSizes } 
           : ingredient
-      )
-    );
+      );
+      const ingredientName = newList.find(i => i.id === ingredientId)?.name;
+      toast({ title: "Success", description: `Packaging for "${ingredientName}" updated.` });
+      return newList;
+    });
   };
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   return (
     <MainLayout>

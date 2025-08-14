@@ -44,6 +44,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const categorySchema = z.object({
   id: z.string().optional(),
@@ -124,36 +125,17 @@ function CategoryDialog({
 
 
 export default function RecipeCategoriesPage() {
-  const [categoryList, setCategoryList] = React.useState<RecipeCategory[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedCategories = localStorage.getItem('recipeCategories');
-      if (storedCategories) {
-        setCategoryList(JSON.parse(storedCategories));
-      } else {
-        setCategoryList(allRecipeCategories);
-      }
-    } catch (error) {
-      console.error("Failed to parse recipe categories from localStorage", error);
-      setCategoryList(allRecipeCategories);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('recipeCategories', JSON.stringify(categoryList));
-    }
-  }, [categoryList, isLoaded]);
+  const [categoryList, setCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
+  const { toast } = useToast();
 
   const handleSave = (category: RecipeCategory) => {
     setCategoryList(prevList => {
       const isEditing = prevList.some(c => c.id === category.id);
       if (isEditing) {
+        toast({ title: "Success", description: `Category "${category.name}" updated.` });
         return prevList.map(c => c.id === category.id ? category : c);
       } else {
+        toast({ title: "Success", description: `Category "${category.name}" added.` });
         return [...prevList, category];
       }
     });
@@ -161,12 +143,12 @@ export default function RecipeCategoriesPage() {
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this category?')) {
+      const categoryToDelete = categoryList.find(c => c.id === id);
       setCategoryList(prevList => prevList.filter(c => c.id !== id));
+      if (categoryToDelete) {
+        toast({ title: "Success", description: `Category "${categoryToDelete.name}" deleted.` });
+      }
     }
-  }
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
   }
 
   return (

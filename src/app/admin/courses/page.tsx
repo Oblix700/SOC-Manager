@@ -45,7 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allCourses, allPersonnel, allEnrollments } from '@/lib/data';
+import { allCourses as defaultCourses, allPersonnel as defaultPersonnel, allEnrollments as defaultEnrollments, allCourseTypes as defaultCourseTypes } from '@/lib/data';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -55,7 +55,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { getCourseTypes } from '@/lib/firebase/course-types';
+import { useToast } from "@/hooks/use-toast";
 
 
 const courseSchema = z.object({
@@ -325,51 +325,20 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
 }
 
 export default function CoursesPage() {
-  const [courseList, setCourseList] = React.useState<Course[]>([]);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    const loadData = async () => {
-        try {
-            const storedCourses = localStorage.getItem('courses');
-            setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
-            
-            const storedPersonnel = localStorage.getItem('personnel');
-            setPersonnelList(storedPersonnel ? JSON.parse(storedPersonnel) : allPersonnel);
-            
-            const storedEnrollments = localStorage.getItem('enrollments');
-            setEnrollmentList(storedEnrollments ? JSON.parse(storedEnrollments) : allEnrollments);
-
-            const fetchedCourseTypes = await getCourseTypes();
-            setCourseTypeList(fetchedCourseTypes);
-
-        } catch (error) {
-            console.error("Failed to parse data from localStorage or fetch course types", error);
-            setCourseList(allCourses);
-            setPersonnelList(allPersonnel);
-            setEnrollmentList(allEnrollments);
-            setCourseTypeList([]);
-        }
-        setIsLoaded(true);
-    }
-    loadData();
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('courses', JSON.stringify(courseList));
-    }
-  }, [courseList, isLoaded]);
-
+  const { toast } = useToast();
+  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(defaultEnrollments);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(defaultCourseTypes);
+  
   const handleSave = (course: Course) => {
     setCourseList(prevList => {
       const isEditing = prevList.some(c => c.id === course.id);
       if (isEditing) {
+        toast({ title: "Success", description: `Course "${course.name}" updated.` });
         return prevList.map(c => c.id === course.id ? course : c);
       } else {
+        toast({ title: "Success", description: `Course "${course.name}" added.` });
         return [...prevList, course];
       }
     });
@@ -377,16 +346,16 @@ export default function CoursesPage() {
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this course?')) {
+      const courseToDelete = courseList.find(c => c.id === id);
       setCourseList(prevList => prevList.filter(c => c.id !== id));
+      if (courseToDelete) {
+        toast({ title: "Success", description: `Course "${courseToDelete.name}" deleted.` });
+      }
     }
   }
 
   const getCourseTypeName = (id: string) => courseTypeList.find(ct => ct.id === id)?.name || 'Unknown Type';
   const students = personnelList.filter(p => p.role === 'Student');
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   return (
     <MainLayout>

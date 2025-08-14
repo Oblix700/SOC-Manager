@@ -262,7 +262,9 @@ function RecipeDialog({
   const handleNewIngredientSave = (newIngredient: IngredientAdmin) => {
     setMasterIngredients(prev => {
         const newList = [...prev, newIngredient];
-        localStorage.setItem('ingredients', JSON.stringify(newList));
+        // Note: In a real app, this would be an API call.
+        // For now, we simulate persistence for other components.
+        // localStorage.setItem('ingredients', JSON.stringify(newList));
         return newList;
     });
     if (currentIngredientIndex !== null) {
@@ -503,65 +505,22 @@ function RecipeDialog({
 }
 
 export default function RecipesPage() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
-  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
-  const [courseList, setCourseList] = React.useState<Course[]>([]);
-  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedRecipes = localStorage.getItem('recipes');
-      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : defaultRecipes);
-
-      const storedIngredients = localStorage.getItem('ingredients');
-      setMasterIngredients(storedIngredients ? JSON.parse(storedIngredients) : defaultIngredients);
-      
-      const storedCourses = localStorage.getItem('courses');
-      setCourseList(storedCourses ? JSON.parse(storedCourses) : defaultCourses);
-      
-      const storedRecipeCategories = localStorage.getItem('recipeCategories');
-      setRecipeCategoryList(storedRecipeCategories ? JSON.parse(storedRecipeCategories) : allRecipeCategories);
-      
-      const storedUoms = localStorage.getItem('uoms');
-      setUomList(storedUoms ? JSON.parse(storedUoms) : allUOMs);
-      
-      const storedIngredientCategories = localStorage.getItem('ingredientCategories');
-      setIngredientCategoryList(storedIngredientCategories ? JSON.parse(storedIngredientCategories) : allIngredientCategories);
-
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setRecipeList(defaultRecipes);
-      setMasterIngredients(defaultIngredients);
-      setCourseList(defaultCourses);
-      setRecipeCategoryList(allRecipeCategories);
-      setUomList(allUOMs);
-      setIngredientCategoryList(allIngredientCategories as IngredientCategory[]);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if(isLoaded) {
-      localStorage.setItem('recipes', JSON.stringify(recipeList));
-    }
-  }, [recipeList, isLoaded]);
-
-  React.useEffect(() => {
-    if(isLoaded) {
-      localStorage.setItem('ingredients', JSON.stringify(masterIngredients));
-    }
-  }, [masterIngredients, isLoaded]);
-
-
+  const { toast } = useToast();
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
+  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(defaultIngredients);
+  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
+  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  
   const handleSave = (recipe: Recipe) => {
     setRecipeList(prevList => {
       const isEditing = prevList.some(r => r.id === recipe.id);
       if (isEditing) {
+        toast({ title: "Success", description: `Recipe "${recipe.name}" updated.` });
         return prevList.map(r => r.id === recipe.id ? recipe : r);
       }
+      toast({ title: "Success", description: `Recipe "${recipe.name}" added.` });
       return [...prevList, recipe];
     });
   };
@@ -578,7 +537,11 @@ export default function RecipesPage() {
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
+      const recipeToDelete = recipeList.find(r => r.id === id);
       setRecipeList(prevList => prevList.filter(r => r.id !== id));
+       if (recipeToDelete) {
+        toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted.` });
+      }
     }
   };
 
@@ -595,14 +558,19 @@ export default function RecipesPage() {
             recipe.courseIds.forEach(courseId => {
                 if (grouped[courseId]) {
                     grouped[courseId].recipes.push(recipe);
+                } else {
+                    // This case handles recipes assigned to a course that might not exist in the courseList
+                    unassignedRecipes.push(recipe);
                 }
             });
         } else {
             unassignedRecipes.push(recipe);
         }
     });
-
+    
+    // Clean up courses that have no recipes
     const result = Object.values(grouped).filter(course => course.recipes.length > 0);
+
     if (unassignedRecipes.length > 0) {
         result.push({
             id: 'unassigned',
@@ -616,10 +584,6 @@ export default function RecipesPage() {
 
     return result;
   }, [recipeList, courseList]);
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   return (
     <MainLayout>
@@ -671,7 +635,7 @@ export default function RecipesPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {course.recipes.map(recipe => (
+                    {course.recipes.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
                       <TableRow key={recipe.id}>
                         <TableCell className="font-medium">
                           <Link href={`/recipes/${recipe.id}`} className="hover:underline">
@@ -687,9 +651,12 @@ export default function RecipesPage() {
                                 <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
                                   <div className="flex gap-1 flex-wrap items-center">
                                     {recipe.courseIds && recipe.courseIds.length > 0 ? (
-                                      recipe.courseIds.map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                      recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
                                     ) : (
-                                      "Assign courses"
+                                      <span className="text-muted-foreground">Assign courses</span>
+                                    )}
+                                     {recipe.courseIds && recipe.courseIds.length > 2 && (
+                                        <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
                                     )}
                                   </div>
                                 </Button>
@@ -769,5 +736,3 @@ export default function RecipesPage() {
     </MainLayout>
   );
 }
-
-    

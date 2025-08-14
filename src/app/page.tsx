@@ -35,42 +35,8 @@ import { allRecipes, recentRecipes, lowStockItems as defaultLowStockItems, allSt
 import type { Recipe, StockItem } from '@/lib/types';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
-  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedRecipes = localStorage.getItem('recipes');
-      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
-      
-      // For now, we'll continue using the mock data for low stock items,
-      // but this structure allows for dynamic inventory data in the future.
-      // To implement dynamic stock, you would replace this with a fetch from your inventory data source
-      // and filter for items where stock <= reorderLevel.
-      const allItems = localStorage.getItem('stockItems');
-      if (allItems) {
-          const parsedItems = JSON.parse(allItems) as StockItem[];
-          setLowStockItems(parsedItems.filter(item => item.stock <= item.reorderLevel));
-      } else {
-           setLowStockItems(defaultLowStockItems);
-      }
-
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setRecipeList(allRecipes);
-      setLowStockItems(defaultLowStockItems);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  if (!isLoaded) {
-    return (
-      <MainLayout>
-        <div>Loading dashboard...</div>
-      </MainLayout>
-    )
-  }
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>(defaultLowStockItems);
 
   return (
     <MainLayout>

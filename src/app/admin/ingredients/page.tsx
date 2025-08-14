@@ -51,6 +51,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2, Search } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const ingredientSchema = z.object({
   id: z.string().optional(),
@@ -160,53 +161,31 @@ function IngredientDialog({
 
 
 export default function IngredientsPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
-  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [categoryFilter, setCategoryFilter] = React.useState('all');
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedIngredients = localStorage.getItem('ingredients');
-      if (storedIngredients) {
-        setIngredientList(JSON.parse(storedIngredients));
-      } else {
-        setIngredientList(allIngredients);
-      }
-      const storedCategories = localStorage.getItem('ingredientCategories');
-      if (storedCategories) {
-        setCategoryList(JSON.parse(storedCategories));
-      } else {
-        setCategoryList(allIngredientCategories);
-      }
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setIngredientList(allIngredients);
-      setCategoryList(allIngredientCategories);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('ingredients', JSON.stringify(ingredientList));
-    }
-  }, [ingredientList, isLoaded]);
+  const { toast } = useToast();
 
   const handleSave = (ingredient: IngredientAdmin) => {
     setIngredientList(prevList => {
       const isEditing = prevList.some(i => i.id === ingredient.id);
       if (isEditing) {
+        toast({ title: "Success", description: `Ingredient "${ingredient.name}" updated.` });
         return prevList.map(i => i.id === ingredient.id ? ingredient : i);
       }
+      toast({ title: "Success", description: `Ingredient "${ingredient.name}" added.` });
       return [...prevList, ingredient];
     });
   };
 
   const handleDelete = (id: string) => {
     if(window.confirm('Are you sure you want to delete this ingredient?')) {
+      const ingredientToDelete = ingredientList.find(i => i.id === id);
       setIngredientList(prevList => prevList.filter(i => i.id !== id));
+      if (ingredientToDelete) {
+        toast({ title: "Success", description: `Ingredient "${ingredientToDelete.name}" deleted.` });
+      }
     }
   };
 
@@ -229,10 +208,6 @@ export default function IngredientsPage() {
         categoryFilter === 'all' || ingredient.categoryId === categoryFilter
       );
   }, [ingredientList, searchTerm, categoryFilter]);
-
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   return (
     <MainLayout>

@@ -26,30 +26,8 @@ export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
-  const [recipes, setRecipes] = React.useState<Recipe[]>([]);
-  const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const storedRecipes = localStorage.getItem('recipes');
-      setRecipes(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
-
-      const storedSchedules = localStorage.getItem('scheduledRecipes');
-      setScheduledRecipes(storedSchedules ? JSON.parse(storedSchedules) : initialScheduledRecipes);
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setRecipes(allRecipes);
-      setScheduledRecipes(initialScheduledRecipes);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('scheduledRecipes', JSON.stringify(scheduledRecipes));
-    }
-  }, [scheduledRecipes, isLoaded]);
+  const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
+  const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>(initialScheduledRecipes);
 
   const handleDateSelect = (date: Date | undefined) => {
     if (date) {
@@ -91,9 +69,6 @@ export default function SchedulePage() {
     return scheduledRecipes.find(s => s.date === dateKey)?.recipeIds || [];
   }, [selectedDate, scheduledRecipes]);
 
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
-  }
 
   const DayContent = React.memo(({ date }: { date: Date }) => {
     const dateKey = format(date, 'yyyy-MM-dd');
