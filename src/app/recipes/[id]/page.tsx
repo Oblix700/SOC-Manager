@@ -1,7 +1,10 @@
 
+"use client";
 
+import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
-import { allIngredients, allRecipes } from '@/lib/data';
+import { allIngredients as defaultIngredients, allRecipes as defaultRecipes } from '@/lib/data';
+import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import {
   Card,
@@ -22,10 +25,38 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, ChefHat, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 export default function RecipePage({ params }: { params: { id: string } }) {
-  const recipe = allRecipes.find((r) => r.id === params.id);
+  const [recipe, setRecipe] = React.useState<Recipe | null>(null);
+  const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
+  const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    try {
+      const storedRecipes = localStorage.getItem('recipes');
+      const recipes = storedRecipes ? JSON.parse(storedRecipes) : defaultRecipes;
+      setAllRecipes(recipes);
+
+      const storedIngredients = localStorage.getItem('ingredients');
+      const ingredients = storedIngredients ? JSON.parse(storedIngredients) : defaultIngredients;
+      setAllIngredients(ingredients);
+      
+      const currentRecipe = recipes.find((r: Recipe) => r.id === params.id);
+      setRecipe(currentRecipe || null);
+    } catch (error) {
+      console.error("Failed to load data from localStorage", error);
+      setAllRecipes(defaultRecipes);
+      setAllIngredients(defaultIngredients);
+      const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === params.id);
+      setRecipe(currentRecipe || null);
+    }
+    setIsLoading(false);
+  }, [params.id]);
+
+  if (isLoading) {
+    return <MainLayout><div>Loading recipe...</div></MainLayout>;
+  }
 
   if (!recipe) {
     notFound();
@@ -37,7 +68,6 @@ export default function RecipePage({ params }: { params: { id: string } }) {
     }
     return allRecipes.find(r => r.id === id)?.name;
   };
-
 
   return (
     <MainLayout>
