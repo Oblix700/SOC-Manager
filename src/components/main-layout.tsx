@@ -45,22 +45,25 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collap
 
 const menuItems = [
   { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/recipes', icon: BookOpen, label: 'Recipes' },
-  { href: '/schedule', icon: Calendar, label: 'Schedule' },
-  { href: '/inventory', icon: Warehouse, label: 'Inventory' },
-  { href: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
-  { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },
+  { href: '/schedule', icon: Calendar, label: 'Course Planner' },
+  // { href: '/recipes', icon: BookOpen, label: 'Recipes' },
+  // { href: '/inventory', icon: Warehouse, label: 'Inventory' },
+  // { href: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
+  // { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },
 ];
 
 const adminMenuItems = [
-    { href: '/admin/personnel', icon: Users, label: 'Personnel' },
+    { href: '/admin/personnel', icon: Users, label: 'Personnel & Students' },
+    { href: '/admin/courses', icon: School, label: 'Courses' },
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
+]
+
+const adminRecipeMenuItems = [
     { href: '/admin/recipe-categories', icon: Bookmark, label: 'Recipe Categories' },
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
     { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
     { href: '/admin/packaging', icon: Package, label: 'Packaging Sizes' },
-    { href: '/admin/courses', icon: School, label: 'Courses' },
     { href: '/admin/quick-ingredient-change', icon: Replace, label: 'Quick Ingredient Change' },
 ]
 
@@ -68,6 +71,8 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state } = useSidebar();
   const [isAdminOpen, setIsAdminOpen] = React.useState(pathname.startsWith('/admin'));
+  const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(pathname.startsWith('/admin/recipe'));
+
 
   React.useEffect(() => {
     if (state === 'collapsed') {
@@ -123,6 +128,35 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                              <SidebarMenuSubItem key={item.href}>
                                 <Link href={item.href}>
                                     <SidebarMenuSubButton isActive={pathname === item.href} asChild>
+                                        <span>{item.label}</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                             </SidebarMenuSubItem>
+                        ))}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+             </Collapsible>
+             <Collapsible open={isRecipeAdminOpen} onOpenChange={setIsRecipeAdminOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip="Legacy Recipe Admin" className="w-full">
+                            <BookOpen />
+                            <span>Recipe Admin</span>
+                             <ChevronDown
+                                className={cn(
+                                'ml-auto size-4 transition-transform',
+                                isRecipeAdminOpen && 'rotate-180'
+                                )}
+                            />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent asChild>
+                    <SidebarMenuSub>
+                        {adminRecipeMenuItems.map((item) => (
+                             <SidebarMenuSubItem key={item.href}>
+                                <Link href={item.href}>
+                                    <SidebarMenuSubButton isActive={pathname.includes(item.href)} asChild>
                                         <span>{item.label}</span>
                                     </SidebarMenuSubButton>
                                 </Link>

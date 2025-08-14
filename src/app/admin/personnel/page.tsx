@@ -51,6 +51,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const personnelSchema = z.object({
   id: z.string().optional(),
@@ -124,7 +125,7 @@ function PersonnelDialog({
               name="forceNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Force Number</FormLabel>
+                  <FormLabel>Force / Student Number</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -265,6 +266,18 @@ export default function PersonnelPage() {
     }
   }
   
+  const groupedPersonnel = React.useMemo(() => {
+    return personnelList.reduce((acc, person) => {
+      const role = person.role;
+      if (!acc[role]) {
+        acc[role] = [];
+      }
+      acc[role].push(person);
+      return acc;
+    }, {} as Record<string, Personnel[]>);
+  }, [personnelList]);
+
+
   if (!isLoaded) {
     return <MainLayout><div>Loading...</div></MainLayout>;
   }
@@ -274,50 +287,55 @@ export default function PersonnelPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Personnel Management</CardTitle>
+            <CardTitle>Personnel & Student Management</CardTitle>
             <CardDescription>
-              Manage all personnel in the system.
+              Manage all users in the system, including staff and students.
             </CardDescription>
           </div>
           <PersonnelDialog onSave={handleSave} ranks={rankList}>
             <Button>
               <PlusCircle className="mr-2" />
-              Add Personnel
+              Add User
             </Button>
           </PersonnelDialog>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Force Number</TableHead>
-                <TableHead>Rank</TableHead>
-                <TableHead>Initials & Surname</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {personnelList.map((person) => (
-                <TableRow key={person.id}>
-                  <TableCell>{person.forceNumber}</TableCell>
-                  <TableCell>{person.rank}</TableCell>
-                  <TableCell className="font-medium">{`${person.initials} ${person.surname}`}</TableCell>
-                  <TableCell>{person.role}</TableCell>
-                  <TableCell className="text-right">
-                    <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
-                       <Button variant="ghost" size="icon">
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                    </PersonnelDialog>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <CardContent className="space-y-6">
+          {Object.entries(groupedPersonnel).sort(([roleA], [roleB]) => roleA.localeCompare(roleB)).map(([role, people]) => (
+            <div key={role}>
+              <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">{role} <Badge variant="outline">{people.length}</Badge></h3>
+              <div className="border rounded-lg">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Force/Student Number</TableHead>
+                      <TableHead>Rank</TableHead>
+                      <TableHead>Initials & Surname</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {people.map((person) => (
+                      <TableRow key={person.id}>
+                        <TableCell>{person.forceNumber}</TableCell>
+                        <TableCell>{person.rank}</TableCell>
+                        <TableCell className="font-medium">{`${person.initials} ${person.surname}`}</TableCell>
+                        <TableCell className="text-right">
+                          <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
+                            <Button variant="ghost" size="icon">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </PersonnelDialog>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
     </MainLayout>

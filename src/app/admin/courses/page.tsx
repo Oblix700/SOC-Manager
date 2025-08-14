@@ -45,12 +45,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allCourses, allPersonnel } from '@/lib/data';
-import type { Course, Personnel } from '@/lib/types';
+import { allCourses, allPersonnel, allEnrollments } from '@/lib/data';
+import type { Course, Personnel, Enrollment } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Users, FileText } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
@@ -228,89 +228,77 @@ function CourseDialog({
   );
 }
 
-function FacilitatorMultiSelect({
-  courseId,
-  selectedIds,
-  onUpdate,
-  personnelList,
-  facilitators,
-}: {
-  courseId: string;
-  selectedIds: string[];
-  onUpdate: (courseId: string, facilitatorIds: string[]) => void;
-  personnelList: Personnel[];
-  facilitators: Personnel[];
-}) {
-  const handleSelect = (facilitatorId: string) => {
-    const newIds = selectedIds.includes(facilitatorId)
-      ? selectedIds.filter((id) => id !== facilitatorId)
-      : [...selectedIds, facilitatorId];
-    onUpdate(courseId, newIds);
-  };
-  
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
-          <div className="flex gap-1 flex-wrap items-center">
-            {selectedIds.length > 0 ? (
-               selectedIds.map(id => getPersonnelName(id, personnelList)).join(', ')
-            ) : (
-              "Select facilitators"
-            )}
-          </div>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Search facilitators..." />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup>
-              {facilitators.map((facilitator) => (
-                <CommandItem
-                  key={facilitator.id}
-                  onSelect={() => handleSelect(facilitator.id)}
-                >
-                  <Checkbox
-                    checked={selectedIds.includes(facilitator.id)}
-                    className="mr-2"
-                  />
-                  <span>{`${facilitator.rank} ${facilitator.initials} ${facilitator.surname}`}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
+function ViewStudentsDialog({ course, students, enrollments, children }: { course: Course, students: Personnel[], enrollments: Enrollment[], children: React.ReactNode }) {
+    const [isOpen, setIsOpen] = React.useState(false);
 
+    const courseEnrollments = enrollments.filter(e => e.courseId === course.id);
+    const courseStudents = courseEnrollments.map(e => {
+        const student = students.find(s => s.id === e.studentId);
+        return {
+            ...student,
+            studentCourseNumber: e.studentCourseNumber,
+            results: e.results,
+        }
+    });
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Students in {course.name}</DialogTitle>
+                </DialogHeader>
+                <div className="max-h-[60vh] overflow-y-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Course #</TableHead>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Results</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {courseStudents.map(student => (
+                                <TableRow key={student.id}>
+                                    <TableCell>{student.studentCourseNumber}</TableCell>
+                                    <TableCell>{student.surname}, {student.initials}</TableCell>
+                                    <TableCell>
+                                        {student.results?.map((r, i) => (
+                                            <Badge key={i} variant="outline">{r.examName}: {r.score}%</Badge>
+                                        ))}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function CoursesPage() {
   const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
   React.useEffect(() => {
     try {
       const storedCourses = localStorage.getItem('courses');
-      if (storedCourses) {
-        setCourseList(JSON.parse(storedCourses));
-      } else {
-        setCourseList(allCourses);
-      }
+      setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
+      
       const storedPersonnel = localStorage.getItem('personnel');
-      if (storedPersonnel) {
-        setPersonnelList(JSON.parse(storedPersonnel));
-      } else {
-        setPersonnelList(allPersonnel);
-      }
+      setPersonnelList(storedPersonnel ? JSON.parse(storedPersonnel) : allPersonnel);
+      
+      const storedEnrollments = localStorage.getItem('enrollments');
+      setEnrollmentList(storedEnrollments ? JSON.parse(storedEnrollments) : allEnrollments);
+
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
       setCourseList(allCourses);
       setPersonnelList(allPersonnel);
+      setEnrollmentList(allEnrollments);
     }
     setIsLoaded(true);
   }, []);
@@ -338,28 +326,8 @@ export default function CoursesPage() {
     }
   }
 
-  const handleProgramManagerChange = (courseId: string, newManagerId: string) => {
-    setCourseList(prevList => 
-      prevList.map(course => 
-        course.id === courseId 
-          ? { ...course, programManagerId: newManagerId } 
-          : course
-      )
-    );
-  };
-  
-  const handleFacilitatorChange = (courseId: string, newFacilitatorIds: string[]) => {
-    setCourseList(prevList => 
-      prevList.map(course => 
-        course.id === courseId 
-          ? { ...course, facilitatorIds: newFacilitatorIds } 
-          : course
-      )
-    );
-  };
-  
   const programManagers = personnelList.filter(p => p.role === 'Program Manager');
-  const facilitators = personnelList.filter(p => p.role === 'Facilitator');
+  const students = personnelList.filter(p => p.role === 'Student');
 
   if (!isLoaded) {
     return <MainLayout><div>Loading...</div></MainLayout>;
@@ -388,7 +356,7 @@ export default function CoursesPage() {
               <TableRow>
                 <TableHead>Course Name</TableHead>
                 <TableHead>Program Manager</TableHead>
-                <TableHead>Facilitators</TableHead>
+                <TableHead>Students</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -397,30 +365,15 @@ export default function CoursesPage() {
                 <TableRow key={course.id}>
                   <TableCell className="font-medium">{course.name}</TableCell>
                   <TableCell>
-                     <Select 
-                      value={course.programManagerId} 
-                      onValueChange={(newManagerId) => handleProgramManagerChange(course.id, newManagerId)}
-                    >
-                      <SelectTrigger className="w-[200px]">
-                        <SelectValue placeholder="Select a manager" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {programManagers.map((manager) => (
-                          <SelectItem key={manager.id} value={manager.id}>
-                            {`${manager.rank} ${manager.initials} ${manager.surname}`}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                     {getPersonnelName(course.programManagerId, personnelList)}
                   </TableCell>
                   <TableCell>
-                    <FacilitatorMultiSelect 
-                      courseId={course.id}
-                      selectedIds={course.facilitatorIds}
-                      onUpdate={handleFacilitatorChange}
-                      personnelList={personnelList}
-                      facilitators={facilitators}
-                    />
+                     <ViewStudentsDialog course={course} students={students} enrollments={enrollmentList}>
+                        <Button variant="outline" size="sm">
+                            <Users className="mr-2 h-4 w-4" />
+                            View {course.enrollmentIds?.length || 0}
+                        </Button>
+                     </ViewStudentsDialog>
                   </TableCell>
                   <TableCell className="text-right">
                     <CourseDialog course={course} onSave={handleSave} personnelList={personnelList}>
