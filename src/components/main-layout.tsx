@@ -46,7 +46,7 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collap
 const menuItems = [
   { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/schedule', icon: Calendar, label: 'Course Planner' },
-  // { href: '/recipes', icon: BookOpen, label: 'Recipes' },
+  { href: '/recipes', icon: BookOpen, label: 'Recipes' },
   // { href: '/inventory', icon: Warehouse, label: 'Inventory' },
   // { href: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
   // { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },
@@ -71,12 +71,13 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state } = useSidebar();
   const [isAdminOpen, setIsAdminOpen] = React.useState(pathname.startsWith('/admin'));
-  const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(pathname.startsWith('/admin/recipe'));
+  const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(pathname.startsWith('/admin/recipe-categories') || pathname.startsWith('/admin/ingredient-categories') || pathname.startsWith('/admin/ingredients') || pathname.startsWith('/admin/packaging') || pathname.startsWith('/admin/quick-ingredient-change'));
 
 
   React.useEffect(() => {
     if (state === 'collapsed') {
       setIsAdminOpen(true);
+      setIsRecipeAdminOpen(true);
     }
   }, [state]);
 

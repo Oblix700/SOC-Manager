@@ -1,7 +1,7 @@
 
 import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin, ScheduledRecipe, Enrollment, ExamResult } from './types';
 
-// --- DATA FOR RECIPE-BASED FEATURES (To be phased out) ---
+// --- DATA FOR RECIPE-BASED FEATURES ---
 
 export const allRecipeCategories: RecipeCategory[] = [
     { id: '1', name: 'Appetizers & Starters' },
@@ -25,6 +25,7 @@ export const allIngredientCategories: IngredientCategory[] = [
     { id: 'C1', name: 'Eggs' },
     { id: 'C2', name: 'Meat' },
     { id: 'C3', name: 'BREAD AND ROLLS' },
+    { id: 'C13', name: 'FRESH FRUIT IN SEASON' },
 ];
 
 export const allIngredients: IngredientAdmin[] = [
@@ -38,7 +39,7 @@ const findRecipeCategory = (name: string) => allRecipeCategories.find(c => c.nam
 
 export const allRecipes: Recipe[] = [
     {
-        id: 'R1', name: 'Cold Cucumber Soup', description: 'A refreshing cold soup.', category: findRecipeCategory('Soups'), courseIds: ['2'],
+        id: 'R1', name: 'Cold Cucumber Soup', description: 'A refreshing cold soup.', category: findRecipeCategory('Soups'), courseIds: ['C2'],
         ingredients: [
             { id: 'I1', type: 'ingredient', quantity: 1, uom: 'each' },
         ]
