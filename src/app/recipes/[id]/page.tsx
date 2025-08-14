@@ -5,7 +5,7 @@ import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
 import { allIngredients as defaultIngredients, allRecipes as defaultRecipes } from '@/lib/data';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -26,7 +26,10 @@ import { ArrowLeft, ChefHat, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export default function RecipePage({ params }: { params: { id: string } }) {
+export default function RecipePage() {
+  const params = useParams();
+  const id = params.id as string;
+  
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
   const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
   const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
@@ -37,11 +40,11 @@ export default function RecipePage({ params }: { params: { id: string } }) {
     setAllRecipes(defaultRecipes);
     setAllIngredients(defaultIngredients);
     
-    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === params.id);
+    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === id);
     setRecipe(currentRecipe || null);
     
     setIsLoading(false);
-  }, [params]);
+  }, [id]);
 
   if (isLoading) {
     return <MainLayout><div>Loading recipe...</div></MainLayout>;
