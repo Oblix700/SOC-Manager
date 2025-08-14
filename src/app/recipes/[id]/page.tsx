@@ -33,12 +33,11 @@ export default function RecipePage({ params }: { params: { id: string } }) {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    const { id } = params;
     // In a real app, you'd fetch this data. Here we use static data.
     setAllRecipes(defaultRecipes);
     setAllIngredients(defaultIngredients);
     
-    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === id);
+    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === params.id);
     setRecipe(currentRecipe || null);
     
     setIsLoading(false);
