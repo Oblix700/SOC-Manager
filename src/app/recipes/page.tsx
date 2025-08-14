@@ -46,12 +46,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
+import { allIngredients as defaultIngredients, allRecipeCategories, allRecipes as defaultRecipes, allUOMs, allCourses as defaultCourses, allIngredientCategories } from '@/lib/data';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -502,65 +502,6 @@ function RecipeDialog({
   );
 }
 
-function CourseMultiSelect({
-  recipeId,
-  selectedIds,
-  onUpdate,
-  courseList,
-}: {
-  recipeId: string;
-  selectedIds: string[];
-  onUpdate: (recipeId: string, courseIds: string[]) => void;
-  courseList: Course[];
-}) {
-  const handleSelect = (courseId: string) => {
-    const newIds = selectedIds.includes(courseId)
-      ? selectedIds.filter((id) => id !== courseId)
-      : [...selectedIds, courseId];
-    onUpdate(recipeId, newIds);
-  };
-  
-  const getCourseName = (id: string) => courseList.find(c => c.id === id)?.name || 'Unknown';
-  
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
-          <div className="flex gap-1 flex-wrap items-center">
-            {selectedIds.length > 0 ? (
-               selectedIds.map(id => <Badge key={id} variant="secondary">{getCourseName(id)}</Badge>)
-            ) : (
-              "Assign courses"
-            )}
-          </div>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Search courses..." />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup>
-              {courseList.map((course) => (
-                <CommandItem
-                  key={course.id}
-                  onSelect={() => handleSelect(course.id)}
-                >
-                  <Checkbox
-                    checked={selectedIds.includes(course.id)}
-                    className="mr-2"
-                  />
-                  <span>{course.name}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 export default function RecipesPage() {
   const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
@@ -573,13 +514,13 @@ export default function RecipesPage() {
   React.useEffect(() => {
     try {
       const storedRecipes = localStorage.getItem('recipes');
-      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
+      setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : defaultRecipes);
 
       const storedIngredients = localStorage.getItem('ingredients');
-      setMasterIngredients(storedIngredients ? JSON.parse(storedIngredients) : allIngredients);
+      setMasterIngredients(storedIngredients ? JSON.parse(storedIngredients) : defaultIngredients);
       
       const storedCourses = localStorage.getItem('courses');
-      setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
+      setCourseList(storedCourses ? JSON.parse(storedCourses) : defaultCourses);
       
       const storedRecipeCategories = localStorage.getItem('recipeCategories');
       setRecipeCategoryList(storedRecipeCategories ? JSON.parse(storedRecipeCategories) : allRecipeCategories);
@@ -592,9 +533,9 @@ export default function RecipesPage() {
 
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
-      setRecipeList(allRecipes);
-      setMasterIngredients(allIngredients);
-      setCourseList(allCourses);
+      setRecipeList(defaultRecipes);
+      setMasterIngredients(defaultIngredients);
+      setCourseList(defaultCourses);
       setRecipeCategoryList(allRecipeCategories);
       setUomList(allUOMs);
       setIngredientCategoryList(allIngredientCategories as IngredientCategory[]);
@@ -634,16 +575,6 @@ export default function RecipesPage() {
       )
     );
   };
-  
-  const handleCategoryChange = (recipeId: string, newCategoryId: string) => {
-    setRecipeList(prevList => 
-      prevList.map(recipe => 
-        recipe.id === recipeId 
-          ? { ...recipe, category: recipeCategoryList.find(c => c.id === newCategoryId)! } 
-          : recipe
-      )
-    );
-  };
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
@@ -651,16 +582,40 @@ export default function RecipesPage() {
     }
   };
 
-  const groupedRecipes = React.useMemo(() => {
-    return recipeList.reduce((acc, recipe) => {
-      const categoryName = recipe.category.name;
-      if (!acc[categoryName]) {
-        acc[categoryName] = [];
-      }
-      acc[categoryName].push(recipe);
-      return acc;
-    }, {} as Record<string, Recipe[]>);
-  }, [recipeList]);
+  const groupedRecipesByCourse = React.useMemo(() => {
+    const grouped = courseList.reduce((acc, course) => {
+        acc[course.id] = { ...course, recipes: [] };
+        return acc;
+    }, {} as Record<string, Course & { recipes: Recipe[] }>);
+
+    const unassignedRecipes: Recipe[] = [];
+
+    recipeList.forEach(recipe => {
+        if (recipe.courseIds && recipe.courseIds.length > 0) {
+            recipe.courseIds.forEach(courseId => {
+                if (grouped[courseId]) {
+                    grouped[courseId].recipes.push(recipe);
+                }
+            });
+        } else {
+            unassignedRecipes.push(recipe);
+        }
+    });
+
+    const result = Object.values(grouped).filter(course => course.recipes.length > 0);
+    if (unassignedRecipes.length > 0) {
+        result.push({
+            id: 'unassigned',
+            name: 'Unassigned Recipes',
+            courseTypeId: '',
+            programManagerId: '',
+            facilitatorIds: [],
+            recipes: unassignedRecipes
+        });
+    }
+
+    return result;
+  }, [recipeList, courseList]);
 
   if (!isLoaded) {
     return <MainLayout><div>Loading...</div></MainLayout>;
@@ -674,7 +629,7 @@ export default function RecipesPage() {
             <div>
               <CardTitle>Recipe Management</CardTitle>
               <CardDescription>
-                Browse, create, and manage all {recipeList.length} of your recipes.
+                Browse, create, and manage all {recipeList.length} of your recipes, grouped by course.
               </CardDescription>
             </div>
             <RecipeDialog 
@@ -696,12 +651,13 @@ export default function RecipesPage() {
         </Card>
 
         <div className="space-y-8">
-          {Object.entries(groupedRecipes).sort(([catA], [catB]) => catA.localeCompare(catB)).map(([categoryName, recipes]) => (
-            <Card key={categoryName}>
+          {groupedRecipesByCourse.sort((a, b) => a.name.localeCompare(b.name)).map((course) => (
+            <Card key={course.id}>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <CardTitle className="font-headline text-2xl">{categoryName}</CardTitle>
-                  <Badge variant="outline">{recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}</Badge>
+                  <School className="w-6 h-6 text-muted-foreground"/>
+                  <CardTitle className="font-headline text-2xl">{course.name}</CardTitle>
+                  <Badge variant="outline">{course.recipes.length} {course.recipes.length === 1 ? 'recipe' : 'recipes'}</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -710,12 +666,12 @@ export default function RecipesPage() {
                     <TableRow>
                       <TableHead>Name</TableHead>
                       <TableHead>Recipe Category</TableHead>
-                      <TableHead>Courses</TableHead>
+                      <TableHead>Assigned Courses</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {recipes.map(recipe => (
+                    {course.recipes.map(recipe => (
                       <TableRow key={recipe.id}>
                         <TableCell className="font-medium">
                           <Link href={`/recipes/${recipe.id}`} className="hover:underline">
@@ -723,27 +679,50 @@ export default function RecipesPage() {
                           </Link>
                         </TableCell>
                          <TableCell>
-                          <Select 
-                            value={recipe.category.id} 
-                            onValueChange={(newCategoryId) => handleCategoryChange(recipe.id, newCategoryId)}
-                          >
-                            <SelectTrigger className="w-full md:w-[280px]">
-                              <SelectValue placeholder="Select a category" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {recipeCategoryList.map((category) => (
-                                <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            <Badge variant="secondary">{recipe.category.name}</Badge>
                         </TableCell>
                         <TableCell>
-                          <CourseMultiSelect 
-                            recipeId={recipe.id}
-                            selectedIds={recipe.courseIds}
-                            onUpdate={handleCourseChange}
-                            courseList={courseList}
-                          />
+                           <Popover>
+                              <PopoverTrigger asChild>
+                                <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
+                                  <div className="flex gap-1 flex-wrap items-center">
+                                    {recipe.courseIds && recipe.courseIds.length > 0 ? (
+                                      recipe.courseIds.map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                    ) : (
+                                      "Assign courses"
+                                    )}
+                                  </div>
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[300px] p-0" align="start">
+                                <Command>
+                                  <CommandInput placeholder="Search courses..." />
+                                  <CommandList>
+                                    <CommandEmpty>No results found.</CommandEmpty>
+                                    <CommandGroup>
+                                      {courseList.map((courseItem) => (
+                                        <CommandItem
+                                          key={courseItem.id}
+                                          onSelect={() => {
+                                            const currentIds = recipe.courseIds || [];
+                                            const newIds = currentIds.includes(courseItem.id)
+                                              ? currentIds.filter((id) => id !== courseItem.id)
+                                              : [...currentIds, courseItem.id];
+                                            handleCourseChange(recipe.id, newIds);
+                                          }}
+                                        >
+                                          <Checkbox
+                                            checked={recipe.courseIds?.includes(courseItem.id)}
+                                            className="mr-2"
+                                          />
+                                          <span>{courseItem.name}</span>
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
                         </TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
@@ -790,3 +769,5 @@ export default function RecipesPage() {
     </MainLayout>
   );
 }
+
+    
