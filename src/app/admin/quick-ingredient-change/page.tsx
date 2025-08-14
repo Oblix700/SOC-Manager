@@ -91,7 +91,7 @@ const Combobox = ({
 
 export default function QuickIngredientChangePage() {
     const { toast } = useToast();
-    const [isLoaded, setIsLoaded] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(true);
     const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
     const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
     
@@ -99,22 +99,13 @@ export default function QuickIngredientChangePage() {
     const [toIngredientId, setToIngredientId] = React.useState('');
 
     React.useEffect(() => {
-        try {
-            const storedRecipes = localStorage.getItem('recipes');
-            setRecipeList(storedRecipes ? JSON.parse(storedRecipes) : allRecipes);
-
-            const storedIngredients = localStorage.getItem('ingredients');
-            setMasterIngredients(storedIngredients ? JSON.parse(storedIngredients) : allIngredients);
-        } catch (error) {
-            console.error("Failed to parse data from localStorage", error);
-            setRecipeList(allRecipes);
-            setMasterIngredients(allIngredients);
-        }
-        setIsLoaded(true);
+        setRecipeList(allRecipes);
+        setMasterIngredients(allIngredients);
+        setIsLoading(true);
     }, []);
 
     const uniqueRecipeIngredients = React.useMemo(() => {
-        if (!isLoaded) return [];
+        if (!isLoading) return [];
         const ingredientsInRecipes = new Map<string, string>();
         recipeList.forEach(recipe => {
             recipe.ingredients.forEach(ing => {
@@ -128,7 +119,7 @@ export default function QuickIngredientChangePage() {
         });
 
         return Array.from(ingredientsInRecipes, ([id, name]) => ({ id, name })).sort((a,b) => a.name.localeCompare(b.name));
-    }, [recipeList, masterIngredients, isLoaded]);
+    }, [recipeList, masterIngredients, isLoading]);
     
     const sortedMasterIngredients = React.useMemo(() => {
         return [...masterIngredients].sort((a,b) => a.name.localeCompare(b.name))
@@ -164,7 +155,6 @@ export default function QuickIngredientChangePage() {
         if (replacementCount > 0) {
             const newRecipeList = updatedRecipes.filter(r => r !== undefined) as Recipe[];
             setRecipeList(newRecipeList);
-            localStorage.setItem('recipes', JSON.stringify(newRecipeList));
             toast({
                 title: "Replacement Successful",
                 description: `Replaced "${fromName}" with "${toName}" in ${replacementCount} places across your recipes.`,
@@ -180,7 +170,7 @@ export default function QuickIngredientChangePage() {
         setToIngredientId('');
     };
 
-    if (!isLoaded) {
+    if (!isLoading) {
         return <MainLayout><div>Loading...</div></MainLayout>;
     }
 

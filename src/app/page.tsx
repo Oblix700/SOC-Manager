@@ -31,12 +31,23 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { allRecipes, recentRecipes, lowStockItems as defaultLowStockItems, allStockItems } from '@/lib/data';
+import { allRecipes as defaultRecipes, recentRecipes, lowStockItems as defaultLowStockItems, allStockItems } from '@/lib/data';
 import type { Recipe, StockItem } from '@/lib/types';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
-  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>(defaultLowStockItems);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    setRecipeList(defaultRecipes);
+    setLowStockItems(defaultLowStockItems);
+    setIsLoading(false);
+  }, []);
+
+  if (isLoading) {
+    return <MainLayout><div>Loading...</div></MainLayout>
+  }
 
   return (
     <MainLayout>

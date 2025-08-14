@@ -326,11 +326,20 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
 
 export default function CoursesPage() {
   const { toast } = useToast();
-  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(defaultEnrollments);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(defaultCourseTypes);
+  const [courseList, setCourseList] = React.useState<Course[]>([]);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   
+  React.useEffect(() => {
+    setCourseList(defaultCourses);
+    setPersonnelList(defaultPersonnel);
+    setEnrollmentList(defaultEnrollments);
+    setCourseTypeList(defaultCourseTypes);
+    setIsLoading(false);
+  }, []);
+
   const handleSave = (course: Course) => {
     setCourseList(prevList => {
       const isEditing = prevList.some(c => c.id === course.id);
@@ -356,6 +365,10 @@ export default function CoursesPage() {
 
   const getCourseTypeName = (id: string) => courseTypeList.find(ct => ct.id === id)?.name || 'Unknown Type';
   const students = personnelList.filter(p => p.role === 'Student');
+  
+  if (isLoading) {
+    return <MainLayout><div>Loading...</div></MainLayout>
+  }
 
   return (
     <MainLayout>
