@@ -51,7 +51,7 @@ import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, In
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -60,6 +60,8 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
+import { useToast } from '@/hooks/use-toast';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -214,10 +216,12 @@ function RecipeDialog({
   uomList: UnitOfMeasure[];
   ingredientCategoryList: IngredientCategory[];
 }) {
+  const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const [isAddIngredientOpen, setIsAddIngredientOpen] = React.useState(false);
   const [newIngredientName, setNewIngredientName] = React.useState('');
   const [currentIngredientIndex, setCurrentIngredientIndex] = React.useState<number | null>(null);
+  const [isCategorizing, setIsCategorizing] = React.useState(false);
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeSchema),
@@ -284,6 +288,41 @@ function RecipeDialog({
         setIsAddIngredientOpen(true);
     }
   };
+  
+  const handleAutoCategorize = async () => {
+    const name = form.getValues('name');
+    const description = form.getValues('description');
+
+    if (!name) return;
+
+    setIsCategorizing(true);
+    try {
+      const result = await categorizeRecipe({ name, description, categories: recipeCategoryList });
+      if (result.categoryId && recipeCategoryList.some(c => c.id === result.categoryId)) {
+        form.setValue('categoryId', result.categoryId, { shouldValidate: true });
+         toast({
+          title: "Category Suggested",
+          description: `We've suggested a category based on the recipe name.`,
+        });
+      } else {
+         toast({
+          variant: "destructive",
+          title: "Suggestion Failed",
+          description: `Could not find a suitable category. Please select one manually.`,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to categorize recipe:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Error",
+        description: "An error occurred while trying to suggest a category.",
+      });
+    } finally {
+      setIsCategorizing(false);
+    }
+  };
+
 
   return (
     <>
@@ -308,14 +347,18 @@ function RecipeDialog({
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                  <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} onBlur={handleAutoCategorize} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="categoryId" render={({ field }) => (
                   <FormItem><FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                      <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-                    </Select><FormMessage />
+                    <div className="flex items-center gap-2">
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                          <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                        </Select>
+                        {isCategorizing && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+                    </div>
+                    <FormMessage />
                   </FormItem>
                 )} />
               </div>
