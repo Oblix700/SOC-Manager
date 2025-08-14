@@ -6,14 +6,10 @@ import { usePathname } from 'next/navigation';
 import {
   BookOpen,
   ChefHat,
-  ClipboardList,
   LayoutDashboard,
   Settings,
-  ShoppingCart,
-  Warehouse,
   Users,
   Ruler,
-  ClipboardPen,
   School,
   ChevronDown,
   Bookmark,
@@ -21,7 +17,8 @@ import {
   Package,
   GraduationCap,
   Replace,
-  Calendar
+  Calendar,
+  ClipboardPen
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -43,41 +40,48 @@ import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collapsible';
 
 
-const menuItems = [
+const mainMenuItems = [
   { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/schedule', icon: Calendar, label: 'Course Planner' },
-  { href: '/recipes', icon: BookOpen, label: 'Recipes' },
-  // { href: '/inventory', icon: Warehouse, label: 'Inventory' },
-  // { href: '/shopping-list', icon: ShoppingCart, label: 'Shopping List' },
-  // { href: '/demand', icon: ClipboardList, label: 'Internal Demand' },
 ];
 
-const adminMenuItems = [
-    { href: '/admin/personnel', icon: Users, label: 'Personnel & Students' },
-    { href: '/admin/courses', icon: School, label: 'Courses' },
-    { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
-    { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
-]
-
-const adminRecipeMenuItems = [
+const recipeAdminMenuItems = [
+    { href: '/recipes', icon: BookOpen, label: 'Recipes' },
     { href: '/admin/recipe-categories', icon: Bookmark, label: 'Recipe Categories' },
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
     { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
     { href: '/admin/packaging', icon: Package, label: 'Packaging Sizes' },
     { href: '/admin/quick-ingredient-change', icon: Replace, label: 'Quick Ingredient Change' },
+];
+
+const courseManagementMenuItems = [
+    { href: '/schedule', icon: Calendar, label: 'Course Planner' },
+    { href: '/admin/courses', icon: School, label: 'Courses' },
+    { href: '/admin/personnel', icon: Users, label: 'Personnel & Students' },
+];
+
+const adminMenuItems = [
+    { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
+    { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
 ]
+
 
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state } = useSidebar();
-  const [isAdminOpen, setIsAdminOpen] = React.useState(pathname.startsWith('/admin'));
-  const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(pathname.startsWith('/admin/recipe-categories') || pathname.startsWith('/admin/ingredient-categories') || pathname.startsWith('/admin/ingredients') || pathname.startsWith('/admin/packaging') || pathname.startsWith('/admin/quick-ingredient-change'));
 
+  const isRecipeAdminActive = recipeAdminMenuItems.some(item => pathname.startsWith(item.href));
+  const isCourseManagementActive = courseManagementMenuItems.some(item => pathname.startsWith(item.href));
+  const isAdminActive = adminMenuItems.some(item => pathname.startsWith(item.href));
+
+  const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(isRecipeAdminActive);
+  const [isCourseManagementOpen, setIsCourseManagementOpen] = React.useState(isCourseManagementActive);
+  const [isAdminOpen, setIsAdminOpen] = React.useState(isAdminActive);
 
   React.useEffect(() => {
     if (state === 'collapsed') {
-      setIsAdminOpen(true);
       setIsRecipeAdminOpen(true);
+      setIsCourseManagementOpen(true);
+      setIsAdminOpen(true);
     }
   }, [state]);
 
@@ -92,7 +96,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {menuItems.map((item) => (
+            {mainMenuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
                   <SidebarMenuButton
@@ -108,39 +112,10 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               </SidebarMenuItem>
             ))}
-             <Collapsible open={isAdminOpen} onOpenChange={setIsAdminOpen}>
-                <SidebarMenuItem>
-                    <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip="Admin" className="w-full">
-                            <Settings />
-                            <span>Admin</span>
-                             <ChevronDown
-                                className={cn(
-                                'ml-auto size-4 transition-transform',
-                                isAdminOpen && 'rotate-180'
-                                )}
-                            />
-                        </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                </SidebarMenuItem>
-                <CollapsibleContent asChild>
-                    <SidebarMenuSub>
-                        {adminMenuItems.map((item) => (
-                             <SidebarMenuSubItem key={item.href}>
-                                <Link href={item.href}>
-                                    <SidebarMenuSubButton isActive={pathname === item.href} asChild>
-                                        <span>{item.label}</span>
-                                    </SidebarMenuSubButton>
-                                </Link>
-                             </SidebarMenuSubItem>
-                        ))}
-                    </SidebarMenuSub>
-                </CollapsibleContent>
-             </Collapsible>
              <Collapsible open={isRecipeAdminOpen} onOpenChange={setIsRecipeAdminOpen}>
                 <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip="Legacy Recipe Admin" className="w-full">
+                        <SidebarMenuButton tooltip="Recipe Admin" className="w-full">
                             <BookOpen />
                             <span>Recipe Admin</span>
                              <ChevronDown
@@ -154,10 +129,10 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarMenuItem>
                 <CollapsibleContent asChild>
                     <SidebarMenuSub>
-                        {adminRecipeMenuItems.map((item) => (
+                        {recipeAdminMenuItems.map((item) => (
                              <SidebarMenuSubItem key={item.href}>
                                 <Link href={item.href}>
-                                    <SidebarMenuSubButton isActive={pathname.includes(item.href)} asChild>
+                                    <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
                                         <span>{item.label}</span>
                                     </SidebarMenuSubButton>
                                 </Link>
@@ -166,6 +141,64 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuSub>
                 </CollapsibleContent>
              </Collapsible>
+             <Collapsible open={isCourseManagementOpen} onOpenChange={setIsCourseManagementOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip="Course Management" className="w-full">
+                            <GraduationCap />
+                            <span>Course Mgt.</span>
+                             <ChevronDown
+                                className={cn(
+                                'ml-auto size-4 transition-transform',
+                                isCourseManagementOpen && 'rotate-180'
+                                )}
+                            />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent asChild>
+                    <SidebarMenuSub>
+                        {courseManagementMenuItems.map((item) => (
+                             <SidebarMenuSubItem key={item.href}>
+                                <Link href={item.href}>
+                                    <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
+                                        <span>{item.label}</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                             </SidebarMenuSubItem>
+                        ))}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+             </Collapsible>
+            <Collapsible open={isAdminOpen} onOpenChange={setIsAdminOpen}>
+              <SidebarMenuItem>
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuButton tooltip="Admin" className="w-full">
+                    <Settings />
+                    <span>Admin</span>
+                    <ChevronDown
+                      className={cn(
+                        'ml-auto size-4 transition-transform',
+                        isAdminOpen && 'rotate-180'
+                      )}
+                    />
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+              </SidebarMenuItem>
+              <CollapsibleContent asChild>
+                <SidebarMenuSub>
+                  {adminMenuItems.map((item) => (
+                    <SidebarMenuSubItem key={item.href}>
+                      <Link href={item.href}>
+                        <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
+                          <span>{item.label}</span>
+                        </SidebarMenuSubButton>
+                      </Link>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </Collapsible>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
