@@ -182,16 +182,10 @@ function PersonnelDialog({
 
 
 export default function PersonnelPage() {
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
-  const [rankList, setRankList] = React.useState<Rank[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
+  const [rankList, setRankList] = React.useState<Rank[]>(defaultRanks);
+  const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
-
-  React.useEffect(() => {
-    setPersonnelList(defaultPersonnel);
-    setRankList(defaultRanks);
-    setIsLoading(false);
-  }, []);
 
   const handleSave = (person: Personnel) => {
     setPersonnelList(prevList => {

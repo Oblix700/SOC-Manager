@@ -326,20 +326,12 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
 
 export default function CoursesPage() {
   const { toast } = useToast();
-  const [courseList, setCourseList] = React.useState<Course[]>([]);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(defaultEnrollments);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(defaultCourseTypes);
+  const [isLoading, setIsLoading] = React.useState(false);
   
-  React.useEffect(() => {
-    setCourseList(defaultCourses);
-    setPersonnelList(defaultPersonnel);
-    setEnrollmentList(defaultEnrollments);
-    setCourseTypeList(defaultCourseTypes);
-    setIsLoading(false);
-  }, []);
-
   const handleSave = (course: Course) => {
     setCourseList(prevList => {
       const isEditing = prevList.some(c => c.id === course.id);

@@ -91,21 +91,13 @@ const Combobox = ({
 
 export default function QuickIngredientChangePage() {
     const { toast } = useToast();
-    const [isLoading, setIsLoading] = React.useState(true);
-    const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
-    const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
+    const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
+    const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
     
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
 
-    React.useEffect(() => {
-        setRecipeList(allRecipes);
-        setMasterIngredients(allIngredients);
-        setIsLoading(true);
-    }, []);
-
     const uniqueRecipeIngredients = React.useMemo(() => {
-        if (!isLoading) return [];
         const ingredientsInRecipes = new Map<string, string>();
         recipeList.forEach(recipe => {
             recipe.ingredients.forEach(ing => {
@@ -119,7 +111,7 @@ export default function QuickIngredientChangePage() {
         });
 
         return Array.from(ingredientsInRecipes, ([id, name]) => ({ id, name })).sort((a,b) => a.name.localeCompare(b.name));
-    }, [recipeList, masterIngredients, isLoading]);
+    }, [recipeList, masterIngredients]);
     
     const sortedMasterIngredients = React.useMemo(() => {
         return [...masterIngredients].sort((a,b) => a.name.localeCompare(b.name))
@@ -169,10 +161,6 @@ export default function QuickIngredientChangePage() {
         setFromIngredientId('');
         setToIngredientId('');
     };
-
-    if (!isLoading) {
-        return <MainLayout><div>Loading...</div></MainLayout>;
-    }
 
     return (
         <MainLayout>

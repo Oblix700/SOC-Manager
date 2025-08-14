@@ -28,14 +28,13 @@ import { Button } from '@/components/ui/button';
 
 export default function RecipePage() {
   const params = useParams();
-  const id = params.id as string;
-  
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
   const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
   const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
+    const id = params.id as string;
     // In a real app, you'd fetch this data. Here we use static data.
     setAllRecipes(defaultRecipes);
     setAllIngredients(defaultIngredients);
@@ -44,7 +43,7 @@ export default function RecipePage() {
     setRecipe(currentRecipe || null);
     
     setIsLoading(false);
-  }, [id]);
+  }, [params]);
 
   if (isLoading) {
     return <MainLayout><div>Loading recipe...</div></MainLayout>;

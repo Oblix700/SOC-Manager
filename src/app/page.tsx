@@ -35,19 +35,9 @@ import { allRecipes as defaultRecipes, recentRecipes, lowStockItems as defaultLo
 import type { Recipe, StockItem } from '@/lib/types';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
-  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    setRecipeList(defaultRecipes);
-    setLowStockItems(defaultLowStockItems);
-    setIsLoading(false);
-  }, []);
-
-  if (isLoading) {
-    return <MainLayout><div>Loading...</div></MainLayout>
-  }
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>(defaultLowStockItems);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   return (
     <MainLayout>
