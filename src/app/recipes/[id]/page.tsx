@@ -26,13 +26,14 @@ import { ArrowLeft, ChefHat, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export default function RecipePage({ params: { id } }: { params: { id: string } }) {
+export default function RecipePage({ params }: { params: { id: string } }) {
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
   const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
   const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
+    const { id } = params;
     // In a real app, you'd fetch this data. Here we use static data.
     setAllRecipes(defaultRecipes);
     setAllIngredients(defaultIngredients);
@@ -41,7 +42,7 @@ export default function RecipePage({ params: { id } }: { params: { id: string } 
     setRecipe(currentRecipe || null);
     
     setIsLoading(false);
-  }, [id]);
+  }, [params]);
 
   if (isLoading) {
     return <MainLayout><div>Loading recipe...</div></MainLayout>;
