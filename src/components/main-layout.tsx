@@ -70,7 +70,6 @@ const warehousingMenuItems = [
 ]
 
 const courseManagementMenuItems = [
-    { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
     { href: '/schedule', icon: Calendar, label: 'Course Planner' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
     { href: '/admin/personnel', icon: Users, label: 'Students & Personnel' },
@@ -79,6 +78,7 @@ const courseManagementMenuItems = [
 const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
+    { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
 ]
 
 
