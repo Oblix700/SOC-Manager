@@ -18,7 +18,10 @@ import {
   GraduationCap,
   Replace,
   Calendar,
-  ClipboardPen
+  ClipboardPen,
+  ShoppingCart,
+  Archive,
+  BookType
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -53,10 +56,24 @@ const recipeAdminMenuItems = [
     { href: '/admin/quick-ingredient-change', icon: Replace, label: 'Quick Ingredient Change' },
 ];
 
+const purchasingMenuItems = [
+    { href: '/purchasing/requirements', label: 'Determine requirement' },
+    { href: '/purchasing/shopping-list', label: 'Generate Shopping list' },
+    { href: '/purchasing/orders', label: 'Place Orders' },
+]
+
+const warehousingMenuItems = [
+    { href: '/warehousing/receiving', label: 'Receiving' },
+    { href: '/warehousing/issuing', label: 'Issuing' },
+    { href: '/warehousing/stock-taking', label: 'Stock Taking' },
+    { href: '/warehousing/inventory', label: 'Stock System' },
+]
+
 const courseManagementMenuItems = [
+    { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
     { href: '/schedule', icon: Calendar, label: 'Course Planner' },
     { href: '/admin/courses', icon: School, label: 'Courses' },
-    { href: '/admin/personnel', icon: Users, label: 'Personnel & Students' },
+    { href: '/admin/personnel', icon: Users, label: 'Students & Personnel' },
 ];
 
 const adminMenuItems = [
@@ -70,16 +87,22 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const { state } = useSidebar();
 
   const isRecipeAdminActive = recipeAdminMenuItems.some(item => pathname.startsWith(item.href));
+  const isPurchasingActive = purchasingMenuItems.some(item => pathname.startsWith(item.href));
+  const isWarehousingActive = warehousingMenuItems.some(item => pathname.startsWith(item.href));
   const isCourseManagementActive = courseManagementMenuItems.some(item => pathname.startsWith(item.href));
   const isAdminActive = adminMenuItems.some(item => pathname.startsWith(item.href));
 
   const [isRecipeAdminOpen, setIsRecipeAdminOpen] = React.useState(isRecipeAdminActive);
+  const [isPurchasingOpen, setIsPurchasingOpen] = React.useState(isPurchasingActive);
+  const [isWarehousingOpen, setIsWarehousingOpen] = React.useState(isWarehousingActive);
   const [isCourseManagementOpen, setIsCourseManagementOpen] = React.useState(isCourseManagementActive);
   const [isAdminOpen, setIsAdminOpen] = React.useState(isAdminActive);
 
   React.useEffect(() => {
     if (state === 'collapsed') {
       setIsRecipeAdminOpen(true);
+      setIsPurchasingOpen(true);
+      setIsWarehousingOpen(true);
       setIsCourseManagementOpen(true);
       setIsAdminOpen(true);
     }
@@ -130,6 +153,64 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 <CollapsibleContent asChild>
                     <SidebarMenuSub>
                         {recipeAdminMenuItems.map((item) => (
+                             <SidebarMenuSubItem key={item.href}>
+                                <Link href={item.href}>
+                                    <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
+                                        <span>{item.label}</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                             </SidebarMenuSubItem>
+                        ))}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+             </Collapsible>
+              <Collapsible open={isPurchasingOpen} onOpenChange={setIsPurchasingOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip="Purchasing" className="w-full">
+                            <ShoppingCart />
+                            <span>Purchasing</span>
+                             <ChevronDown
+                                className={cn(
+                                'ml-auto size-4 transition-transform',
+                                isPurchasingOpen && 'rotate-180'
+                                )}
+                            />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent asChild>
+                    <SidebarMenuSub>
+                        {purchasingMenuItems.map((item) => (
+                             <SidebarMenuSubItem key={item.href}>
+                                <Link href={item.href}>
+                                    <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
+                                        <span>{item.label}</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                             </SidebarMenuSubItem>
+                        ))}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+             </Collapsible>
+             <Collapsible open={isWarehousingOpen} onOpenChange={setIsWarehousingOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip="Warehousing" className="w-full">
+                            <Archive />
+                            <span>Warehousing</span>
+                             <ChevronDown
+                                className={cn(
+                                'ml-auto size-4 transition-transform',
+                                isWarehousingOpen && 'rotate-180'
+                                )}
+                            />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent asChild>
+                    <SidebarMenuSub>
+                        {warehousingMenuItems.map((item) => (
                              <SidebarMenuSubItem key={item.href}>
                                 <Link href={item.href}>
                                     <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>

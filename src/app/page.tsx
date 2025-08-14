@@ -117,7 +117,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <Button asChild variant="secondary" className="w-full">
-                <Link href="/shopping-list">
+                <Link href="/purchasing/shopping-list">
                   Generate List
                 </Link>
               </Button>
