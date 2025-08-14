@@ -53,6 +53,8 @@ export interface Personnel {
     rank: string;
     initials: string;
     surname: string;
+    email: string;
+    password?: string;
     role: PersonnelRole;
     // When role is 'Student', this will contain their enrollments
     enrollmentIds?: string[]; 
@@ -71,9 +73,16 @@ export interface Enrollment {
     results: ExamResult[];
 }
 
+export interface CourseType {
+    id: string;
+    name: string;
+    description: string;
+}
+
 export interface Course {
     id: string;
     name: string;
+    courseTypeId: string;
     programManagerId: string;
     facilitatorIds: string[];
     // A course will have a list of enrollment IDs

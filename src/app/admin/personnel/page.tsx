@@ -59,6 +59,8 @@ const personnelSchema = z.object({
   rank: z.string().min(1, 'Rank is required.'),
   initials: z.string().min(1, 'Initials are required.'),
   surname: z.string().min(1, 'Surname is required.'),
+  email: z.string().email('Invalid email address.'),
+  password: z.string().optional(),
   role: z.string().min(1, 'Role is required.'),
 });
 
@@ -84,13 +86,20 @@ function PersonnelDialog({
       rank: '',
       initials: '',
       surname: '',
+      email: '',
+      password: '',
       role: '',
     },
   });
 
   const onSubmit = (data: PersonnelFormValues) => {
     const id = person?.id || `new-${Date.now()}`;
-    onSave({ ...data, id });
+    // Don't save an empty password string
+    const finalData = { ...data, id };
+    if (!finalData.password) {
+        delete finalData.password;
+    }
+    onSave(finalData as Personnel);
     setIsOpen(false);
     form.reset();
   };
@@ -102,6 +111,8 @@ function PersonnelDialog({
         rank: '',
         initials: '',
         surname: '',
+        email: '',
+        password: '',
         role: '',
       });
     }
@@ -111,7 +122,7 @@ function PersonnelDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{person ? 'Edit' : 'Add'} Personnel</DialogTitle>
           <DialogDescription>
@@ -120,89 +131,41 @@ function PersonnelDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
-            <FormField
-              control={form.control}
-              name="forceNumber"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Force / Student Number</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="rank"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rank</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a rank" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {ranks.map((rank) => (
-                        <SelectItem key={rank.id} value={rank.name}>{rank.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="initials"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Initials</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="surname"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Surname</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Role</FormLabel>
+             <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="forceNumber" render={({ field }) => (
+                    <FormItem><FormLabel>Force / Student Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="rank" render={({ field }) => (
+                    <FormItem><FormLabel>Rank</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select a rank" /></SelectTrigger></FormControl>
+                        <SelectContent>{ranks.map((rank) => (<SelectItem key={rank.id} value={rank.name}>{rank.name}</SelectItem>))}</SelectContent>
+                    </Select><FormMessage />
+                    </FormItem>
+                )}/>
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="initials" render={({ field }) => (
+                    <FormItem><FormLabel>Initials</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="surname" render={({ field }) => (
+                    <FormItem><FormLabel>Surname</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+            </div>
+            <FormField control={form.control} name="email" render={({ field }) => (
+                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+            )}/>
+            <FormField control={form.control} name="password" render={({ field }) => (
+                <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} placeholder={person ? 'Leave blank to keep unchanged' : ''} /></FormControl><FormMessage /></FormItem>
+            )}/>
+            <FormField control={form.control} name="role" render={({ field }) => (
+                <FormItem><FormLabel>Role</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {roles.map((role) => (
-                        <SelectItem key={role} value={role}>{role}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
+                    <FormControl><SelectTrigger><SelectValue placeholder="Select a role" /></SelectTrigger></FormControl>
+                    <SelectContent>{roles.map((role) => (<SelectItem key={role} value={role}>{role}</SelectItem>))}</SelectContent>
+                  </Select><FormMessage />
                 </FormItem>
-              )}
-            />
+            )}/>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">Cancel</Button>
@@ -254,7 +217,14 @@ export default function PersonnelPage() {
     setPersonnelList(prevList => {
       const isEditing = prevList.some(p => p.id === person.id);
       if (isEditing) {
-        return prevList.map(p => p.id === person.id ? person : p);
+        return prevList.map(p => {
+            if (p.id === person.id) {
+                const { password, ...rest } = person;
+                // If a new password was provided, update it. Otherwise, keep the old one.
+                return password ? person : { ...p, ...rest };
+            }
+            return p;
+        });
       }
       return [...prevList, person];
     });
@@ -307,18 +277,18 @@ export default function PersonnelPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Force/Student Number</TableHead>
-                      <TableHead>Rank</TableHead>
-                      <TableHead>Initials & Surname</TableHead>
+                      <TableHead>Force/Student No.</TableHead>
+                      <TableHead>Full Name</TableHead>
+                      <TableHead>Email</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {people.map((person) => (
+                    {people.sort((a,b) => a.surname.localeCompare(b.surname)).map((person) => (
                       <TableRow key={person.id}>
                         <TableCell>{person.forceNumber}</TableCell>
-                        <TableCell>{person.rank}</TableCell>
-                        <TableCell className="font-medium">{`${person.initials} ${person.surname}`}</TableCell>
+                        <TableCell className="font-medium">{`${person.rank} ${person.initials} ${person.surname}`}</TableCell>
+                        <TableCell>{person.email}</TableCell>
                         <TableCell className="text-right">
                           <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
                             <Button variant="ghost" size="icon">

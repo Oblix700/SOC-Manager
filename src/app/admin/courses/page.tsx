@@ -45,12 +45,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allCourses, allPersonnel, allEnrollments } from '@/lib/data';
-import type { Course, Personnel, Enrollment } from '@/lib/types';
+import { allCourses, allPersonnel, allEnrollments, allCourseTypes } from '@/lib/data';
+import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, Users, FileText } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Users } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +60,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 const courseSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Course name is required.'),
+  courseTypeId: z.string().min(1, 'Course Type is required.'),
   programManagerId: z.string().min(1, 'Program Manager is required.'),
   facilitatorIds: z.array(z.string()).min(1, 'At least one facilitator is required.'),
 });
@@ -76,11 +77,13 @@ function CourseDialog({
   onSave,
   children,
   personnelList,
+  courseTypeList
 }: {
   course?: Course;
   onSave: (data: Course) => void;
   children: React.ReactNode;
   personnelList: Personnel[];
+  courseTypeList: CourseType[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -91,6 +94,7 @@ function CourseDialog({
     resolver: zodResolver(courseSchema),
     defaultValues: course || {
       name: '',
+      courseTypeId: '',
       programManagerId: '',
       facilitatorIds: [],
     },
@@ -107,6 +111,7 @@ function CourseDialog({
     if (isOpen) {
       form.reset(course || {
         name: '',
+        courseTypeId: '',
         programManagerId: '',
         facilitatorIds: [],
       });
@@ -135,6 +140,30 @@ function CourseDialog({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="courseTypeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Course Type</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a course type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {courseTypeList.map((type) => (
+                        <SelectItem key={type.id} value={type.id}>
+                          {type.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -235,18 +264,22 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
     const courseStudents = courseEnrollments.map(e => {
         const student = students.find(s => s.id === e.studentId);
         return {
-            ...student,
+            id: student?.id,
+            name: student ? `${student.surname}, ${student.initials}` : 'Unknown Student',
             studentCourseNumber: e.studentCourseNumber,
             results: e.results,
         }
-    });
+    }).filter(s => s.id);
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>Students in {course.name}</DialogTitle>
+                    <DialogTitle>Student Enrollment for {course.name}</DialogTitle>
+                     <DialogDescription>
+                        A list of all students enrolled in this course and their results.
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="max-h-[60vh] overflow-y-auto">
                     <Table>
@@ -258,20 +291,33 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {courseStudents.map(student => (
+                            {courseStudents.length > 0 ? courseStudents.map(student => (
                                 <TableRow key={student.id}>
                                     <TableCell>{student.studentCourseNumber}</TableCell>
-                                    <TableCell>{student.surname}, {student.initials}</TableCell>
+                                    <TableCell>{student.name}</TableCell>
                                     <TableCell>
-                                        {student.results?.map((r, i) => (
-                                            <Badge key={i} variant="outline">{r.examName}: {r.score}%</Badge>
-                                        ))}
+                                        <div className="flex flex-col gap-1">
+                                            {student.results?.length > 0 ? student.results?.map((r, i) => (
+                                                <Badge key={i} variant="outline" className="w-fit">
+                                                    {r.examName}: <span className="font-semibold ml-1">{r.score}%</span>
+                                                </Badge>
+                                            )) : <span className="text-muted-foreground text-xs">No results recorded</span>}
+                                        </div>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                            )) : (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="text-center h-24">No students enrolled in this course.</TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </div>
+                 <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">Close</Button>
+                    </DialogClose>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     )
@@ -281,6 +327,7 @@ export default function CoursesPage() {
   const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
   const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -294,11 +341,15 @@ export default function CoursesPage() {
       const storedEnrollments = localStorage.getItem('enrollments');
       setEnrollmentList(storedEnrollments ? JSON.parse(storedEnrollments) : allEnrollments);
 
+      const storedCourseTypes = localStorage.getItem('courseTypes');
+      setCourseTypeList(storedCourseTypes ? JSON.parse(storedCourseTypes) : allCourseTypes);
+
     } catch (error) {
       console.error("Failed to parse data from localStorage", error);
       setCourseList(allCourses);
       setPersonnelList(allPersonnel);
       setEnrollmentList(allEnrollments);
+      setCourseTypeList(allCourseTypes);
     }
     setIsLoaded(true);
   }, []);
@@ -326,7 +377,7 @@ export default function CoursesPage() {
     }
   }
 
-  const programManagers = personnelList.filter(p => p.role === 'Program Manager');
+  const getCourseTypeName = (id: string) => courseTypeList.find(ct => ct.id === id)?.name || 'Unknown Type';
   const students = personnelList.filter(p => p.role === 'Student');
 
   if (!isLoaded) {
@@ -343,7 +394,7 @@ export default function CoursesPage() {
               Manage courses and assign personnel.
             </CardDescription>
           </div>
-          <CourseDialog onSave={handleSave} personnelList={personnelList}>
+          <CourseDialog onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
             <Button>
               <PlusCircle className="mr-2" />
               Add Course
@@ -355,6 +406,7 @@ export default function CoursesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Course Name</TableHead>
+                <TableHead>Course Type</TableHead>
                 <TableHead>Program Manager</TableHead>
                 <TableHead>Students</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -364,6 +416,7 @@ export default function CoursesPage() {
               {courseList.map((course) => (
                 <TableRow key={course.id}>
                   <TableCell className="font-medium">{course.name}</TableCell>
+                  <TableCell>{getCourseTypeName(course.courseTypeId)}</TableCell>
                   <TableCell>
                      {getPersonnelName(course.programManagerId, personnelList)}
                   </TableCell>
@@ -376,7 +429,7 @@ export default function CoursesPage() {
                      </ViewStudentsDialog>
                   </TableCell>
                   <TableCell className="text-right">
-                    <CourseDialog course={course} onSave={handleSave} personnelList={personnelList}>
+                    <CourseDialog course={course} onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
                        <Button variant="ghost" size="icon">
                         <Edit className="h-4 w-4" />
                       </Button>

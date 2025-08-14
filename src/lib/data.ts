@@ -1,5 +1,6 @@
 
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin, ScheduledRecipe, Enrollment, ExamResult } from './types';
+
+import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin, ScheduledRecipe, Enrollment, ExamResult, CourseType } from './types';
 
 // --- DATA FOR RECIPE-BASED FEATURES ---
 
@@ -323,6 +324,12 @@ export const allScheduledRecipes: ScheduledRecipe[] = [
 
 // --- CORE DATA FOR COURSE MANAGEMENT ---
 
+export const allCourseTypes: CourseType[] = [
+    { id: 'CT1', name: 'Full-Time Diploma', description: 'Comprehensive, multi-month culinary diploma programs.' },
+    { id: 'CT2', name: 'Short Course', description: 'Focused courses on specific skills, lasting a few weeks.' },
+    { id: 'CT3', name: 'Weekend Workshop', description: 'Intensive workshops held over a weekend.' },
+];
+
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
 export const allRanks: Rank[] = [
@@ -335,33 +342,33 @@ export const allRanks: Rank[] = [
 ];
 
 export const allPersonnel: Personnel[] = [
-    { id: 'P1', forceNumber: 'FN001', rank: 'Mr', initials: 'A', surname: 'Ryder', role: 'Developer' },
-    { id: 'P2', forceNumber: 'FN002', rank: 'Mrs', initials: 'B', surname: 'Smith', role: 'Main Admin' },
-    { id: 'P3', forceNumber: 'FN003', rank: 'Prof', initials: 'C', surname: 'Xavier', role: 'Principal' },
-    { id: 'P4', forceNumber: 'FN101', rank: 'Ms', initials: 'D', surname: 'Prince', role: 'Facilitator' },
-    { id: 'P5', forceNumber: 'FN102', rank: 'Mr', initials: 'E', surname: 'Hunt', role: 'Facilitator' },
-    { id: 'P6', forceNumber: 'FN103', rank: 'Ms', initials: 'F', surname: 'Glenanne', role: 'Facilitator' },
-    { id: 'P7', forceNumber: 'FN104', rank: 'Mr', initials: 'G', surname: 'Kirk', role: 'Facilitator' },
-    { id: 'P8', forceNumber: 'FN105', rank: 'Ms', initials: 'H', surname: 'Troy', role: 'Facilitator' },
-    { id: 'P9', forceNumber: 'FN201', rank: 'Dr', initials: 'I', surname: 'Malcolm', role: 'Program Manager' },
-    { id: 'P10', forceNumber: 'FN202', rank: 'Dr', initials: 'J', surname: 'Foster', role: 'Program Manager' },
-    { id: 'P11', forceNumber: 'FN201', rank: 'Mr', initials: 'K', surname: 'Reese', role: 'Program Manager' },
-    { id: 'P12', forceNumber: 'FN202', rank: 'Ms', initials: 'L', surname: 'Croft', role: 'Program Manager' },
-    { id: 'P13', forceNumber: 'FN203', rank: 'Mr', initials: 'M D', surname: 'Maximus', role: 'Program Manager' },
-    { id: 'P14', forceNumber: 'FN204', rank: 'Mr', initials: 'N', surname: 'Anderson', role: 'Program Manager' },
+    { id: 'P1', forceNumber: 'FN001', rank: 'Mr', initials: 'A', surname: 'Ryder', role: 'Developer', email: 'dev@cookery.com', password: 'password' },
+    { id: 'P2', forceNumber: 'FN002', rank: 'Mrs', initials: 'B', surname: 'Smith', role: 'Main Admin', email: 'admin@cookery.com', password: 'password' },
+    { id: 'P3', forceNumber: 'FN003', rank: 'Prof', initials: 'C', surname: 'Xavier', role: 'Principal', email: 'principal@cookery.com', password: 'password' },
+    { id: 'P4', forceNumber: 'FN101', rank: 'Ms', initials: 'D', surname: 'Prince', role: 'Facilitator', email: 'd.prince@cookery.com', password: 'password' },
+    { id: 'P5', forceNumber: 'FN102', rank: 'Mr', initials: 'E', surname: 'Hunt', role: 'Facilitator', email: 'e.hunt@cookery.com', password: 'password' },
+    { id: 'P6', forceNumber: 'FN103', rank: 'Ms', initials: 'F', surname: 'Glenanne', role: 'Facilitator', email: 'f.glenanne@cookery.com', password: 'password' },
+    { id: 'P7', forceNumber: 'FN104', rank: 'Mr', initials: 'G', surname: 'Kirk', role: 'Facilitator', email: 'g.kirk@cookery.com', password: 'password' },
+    { id: 'P8', forceNumber: 'FN105', rank: 'Ms', initials: 'H', surname: 'Troy', role: 'Facilitator', email: 'h.troy@cookery.com', password: 'password' },
+    { id: 'P9', forceNumber: 'FN201', rank: 'Dr', initials: 'I', surname: 'Malcolm', role: 'Program Manager', email: 'i.malcolm@cookery.com', password: 'password' },
+    { id: 'P10', forceNumber: 'FN202', rank: 'Dr', initials: 'J', surname: 'Foster', role: 'Program Manager', email: 'j.foster@cookery.com', password: 'password' },
+    { id: 'P11', forceNumber: 'FN201', rank: 'Mr', initials: 'K', surname: 'Reese', role: 'Program Manager', email: 'k.reese@cookery.com', password: 'password' },
+    { id: 'P12', forceNumber: 'FN202', rank: 'Ms', initials: 'L', surname: 'Croft', role: 'Program Manager', email: 'l.croft@cookery.com', password: 'password' },
+    { id: 'P13', forceNumber: 'FN203', rank: 'Mr', initials: 'M D', surname: 'Maximus', role: 'Program Manager', email: 'md.maximus@cookery.com', password: 'password' },
+    { id: 'P14', forceNumber: 'FN204', rank: 'Mr', initials: 'N', surname: 'Anderson', role: 'Program Manager', email: 'n.anderson@cookery.com', password: 'password' },
     // Students
-    { id: 'S1', forceNumber: 'SN1001', rank: 'Student', initials: 'P', surname: 'Parker', role: 'Student', enrollmentIds: ['E1'] },
-    { id: 'S2', forceNumber: 'SN1002', rank: 'Student', initials: 'B', surname: 'Banner', role: 'Student', enrollmentIds: ['E2'] },
-    { id: 'S3', forceNumber: 'SN1003', rank: 'Student', initials: 'S', surname: 'Stark', role: 'Student', enrollmentIds: ['E3'] },
+    { id: 'S1', forceNumber: 'SN1001', rank: 'Student', initials: 'P', surname: 'Parker', role: 'Student', email: 'p.parker@student.com', password: 'password', enrollmentIds: ['E1'] },
+    { id: 'S2', forceNumber: 'SN1002', rank: 'Student', initials: 'B', surname: 'Banner', role: 'Student', email: 'b.banner@student.com', password: 'password', enrollmentIds: ['E2'] },
+    { id: 'S3', forceNumber: 'SN1003', rank: 'Student', initials: 'S', surname: 'Stark', role: 'Student', email: 's.stark@student.com', password: 'password', enrollmentIds: ['E3'] },
 ];
 
 export const allCourses: Course[] = [
-    { id: 'C1', name: 'Basic Culinary Arts', programManagerId: 'P9', facilitatorIds: ['P4', 'P5'], enrollmentIds: ['E1', 'E2'] },
-    { id: 'C2', name: 'Advanced Pastry', programManagerId: 'P10', facilitatorIds: ['P6', 'P7'], enrollmentIds: ['E3'] },
-    { id: 'C3', name: 'International Cuisine', programManagerId: 'P11', facilitatorIds: ['P8', 'P4'] },
-    { id: 'C4', name: 'Farm to Table', programManagerId: 'P12', facilitatorIds: ['P5', 'P6'] },
-    { id: 'C5', name: 'Molecular Gastronomy', programManagerId: 'P13', facilitatorIds: ['P7', 'P8'] },
-    { id: 'C6', name: 'Sourdough Baking', programManagerId: 'P14', facilitatorIds: ['P4', 'P6'] },
+    { id: 'C1', name: 'Basic Culinary Arts', courseTypeId: 'CT1', programManagerId: 'P9', facilitatorIds: ['P4', 'P5'], enrollmentIds: ['E1', 'E2'] },
+    { id: 'C2', name: 'Advanced Pastry', courseTypeId: 'CT2', programManagerId: 'P10', facilitatorIds: ['P6', 'P7'], enrollmentIds: ['E3'] },
+    { id: 'C3', name: 'International Cuisine', courseTypeId: 'CT1', programManagerId: 'P11', facilitatorIds: ['P8', 'P4'] },
+    { id: 'C4', name: 'Farm to Table', courseTypeId: 'CT3', programManagerId: 'P12', facilitatorIds: ['P5', 'P6'] },
+    { id: 'C5', name: 'Molecular Gastronomy', courseTypeId: 'CT2', programManagerId: 'P13', facilitatorIds: ['P7', 'P8'] },
+    { id: 'C6', name: 'Sourdough Baking', courseTypeId: 'CT3', programManagerId: 'P14', facilitatorIds: ['P4', 'P6'] },
 ];
 
 export const allEnrollments: Enrollment[] = [
