@@ -26,33 +26,22 @@ import { ArrowLeft, ChefHat, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export default function RecipePage({ params }: { params: { id: string } }) {
+export default function RecipePage({ params: { id } }: { params: { id: string } }) {
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
   const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
   const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    try {
-      const storedRecipes = localStorage.getItem('recipes');
-      const recipes = storedRecipes ? JSON.parse(storedRecipes) : defaultRecipes;
-      setAllRecipes(recipes);
-
-      const storedIngredients = localStorage.getItem('ingredients');
-      const ingredients = storedIngredients ? JSON.parse(storedIngredients) : defaultIngredients;
-      setAllIngredients(ingredients);
-      
-      const currentRecipe = recipes.find((r: Recipe) => r.id === params.id);
-      setRecipe(currentRecipe || null);
-    } catch (error) {
-      console.error("Failed to load data from localStorage", error);
-      setAllRecipes(defaultRecipes);
-      setAllIngredients(defaultIngredients);
-      const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === params.id);
-      setRecipe(currentRecipe || null);
-    }
+    // In a real app, you'd fetch this data. Here we use static data.
+    setAllRecipes(defaultRecipes);
+    setAllIngredients(defaultIngredients);
+    
+    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === id);
+    setRecipe(currentRecipe || null);
+    
     setIsLoading(false);
-  }, [params.id]);
+  }, [id]);
 
   if (isLoading) {
     return <MainLayout><div>Loading recipe...</div></MainLayout>;
@@ -62,11 +51,11 @@ export default function RecipePage({ params }: { params: { id: string } }) {
     notFound();
   }
   
-  const getIngredientName = (id: string, type: 'ingredient' | 'recipe') => {
+  const getIngredientName = (ingredientId: string, type: 'ingredient' | 'recipe') => {
     if (type === 'ingredient') {
-      return allIngredients.find(i => i.id === id)?.name;
+      return allIngredients.find(i => i.id === ingredientId)?.name;
     }
-    return allRecipes.find(r => r.id === id)?.name;
+    return allRecipes.find(r => r.id === ingredientId)?.name;
   };
 
   return (
