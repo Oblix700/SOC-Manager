@@ -39,12 +39,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { allCourseTypes } from '@/lib/data';
+import { getCourseTypes, addCourseType, updateCourseType, deleteCourseType } from '@/lib/firebase/course-types';
 import type { CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const courseTypeSchema = z.object({
   id: z.string().optional(),
@@ -64,6 +65,7 @@ function CourseTypeDialog({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<CourseTypeFormValues>({
     resolver: zodResolver(courseTypeSchema),
@@ -73,11 +75,23 @@ function CourseTypeDialog({
     },
   });
 
-  const onSubmit = (data: CourseTypeFormValues) => {
-    const id = courseType?.id || `new-${Date.now()}`;
-    onSave({ ...data, id });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: CourseTypeFormValues) => {
+    try {
+        if (courseType?.id) {
+            await updateCourseType(courseType.id, data);
+            onSave({ ...data, id: courseType.id });
+            toast({ title: "Success", description: "Course type updated successfully." });
+        } else {
+            const newCourseType = await addCourseType(data);
+            onSave(newCourseType);
+            toast({ title: "Success", description: "Course type added successfully." });
+        }
+        setIsOpen(false);
+        form.reset();
+    } catch (error) {
+        console.error("Failed to save course type:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save course type." });
+    }
   };
   
   React.useEffect(() => {
@@ -141,48 +155,50 @@ function CourseTypeDialog({
 
 export default function CourseTypesPage() {
   const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
-  const [isLoaded, setIsLoaded] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
 
-  React.useEffect(() => {
+  const fetchCourseTypes = React.useCallback(async () => {
     try {
-      const storedCourseTypes = localStorage.getItem('courseTypes');
-      if (storedCourseTypes) {
-        setCourseTypeList(JSON.parse(storedCourseTypes));
-      } else {
-        setCourseTypeList(allCourseTypes);
-      }
+      setIsLoading(true);
+      const courseTypes = await getCourseTypes();
+      setCourseTypeList(courseTypes);
     } catch (error) {
-      console.error("Failed to parse course types from localStorage", error);
-      setCourseTypeList(allCourseTypes);
+      console.error("Failed to fetch course types:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch course types." });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoaded(true);
-  }, []);
+  }, [toast]);
 
   React.useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('courseTypes', JSON.stringify(courseTypeList));
-    }
-  }, [courseTypeList, isLoaded]);
+    fetchCourseTypes();
+  }, [fetchCourseTypes]);
 
-  const handleSave = (courseType: CourseType) => {
-    setCourseTypeList(prevList => {
-      const isEditing = prevList.some(c => c.id === courseType.id);
-      if (isEditing) {
-        return prevList.map(c => c.id === courseType.id ? courseType : c);
-      } else {
-        return [...prevList, courseType];
-      }
-    });
+  const handleSave = (savedCourseType: CourseType) => {
+    const isEditing = courseTypeList.some(c => c.id === savedCourseType.id);
+    if (isEditing) {
+      setCourseTypeList(courseTypeList.map(c => (c.id === savedCourseType.id ? savedCourseType : c)));
+    } else {
+      setCourseTypeList([...courseTypeList, savedCourseType].sort((a, b) => a.name.localeCompare(b.name)));
+    }
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this course type?')) {
-      setCourseTypeList(prevList => prevList.filter(c => c.id !== id));
+      try {
+        await deleteCourseType(id);
+        setCourseTypeList(courseTypeList.filter(c => c.id !== id));
+        toast({ title: "Success", description: "Course type deleted successfully." });
+      } catch (error) {
+        console.error("Failed to delete course type:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to delete course type." });
+      }
     }
   }
 
-  if (!isLoaded) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
+  if (isLoading) {
+    return <MainLayout><div>Loading course types...</div></MainLayout>;
   }
 
   return (

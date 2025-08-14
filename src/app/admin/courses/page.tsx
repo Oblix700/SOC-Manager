@@ -45,7 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allCourses, allPersonnel, allEnrollments, allCourseTypes } from '@/lib/data';
+import { allCourses, allPersonnel, allEnrollments } from '@/lib/data';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -55,6 +55,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { getCourseTypes } from '@/lib/firebase/course-types';
 
 
 const courseSchema = z.object({
@@ -331,27 +332,30 @@ export default function CoursesPage() {
   const [isLoaded, setIsLoaded] = React.useState(false);
 
   React.useEffect(() => {
-    try {
-      const storedCourses = localStorage.getItem('courses');
-      setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
-      
-      const storedPersonnel = localStorage.getItem('personnel');
-      setPersonnelList(storedPersonnel ? JSON.parse(storedPersonnel) : allPersonnel);
-      
-      const storedEnrollments = localStorage.getItem('enrollments');
-      setEnrollmentList(storedEnrollments ? JSON.parse(storedEnrollments) : allEnrollments);
+    const loadData = async () => {
+        try {
+            const storedCourses = localStorage.getItem('courses');
+            setCourseList(storedCourses ? JSON.parse(storedCourses) : allCourses);
+            
+            const storedPersonnel = localStorage.getItem('personnel');
+            setPersonnelList(storedPersonnel ? JSON.parse(storedPersonnel) : allPersonnel);
+            
+            const storedEnrollments = localStorage.getItem('enrollments');
+            setEnrollmentList(storedEnrollments ? JSON.parse(storedEnrollments) : allEnrollments);
 
-      const storedCourseTypes = localStorage.getItem('courseTypes');
-      setCourseTypeList(storedCourseTypes ? JSON.parse(storedCourseTypes) : allCourseTypes);
+            const fetchedCourseTypes = await getCourseTypes();
+            setCourseTypeList(fetchedCourseTypes);
 
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      setCourseList(allCourses);
-      setPersonnelList(allPersonnel);
-      setEnrollmentList(allEnrollments);
-      setCourseTypeList(allCourseTypes);
+        } catch (error) {
+            console.error("Failed to parse data from localStorage or fetch course types", error);
+            setCourseList(allCourses);
+            setPersonnelList(allPersonnel);
+            setEnrollmentList(allEnrollments);
+            setCourseTypeList([]);
+        }
+        setIsLoaded(true);
     }
-    setIsLoaded(true);
+    loadData();
   }, []);
 
   React.useEffect(() => {
