@@ -29,13 +29,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allCourses, allRecipes } from '@/lib/data';
-import type { Course, Recipe } from '@/lib/types';
+import { allCourses, allRecipes, allIngredients, allIngredientCategories } from '@/lib/data';
+import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -46,14 +48,29 @@ type RequirementFormValues = z.infer<typeof requirementSchema>;
 
 type Stage = 'details' | 'recipes' | 'requirements';
 
+interface RequirementLine {
+  ingredientId: string;
+  ingredientName: string;
+  categoryId: string;
+  categoryName: string;
+  totalRequired: number;
+  uom: UOM | (string & {});
+  selectedPack: PackSize;
+  qtyToBuy: number;
+}
+
 export default function DetermineRequirementPage() {
     const [stage, setStage] = React.useState<Stage>('details');
-    const [courses, setCourses] = React.useState<Course[]>(allCourses);
-    const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
+    const [courses] = React.useState<Course[]>(allCourses);
+    const [recipes] = React.useState<Recipe[]>(allRecipes);
+    const [ingredients] = React.useState<IngredientAdmin[]>(allIngredients);
+    const [ingredientCategories] = React.useState<IngredientCategory[]>(allIngredientCategories);
 
     const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
     const [studentCount, setStudentCount] = React.useState<number>(0);
     const [selectedRecipeIds, setSelectedRecipeIds] = React.useState<string[]>([]);
+    
+    const [requirementLines, setRequirementLines] = React.useState<RequirementLine[]>([]);
 
     const requirementForm = useForm<RequirementFormValues>({
         resolver: zodResolver(requirementSchema),
@@ -71,7 +88,8 @@ export default function DetermineRequirementPage() {
     
     const courseRecipes = React.useMemo(() => {
         if (!selectedCourse) return [];
-        return recipes.filter(r => r.courseIds.includes(selectedCourse.id));
+        // For now, let's assume all recipes belong to the selected course for demonstration
+        return recipes;
     }, [selectedCourse, recipes]);
 
     const handleSelectAllRecipes = (checked: boolean) => {
@@ -89,15 +107,99 @@ export default function DetermineRequirementPage() {
     };
     
     const handleGenerateRequirement = () => {
-        // This will eventually compute the consolidated ingredients
-        console.log("Generating requirements for:", {
-            courseId: selectedCourse?.id,
-            studentCount,
-            recipeIds: selectedRecipeIds
+        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount);
+        const finalLines: RequirementLine[] = [];
+
+        aggregated.forEach((value, key) => {
+            const ingredient = ingredients.find(i => i.id === key);
+            if (ingredient) {
+                const category = ingredientCategories.find(c => c.id === ingredient.categoryId);
+                const { recommendedPack, qtyToBuy } = determineBestPackaging(ingredient, value.total);
+                finalLines.push({
+                    ingredientId: ingredient.id,
+                    ingredientName: ingredient.name,
+                    categoryId: ingredient.categoryId,
+                    categoryName: category?.name || 'Uncategorized',
+                    totalRequired: value.total,
+                    uom: value.uom,
+                    selectedPack: recommendedPack,
+                    qtyToBuy,
+                });
+            }
         });
-        // For now, we'll just move to the next stage placeholder
+        
+        finalLines.sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.ingredientName.localeCompare(b.ingredientName));
+        setRequirementLines(finalLines);
         setStage('requirements');
     }
+
+    const aggregateIngredients = (selectedRecipeIds: string[], studentCount: number): Map<string, { total: number; uom: UOM | (string & {}) }> => {
+        const ingredientTotals = new Map<string, { total: number; uom: UOM | (string & {}) }>();
+
+        function processRecipe(recipe: Recipe, multiplier: number) {
+            recipe.ingredients.forEach(ing => {
+                if (ing.type === 'recipe') {
+                    const subRecipe = recipes.find(r => r.id === ing.id);
+                    if (subRecipe) {
+                        processRecipe(subRecipe, multiplier * ing.quantity);
+                    }
+                } else {
+                    const existing = ingredientTotals.get(ing.id);
+                    if (existing) {
+                        // This simple aggregation assumes UOMs are the same. A real implementation would need a conversion system.
+                        existing.total += ing.quantity * multiplier;
+                    } else {
+                        ingredientTotals.set(ing.id, { total: ing.quantity * multiplier, uom: ing.uom });
+                    }
+                }
+            });
+        }
+        
+        const selectedRecipes = recipes.filter(r => selectedRecipeIds.includes(r.id));
+        selectedRecipes.forEach(recipe => processRecipe(recipe, studentCount));
+
+        return ingredientTotals;
+    };
+    
+    const determineBestPackaging = (ingredient: IngredientAdmin, requiredQty: number): { recommendedPack: PackSize, qtyToBuy: number } => {
+        const defaultPack: PackSize = { size: 1, uom: 'each' };
+        if (!ingredient.packSizes || ingredient.packSizes.length === 0) {
+            return { recommendedPack: defaultPack, qtyToBuy: Math.ceil(requiredQty) };
+        }
+
+        // Find the pack size that is closest to the required quantity without being too small, or the largest one if all are smaller.
+        let bestPack = ingredient.packSizes.reduce((best, current) => {
+            if (current.size >= requiredQty) {
+                return (best.size >= requiredQty && current.size < best.size) ? current : best;
+            } else {
+                 return current.size > best.size ? current : best;
+            }
+        }, ingredient.packSizes[0] ?? defaultPack);
+        
+        if (bestPack.size < requiredQty) {
+           bestPack = ingredient.packSizes.reduce((largest, current) => current.size > largest.size ? current : largest, bestPack);
+        }
+
+        const qtyToBuy = Math.ceil(requiredQty / bestPack.size);
+        
+        return { recommendedPack: bestPack, qtyToBuy };
+    }
+
+    const handlePackagingChange = (ingredientId: string, newPackSize: string) => {
+        setRequirementLines(prevLines => {
+            return prevLines.map(line => {
+                if (line.ingredientId === ingredientId) {
+                    const ingredient = ingredients.find(i => i.id === ingredientId);
+                    const newPack = ingredient?.packSizes?.find(p => `${p.size}-${p.uom}` === newPackSize);
+                    if (newPack) {
+                        const newQtyToBuy = Math.ceil(line.totalRequired / newPack.size);
+                        return { ...line, selectedPack: newPack, qtyToBuy: newQtyToBuy };
+                    }
+                }
+                return line;
+            });
+        });
+    };
 
     if (stage === 'recipes') {
         return (
@@ -170,7 +272,47 @@ export default function DetermineRequirementPage() {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <p>Ingredient calculation and packaging selection grid will be built here.</p>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Category</TableHead>
+                                    <TableHead>Ingredient</TableHead>
+                                    <TableHead>Total Requirement</TableHead>
+                                    <TableHead className="w-[250px]">Packaging</TableHead>
+                                    <TableHead className="text-right">QTY to Buy</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {requirementLines.map(line => {
+                                    const ingredient = ingredients.find(i => i.id === line.ingredientId);
+                                    return (
+                                        <TableRow key={line.ingredientId}>
+                                            <TableCell><Badge variant="outline">{line.categoryName}</Badge></TableCell>
+                                            <TableCell className="font-medium">{line.ingredientName}</TableCell>
+                                            <TableCell>{line.totalRequired.toFixed(2)} {line.uom}</TableCell>
+                                            <TableCell>
+                                                <Select
+                                                    value={`${line.selectedPack.size}-${line.selectedPack.uom}`}
+                                                    onValueChange={(value) => handlePackagingChange(line.ingredientId, value)}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Select packaging..." />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {ingredient?.packSizes?.map((pack, index) => (
+                                                            <SelectItem key={index} value={`${pack.size}-${pack.uom}`}>
+                                                                {pack.size} {pack.uom} {pack.remarks && `(${pack.remarks})`}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </TableCell>
+                                            <TableCell className="text-right font-bold text-lg">{line.qtyToBuy}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
                     </CardContent>
                     <CardFooter>
                          <Button>
@@ -241,3 +383,5 @@ export default function DetermineRequirementPage() {
         </MainLayout>
     );
 }
+
+    
