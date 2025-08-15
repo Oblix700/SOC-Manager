@@ -21,7 +21,8 @@ import {
   ClipboardPen,
   ShoppingCart,
   Archive,
-  BookType
+  BookType,
+  ClipboardList
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -57,7 +58,8 @@ const recipeAdminMenuItems = [
 ];
 
 const purchasingMenuItems = [
-    { href: '/purchasing/requirements', label: 'Determine requirement' },
+    { href: '/purchasing/requirements', label: 'Determine Requirement' },
+    { href: '/purchasing/requirements-list', label: 'Saved Requirements' },
     { href: '/purchasing/shopping-list', label: 'Generate Shopping list' },
     { href: '/purchasing/orders', label: 'Place Orders' },
 ]

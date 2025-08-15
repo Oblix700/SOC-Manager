@@ -34,7 +34,7 @@ import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Package, RefreshCw } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -76,6 +76,7 @@ export default function DetermineRequirementPage() {
     const [selectedRecipeIds, setSelectedRecipeIds] = React.useState<string[]>([]);
     
     const [requirementLines, setRequirementLines] = React.useState<RequirementLine[]>([]);
+    const [isDirty, setIsDirty] = React.useState(false);
 
     const requirementForm = useForm<RequirementFormValues>({
         resolver: zodResolver(requirementSchema),
@@ -124,33 +125,6 @@ export default function DetermineRequirementPage() {
         );
     };
     
-    const handleGenerateRequirement = () => {
-        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount);
-        const finalLines: RequirementLine[] = [];
-
-        aggregated.forEach((value, key) => {
-            const ingredient = ingredients.find(i => i.id === key);
-            if (ingredient) {
-                const category = ingredientCategories.find(c => c.id === ingredient.categoryId);
-                const { recommendedPack, qtyToBuy } = determineBestPackaging(ingredient, value.total);
-                finalLines.push({
-                    ingredientId: ingredient.id,
-                    ingredientName: ingredient.name,
-                    categoryId: ingredient.categoryId,
-                    categoryName: category?.name || 'Uncategorized',
-                    totalRequired: value.total,
-                    uom: value.uom,
-                    selectedPack: recommendedPack,
-                    qtyToBuy,
-                });
-            }
-        });
-        
-        finalLines.sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.ingredientName.localeCompare(b.ingredientName));
-        setRequirementLines(finalLines);
-        setStage('requirements');
-    }
-
     const aggregateIngredients = (selectedRecipeIds: string[], studentCount: number): Map<string, { total: number; uom: UOM | (string & {}) }> => {
         const ingredientTotals = new Map<string, { total: number; uom: UOM | (string & {}) }>();
 
@@ -203,6 +177,38 @@ export default function DetermineRequirementPage() {
         return { recommendedPack: bestPack, qtyToBuy };
     }
 
+    const calculateRequirements = () => {
+        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount);
+        const finalLines: RequirementLine[] = [];
+
+        aggregated.forEach((value, key) => {
+            const ingredient = ingredients.find(i => i.id === key);
+            if (ingredient) {
+                const category = ingredientCategories.find(c => c.id === ingredient.categoryId);
+                const { recommendedPack, qtyToBuy } = determineBestPackaging(ingredient, value.total);
+                finalLines.push({
+                    ingredientId: ingredient.id,
+                    ingredientName: ingredient.name,
+                    categoryId: ingredient.categoryId,
+                    categoryName: category?.name || 'Uncategorized',
+                    totalRequired: value.total,
+                    uom: value.uom,
+                    selectedPack: recommendedPack,
+                    qtyToBuy,
+                });
+            }
+        });
+        
+        finalLines.sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.ingredientName.localeCompare(b.ingredientName));
+        setRequirementLines(finalLines);
+    }
+    
+    const handleGenerateRequirement = () => {
+        calculateRequirements();
+        setIsDirty(false);
+        setStage('requirements');
+    }
+
     const handlePackagingChange = (ingredientId: string, newPackSize: string) => {
         setRequirementLines(prevLines => {
             return prevLines.map(line => {
@@ -210,18 +216,40 @@ export default function DetermineRequirementPage() {
                     const ingredient = ingredients.find(i => i.id === ingredientId);
                     const newPack = ingredient?.packSizes?.find(p => `${p.size}-${p.uom}` === newPackSize);
                     if (newPack) {
-                        const newQtyToBuy = Math.ceil(line.totalRequired / newPack.size);
-                        return { ...line, selectedPack: newPack, qtyToBuy: newQtyToBuy };
+                        // We only update the selected pack here. QTY is updated on recalculate.
+                        return { ...line, selectedPack: newPack };
                     }
                 }
                 return line;
             });
         });
+        setIsDirty(true);
     };
 
+    const handleRecalculate = () => {
+        setRequirementLines(prevLines => {
+            return prevLines.map(line => {
+                const newQtyToBuy = Math.ceil(line.totalRequired / line.selectedPack.size);
+                return { ...line, qtyToBuy: newQtyToBuy };
+            });
+        });
+        setIsDirty(false);
+        toast({
+            title: "Quantities Recalculated",
+            description: "The 'QTY to Buy' has been updated based on your packaging selections.",
+        });
+    }
+
     const handleSave = () => {
+        if (isDirty) {
+            toast({
+                variant: "destructive",
+                title: "Unsaved Changes",
+                description: "Please recalculate quantities before saving.",
+            });
+            return;
+        }
         // In a real app, this would save to a database.
-        // For now, we'll just show a success message.
         console.log("Saving Requirement:", {
             course: selectedCourse,
             courseNumber,
@@ -367,6 +395,12 @@ export default function DetermineRequirementPage() {
                         </Table>
                     </CardContent>
                     <CardFooter className="justify-end gap-2">
+                        {isDirty && (
+                            <Button variant="secondary" onClick={handleRecalculate}>
+                                <RefreshCw className="mr-2 h-4 w-4" />
+                                Recalculate
+                            </Button>
+                        )}
                          <Button variant="outline" onClick={handleSave}>
                             Save Requirement
                         </Button>
