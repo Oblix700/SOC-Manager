@@ -39,6 +39,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -95,6 +96,19 @@ export default function DetermineRequirementPage() {
         if (!selectedCourse) return [];
         return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse.id));
     }, [selectedCourse, recipes]);
+    
+    const groupedCourseRecipes = React.useMemo(() => {
+        const grouped = courseRecipes.reduce((acc, recipe) => {
+            const categoryName = recipe.category.name;
+            if (!acc[categoryName]) {
+                acc[categoryName] = [];
+            }
+            acc[categoryName].push(recipe);
+            return acc;
+        }, {} as Record<string, Recipe[]>);
+
+        return Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
+    }, [courseRecipes]);
 
     const handleSelectAllRecipes = (checked: boolean) => {
         if (checked) {
@@ -251,18 +265,25 @@ export default function DetermineRequirementPage() {
                                     </label>
                                 </div>
                                 <ScrollArea className="h-72">
-                                     {courseRecipes.map(recipe => (
-                                        <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
-                                            <Checkbox
-                                                id={recipe.id}
-                                                checked={selectedRecipeIds.includes(recipe.id)}
-                                                onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
-                                            />
-                                            <label htmlFor={recipe.id} className="text-sm font-medium">
-                                                {recipe.name}
-                                            </label>
+                                     {groupedCourseRecipes.map(([categoryName, recipes]) => (
+                                        <div key={categoryName} className="mb-4">
+                                            <h3 className="font-semibold text-md mb-2 sticky top-0 bg-background py-1">{categoryName}</h3>
+                                            <div className="pl-4 border-l">
+                                                {recipes.map(recipe => (
+                                                    <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
+                                                        <Checkbox
+                                                            id={recipe.id}
+                                                            checked={selectedRecipeIds.includes(recipe.id)}
+                                                            onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
+                                                        />
+                                                        <label htmlFor={recipe.id} className="text-sm font-medium">
+                                                            {recipe.name}
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
-                                    ))}
+                                     ))}
                                 </ScrollArea>
                             </>
                         ) : (
