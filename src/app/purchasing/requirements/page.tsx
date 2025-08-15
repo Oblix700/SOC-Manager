@@ -262,6 +262,17 @@ export default function DetermineRequirementPage() {
         });
     }
 
+    const groupedRequirementLines = React.useMemo(() => {
+        return requirementLines.reduce((acc, line) => {
+            const { categoryName } = line;
+            if (!acc[categoryName]) {
+                acc[categoryName] = [];
+            }
+            acc[categoryName].push(line);
+            return acc;
+        }, {} as Record<string, RequirementLine[]>);
+    }, [requirementLines]);
+
     if (stage === 'recipes') {
         return (
             <MainLayout>
@@ -355,7 +366,6 @@ export default function DetermineRequirementPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Category</TableHead>
                                     <TableHead>Ingredient</TableHead>
                                     <TableHead>Total Requirement</TableHead>
                                     <TableHead className="w-[250px]">Packaging</TableHead>
@@ -363,34 +373,42 @@ export default function DetermineRequirementPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {requirementLines.map(line => {
-                                    const ingredient = ingredients.find(i => i.id === line.ingredientId);
-                                    return (
-                                        <TableRow key={line.ingredientId}>
-                                            <TableCell><Badge variant="outline">{line.categoryName}</Badge></TableCell>
-                                            <TableCell className="font-medium">{line.ingredientName}</TableCell>
-                                            <TableCell>{line.totalRequired.toFixed(2)} {line.uom}</TableCell>
-                                            <TableCell>
-                                                <Select
-                                                    value={`${line.selectedPack.size}-${line.selectedPack.uom}`}
-                                                    onValueChange={(value) => handlePackagingChange(line.ingredientId, value)}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Select packaging..." />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {ingredient?.packSizes?.map((pack, index) => (
-                                                            <SelectItem key={index} value={`${pack.size}-${pack.uom}`}>
-                                                                {pack.size} {pack.uom} {pack.remarks && `(${pack.remarks})`}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
+                                {Object.entries(groupedRequirementLines).map(([categoryName, lines]) => (
+                                   <React.Fragment key={categoryName}>
+                                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                            <TableCell colSpan={4} className="font-semibold">
+                                                {categoryName}
                                             </TableCell>
-                                            <TableCell className="text-right font-bold text-lg">{line.qtyToBuy}</TableCell>
                                         </TableRow>
-                                    );
-                                })}
+                                        {lines.map(line => {
+                                            const ingredient = ingredients.find(i => i.id === line.ingredientId);
+                                            return (
+                                                <TableRow key={line.ingredientId}>
+                                                    <TableCell className="font-medium">{line.ingredientName}</TableCell>
+                                                    <TableCell>{line.totalRequired.toFixed(2)} {line.uom}</TableCell>
+                                                    <TableCell>
+                                                        <Select
+                                                            value={`${line.selectedPack.size}-${line.selectedPack.uom}`}
+                                                            onValueChange={(value) => handlePackagingChange(line.ingredientId, value)}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Select packaging..." />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {ingredient?.packSizes?.map((pack, index) => (
+                                                                    <SelectItem key={index} value={`${pack.size}-${pack.uom}`}>
+                                                                        {pack.size} {pack.uom} {pack.remarks && `(${pack.remarks})`}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </TableCell>
+                                                    <TableCell className="text-right font-bold text-lg">{line.qtyToBuy}</TableCell>
+                                                </TableRow>
+                                            );
+                                        })}
+                                   </React.Fragment>
+                                ))}
                             </TableBody>
                         </Table>
                     </CardContent>
@@ -485,3 +503,4 @@ export default function DetermineRequirementPage() {
         </MainLayout>
     );
 }
+
