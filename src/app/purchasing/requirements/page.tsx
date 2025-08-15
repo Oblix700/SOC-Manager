@@ -366,8 +366,11 @@ export default function DetermineRequirementPage() {
                             </TableBody>
                         </Table>
                     </CardContent>
-                    <CardFooter className="justify-end">
-                         <Button onClick={handleSave}>
+                    <CardFooter className="justify-end gap-2">
+                         <Button variant="outline" onClick={handleSave}>
+                            Save Requirement
+                        </Button>
+                         <Button>
                             Generate Shopping List
                         </Button>
                     </CardFooter>
@@ -448,5 +451,3 @@ export default function DetermineRequirementPage() {
         </MainLayout>
     );
 }
-
-    
