@@ -38,9 +38,11 @@ import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
+  courseNumber: z.string().min(1, 'Please enter a unique course number.'),
   studentCount: z.coerce.number().int().min(1, 'Number of students must be at least 1.'),
 });
 
@@ -60,6 +62,7 @@ interface RequirementLine {
 }
 
 export default function DetermineRequirementPage() {
+    const { toast } = useToast();
     const [stage, setStage] = React.useState<Stage>('details');
     const [courses] = React.useState<Course[]>(allCourses);
     const [recipes] = React.useState<Recipe[]>(allRecipes);
@@ -67,6 +70,7 @@ export default function DetermineRequirementPage() {
     const [ingredientCategories] = React.useState<IngredientCategory[]>(allIngredientCategories);
 
     const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
+    const [courseNumber, setCourseNumber] = React.useState<string>('');
     const [studentCount, setStudentCount] = React.useState<number>(0);
     const [selectedRecipeIds, setSelectedRecipeIds] = React.useState<string[]>([]);
     
@@ -74,7 +78,7 @@ export default function DetermineRequirementPage() {
 
     const requirementForm = useForm<RequirementFormValues>({
         resolver: zodResolver(requirementSchema),
-        defaultValues: { courseId: '', studentCount: 1 },
+        defaultValues: { courseId: '', courseNumber: '', studentCount: 1 },
     });
 
     const handleRequirementSubmit = (values: RequirementFormValues) => {
@@ -82,14 +86,14 @@ export default function DetermineRequirementPage() {
         if (course) {
             setSelectedCourse(course);
             setStudentCount(values.studentCount);
+            setCourseNumber(values.courseNumber);
             setStage('recipes');
         }
     };
     
     const courseRecipes = React.useMemo(() => {
         if (!selectedCourse) return [];
-        // For now, let's assume all recipes belong to the selected course for demonstration
-        return recipes;
+        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse.id));
     }, [selectedCourse, recipes]);
 
     const handleSelectAllRecipes = (checked: boolean) => {
@@ -201,6 +205,21 @@ export default function DetermineRequirementPage() {
         });
     };
 
+    const handleSave = () => {
+        // In a real app, this would save to a database.
+        // For now, we'll just show a success message.
+        console.log("Saving Requirement:", {
+            course: selectedCourse,
+            courseNumber,
+            studentCount,
+            lines: requirementLines
+        });
+        toast({
+            title: "Requirement Saved",
+            description: `The requirement for ${selectedCourse?.name} (${courseNumber}) has been saved.`,
+        });
+    }
+
     if (stage === 'recipes') {
         return (
             <MainLayout>
@@ -213,42 +232,53 @@ export default function DetermineRequirementPage() {
                             <div>
                                 <CardTitle>Step 2: Select Recipes</CardTitle>
                                 <CardDescription>
-                                    Choose recipes from {selectedCourse?.name} for {studentCount} students.
+                                    Choose recipes from {selectedCourse?.name} ({courseNumber}) for {studentCount} students.
                                 </CardDescription>
                             </div>
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex items-center space-x-2 border-b pb-4 mb-4">
-                            <Checkbox
-                                id="select-all"
-                                onCheckedChange={(checked) => handleSelectAllRecipes(!!checked)}
-                                checked={selectedRecipeIds.length === courseRecipes.length && courseRecipes.length > 0}
-                            />
-                            <label htmlFor="select-all" className="text-sm font-medium">
-                                Select All / Deselect All
-                            </label>
-                        </div>
-                        <ScrollArea className="h-72">
-                             {courseRecipes.map(recipe => (
-                                <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
+                        {courseRecipes.length > 0 ? (
+                            <>
+                                <div className="flex items-center space-x-2 border-b pb-4 mb-4">
                                     <Checkbox
-                                        id={recipe.id}
-                                        checked={selectedRecipeIds.includes(recipe.id)}
-                                        onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
+                                        id="select-all"
+                                        onCheckedChange={(checked) => handleSelectAllRecipes(!!checked)}
+                                        checked={selectedRecipeIds.length === courseRecipes.length && courseRecipes.length > 0}
                                     />
-                                    <label htmlFor={recipe.id} className="text-sm font-medium">
-                                        {recipe.name}
+                                    <label htmlFor="select-all" className="text-sm font-medium">
+                                        Select All / Deselect All
                                     </label>
                                 </div>
-                            ))}
-                        </ScrollArea>
+                                <ScrollArea className="h-72">
+                                     {courseRecipes.map(recipe => (
+                                        <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
+                                            <Checkbox
+                                                id={recipe.id}
+                                                checked={selectedRecipeIds.includes(recipe.id)}
+                                                onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
+                                            />
+                                            <label htmlFor={recipe.id} className="text-sm font-medium">
+                                                {recipe.name}
+                                            </label>
+                                        </div>
+                                    ))}
+                                </ScrollArea>
+                            </>
+                        ) : (
+                             <div className="text-center text-muted-foreground py-12">
+                                <p>There are no recipes assigned to this course.</p>
+                                <Button variant="link" onClick={() => setStage('details')}>Go Back</Button>
+                            </div>
+                        )}
                     </CardContent>
-                    <CardFooter>
-                         <Button onClick={handleGenerateRequirement} disabled={selectedRecipeIds.length === 0}>
-                            Generate Requirement <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                    </CardFooter>
+                    {courseRecipes.length > 0 && (
+                        <CardFooter>
+                             <Button onClick={handleGenerateRequirement} disabled={selectedRecipeIds.length === 0}>
+                                Generate Requirement <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        </CardFooter>
+                    )}
                 </Card>
             </MainLayout>
         )
@@ -266,7 +296,8 @@ export default function DetermineRequirementPage() {
                             <div>
                                 <CardTitle>Step 3: Generated Requirement</CardTitle>
                                 <CardDescription>
-                                   Here are the consolidated ingredients. You can adjust packaging before generating the final shopping list.
+                                   Course: <span className="font-semibold">{selectedCourse?.name}</span> | 
+                                   Course Number: <span className="font-semibold">{courseNumber}</span>
                                 </CardDescription>
                             </div>
                         </div>
@@ -314,8 +345,8 @@ export default function DetermineRequirementPage() {
                             </TableBody>
                         </Table>
                     </CardContent>
-                    <CardFooter>
-                         <Button>
+                    <CardFooter className="justify-end">
+                         <Button onClick={handleSave}>
                             Generate Shopping List
                         </Button>
                     </CardFooter>
@@ -354,6 +385,19 @@ export default function DetermineRequirementPage() {
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={requirementForm.control}
+                                name="courseNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Course Number</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g., CC-2024-01" {...field} />
+                                        </FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}
