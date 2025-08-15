@@ -159,19 +159,18 @@ export default function DetermineRequirementPage() {
             return { recommendedPack: defaultPack, qtyToBuy: Math.ceil(requiredQty) };
         }
 
-        // Find the pack size that is closest to the required quantity without being too small, or the largest one if all are smaller.
-        let bestPack = ingredient.packSizes.reduce((best, current) => {
-            if (current.size >= requiredQty) {
-                return (best.size >= requiredQty && current.size < best.size) ? current : best;
-            } else {
-                 return current.size > best.size ? current : best;
-            }
-        }, ingredient.packSizes[0] ?? defaultPack);
-        
-        if (bestPack.size < requiredQty) {
-           bestPack = ingredient.packSizes.reduce((largest, current) => current.size > largest.size ? current : largest, bestPack);
-        }
+        // Simplified and more performant logic
+        const suitablePacks = ingredient.packSizes.filter(p => p.size >= requiredQty);
+        let bestPack: PackSize;
 
+        if (suitablePacks.length > 0) {
+            // Of the packs that are big enough, find the smallest one
+            bestPack = suitablePacks.sort((a, b) => a.size - b.size)[0];
+        } else {
+            // If no pack is big enough, find the largest available pack
+            bestPack = [...ingredient.packSizes].sort((a, b) => b.size - a.size)[0];
+        }
+        
         const qtyToBuy = Math.ceil(requiredQty / bestPack.size);
         
         return { recommendedPack: bestPack, qtyToBuy };
@@ -504,3 +503,4 @@ export default function DetermineRequirementPage() {
     );
 }
 
+    
