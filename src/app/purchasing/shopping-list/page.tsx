@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { allRecipes, allIngredients, allIngredientCategories } from '@/lib/data';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
-import { useForm, useFieldArray, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -52,11 +52,6 @@ export default function ShoppingListPage() {
         defaultValues: {
             recipeIds: [],
         },
-    });
-
-    const { fields, append, remove } = useFieldArray({
-        control: form.control,
-        name: "recipeIds",
     });
 
     const aggregateIngredients = (selectedRecipeIds: string[]): Map<string, { total: number; uom: UOM | (string & {}) }> => {
@@ -166,10 +161,11 @@ export default function ShoppingListPage() {
                                                 <Checkbox
                                                     id={recipe.id}
                                                     onCheckedChange={(checked) => {
+                                                        const currentIds = form.getValues('recipeIds');
                                                         if (checked) {
-                                                            form.setValue('recipeIds', [...form.getValues('recipeIds'), recipe.id]);
+                                                            form.setValue('recipeIds', [...currentIds, recipe.id]);
                                                         } else {
-                                                            form.setValue('recipeIds', form.getValues('recipeIds').filter(id => id !== recipe.id));
+                                                            form.setValue('recipeIds', currentIds.filter(id => id !== recipe.id));
                                                         }
                                                     }}
                                                     checked={form.watch('recipeIds').includes(recipe.id)}
