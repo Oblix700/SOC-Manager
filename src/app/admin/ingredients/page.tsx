@@ -200,7 +200,7 @@ export default function IngredientsPage() {
       }
     }
     fetchData();
-  }, [toast]);
+  }, []);
 
   const handleSave = (ingredient: IngredientAdmin) => {
     setIngredientList(prevList => {

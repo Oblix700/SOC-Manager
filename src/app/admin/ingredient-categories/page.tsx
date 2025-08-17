@@ -143,7 +143,7 @@ export default function IngredientCategoriesPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const fetchCategories = async () => {
+    async function fetchCategories() {
       try {
         setIsLoading(true);
         const categories = await getIngredientCategories();
@@ -156,7 +156,7 @@ export default function IngredientCategoriesPage() {
       }
     };
     fetchCategories();
-  }, [toast]);
+  }, []);
 
 
   const handleSave = (savedCategory: IngredientCategory) => {

@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allRecipes } from '@/lib/data';
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
@@ -46,7 +45,7 @@ interface ShoppingListItem {
 
 export default function ShoppingListPage() {
     const { toast } = useToast();
-    const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
+    const [recipes, setRecipes] = React.useState<Recipe[]>([]);
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
@@ -62,6 +61,7 @@ export default function ShoppingListPage() {
                 ]);
                 setIngredients(fetchedIngredients);
                 setIngredientCategories(fetchedCategories);
+                // In a real app, you would fetch recipes here as well
             } catch (error) {
                 toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch required data.' });
             } finally {
@@ -69,7 +69,7 @@ export default function ShoppingListPage() {
             }
         }
         fetchData();
-    }, [toast]);
+    }, []);
 
     const form = useForm<ShoppingListFormValues>({
         resolver: zodResolver(shoppingListSchema),
@@ -184,6 +184,7 @@ export default function ShoppingListPage() {
                                 <div className="space-y-2">
                                     <h4 className="font-medium">Select Recipes</h4>
                                     <ScrollArea className="h-96 w-full rounded-md border p-4">
+                                        {recipes.length === 0 && <p className="text-muted-foreground text-sm text-center">No recipes available to select.</p>}
                                         {recipes.map((recipe) => (
                                             <div key={recipe.id} className="flex items-center space-x-2 mb-2">
                                                 <Checkbox

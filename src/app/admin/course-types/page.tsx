@@ -159,7 +159,7 @@ export default function CourseTypesPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const fetchCourseTypes = async () => {
+    async function fetchCourseTypes() {
       try {
         setIsLoading(true);
         const courseTypes = await getCourseTypes();
@@ -172,7 +172,7 @@ export default function CourseTypesPage() {
       }
     };
     fetchCourseTypes();
-  }, [toast]);
+  }, []);
 
   const handleSave = (savedCourseType: CourseType) => {
     const isEditing = courseTypeList.some(c => c.id === savedCourseType.id);

@@ -46,7 +46,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allRecipes as defaultRecipes } from '@/lib/data';
 import { getUoms } from '@/lib/firebase/uoms';
 import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
@@ -507,7 +506,7 @@ function RecipeDialog({
 
 export default function RecipesPage() {
   const { toast } = useToast();
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
   const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
@@ -529,6 +528,8 @@ export default function RecipesPage() {
         setRecipeCategoryList(recipeCats);
         setIngredientCategoryList(ingredientCats);
         setMasterIngredients(ingredients);
+        // In a real app, you'd fetch recipes and courses here too
+        // For now, we'll keep them as empty state
       } catch (error) {
         console.error("Failed to fetch initial data:", error);
         toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
@@ -537,7 +538,7 @@ export default function RecipesPage() {
       }
     }
     fetchData();
-  }, [toast]);
+  }, []);
   
   const handleSave = (recipe: Recipe) => {
     setRecipeList(prevList => {
@@ -622,7 +623,7 @@ export default function RecipesPage() {
             <div>
               <CardTitle>Recipe Management</CardTitle>
               <CardDescription>
-                Browse, create, and manage all {recipeList.length} of your recipes, grouped by course.
+                Browse, create, and manage all {recipeList.length} of your recipes.
               </CardDescription>
             </div>
             <RecipeDialog 
@@ -641,126 +642,119 @@ export default function RecipesPage() {
               </Button>
             </RecipeDialog>
           </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Recipe Category</TableHead>
+                  <TableHead>Assigned Courses</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recipeList.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center h-24">
+                      No recipes found. Add a new one to get started.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {recipeList.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
+                  <TableRow key={recipe.id}>
+                    <TableCell className="font-medium">
+                      <Link href={`/recipes/${recipe.id}`} className="hover:underline">
+                        {recipe.name}
+                      </Link>
+                    </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{recipe.category.name}</Badge>
+                    </TableCell>
+                    <TableCell>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
+                              <div className="flex gap-1 flex-wrap items-center">
+                                {recipe.courseIds && recipe.courseIds.length > 0 ? (
+                                  recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                ) : (
+                                  <span className="text-muted-foreground">Assign courses</span>
+                                )}
+                                  {recipe.courseIds && recipe.courseIds.length > 2 && (
+                                    <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
+                                )}
+                              </div>
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[300px] p-0" align="start">
+                            <Command>
+                              <CommandInput placeholder="Search courses..." />
+                              <CommandList>
+                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandGroup>
+                                  {courseList.map((courseItem) => (
+                                    <CommandItem
+                                      key={courseItem.id}
+                                      onSelect={() => {
+                                        const currentIds = recipe.courseIds || [];
+                                        const newIds = currentIds.includes(courseItem.id)
+                                          ? currentIds.filter((id) => id !== courseItem.id)
+                                          : [...currentIds, courseItem.id];
+                                        handleCourseChange(recipe.id, newIds);
+                                      }}
+                                    >
+                                      <Checkbox
+                                        checked={recipe.courseIds?.includes(courseItem.id)}
+                                        className="mr-2"
+                                      />
+                                      <span>{courseItem.name}</span>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                            <span className="sr-only">More actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/recipes/${recipe.id}`}>View Details</Link>
+                          </DropdownMenuItem>
+                          <RecipeDialog 
+                            recipe={recipe} 
+                            onSave={handleSave}
+                            masterIngredients={masterIngredients}
+                            setMasterIngredients={setMasterIngredients}
+                            recipeList={recipeList}
+                            courseList={courseList}
+                            recipeCategoryList={recipeCategoryList}
+                            uomList={uomList}
+                            ingredientCategoryList={ingredientCategoryList}
+                          >
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                              Edit Recipe
+                            </DropdownMenuItem>
+                          </RecipeDialog>
+                          <DropdownMenuItem onClick={() => handleDelete(recipe.id)} className="text-destructive">
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
         </Card>
-
-        <div className="space-y-8">
-          {groupedRecipesByCourse.sort((a, b) => a.name.localeCompare(b.name)).map((course) => (
-            <Card key={course.id}>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <School className="w-6 h-6 text-muted-foreground"/>
-                  <CardTitle className="font-headline text-2xl">{course.name}</CardTitle>
-                  <Badge variant="outline">{course.recipes.length} {course.recipes.length === 1 ? 'recipe' : 'recipes'}</Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Recipe Category</TableHead>
-                      <TableHead>Assigned Courses</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {course.recipes.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
-                      <TableRow key={recipe.id}>
-                        <TableCell className="font-medium">
-                          <Link href={`/recipes/${recipe.id}`} className="hover:underline">
-                            {recipe.name}
-                          </Link>
-                        </TableCell>
-                         <TableCell>
-                            <Badge variant="secondary">{recipe.category.name}</Badge>
-                        </TableCell>
-                        <TableCell>
-                           <Popover>
-                              <PopoverTrigger asChild>
-                                <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
-                                  <div className="flex gap-1 flex-wrap items-center">
-                                    {recipe.courseIds && recipe.courseIds.length > 0 ? (
-                                      recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
-                                    ) : (
-                                      <span className="text-muted-foreground">Assign courses</span>
-                                    )}
-                                     {recipe.courseIds && recipe.courseIds.length > 2 && (
-                                        <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
-                                    )}
-                                  </div>
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-[300px] p-0" align="start">
-                                <Command>
-                                  <CommandInput placeholder="Search courses..." />
-                                  <CommandList>
-                                    <CommandEmpty>No results found.</CommandEmpty>
-                                    <CommandGroup>
-                                      {courseList.map((courseItem) => (
-                                        <CommandItem
-                                          key={courseItem.id}
-                                          onSelect={() => {
-                                            const currentIds = recipe.courseIds || [];
-                                            const newIds = currentIds.includes(courseItem.id)
-                                              ? currentIds.filter((id) => id !== courseItem.id)
-                                              : [...currentIds, courseItem.id];
-                                            handleCourseChange(recipe.id, newIds);
-                                          }}
-                                        >
-                                          <Checkbox
-                                            checked={recipe.courseIds?.includes(courseItem.id)}
-                                            className="mr-2"
-                                          />
-                                          <span>{courseItem.name}</span>
-                                        </CommandItem>
-                                      ))}
-                                    </CommandGroup>
-                                  </CommandList>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
-                                <span className="sr-only">More actions</span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem asChild>
-                                <Link href={`/recipes/${recipe.id}`}>View Details</Link>
-                              </DropdownMenuItem>
-                              <RecipeDialog 
-                                recipe={recipe} 
-                                onSave={handleSave}
-                                masterIngredients={masterIngredients}
-                                setMasterIngredients={setMasterIngredients}
-                                recipeList={recipeList}
-                                courseList={courseList}
-                                recipeCategoryList={recipeCategoryList}
-                                uomList={uomList}
-                                ingredientCategoryList={ingredientCategoryList}
-                              >
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                  Edit Recipe
-                                </DropdownMenuItem>
-                              </RecipeDialog>
-                              <DropdownMenuItem onClick={() => handleDelete(recipe.id)} className="text-destructive">
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       </div>
     </MainLayout>
   );

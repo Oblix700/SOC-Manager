@@ -164,7 +164,7 @@ export default function UomPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const fetchUoms = async () => {
+    async function fetchUoms() {
       try {
           setIsLoading(true);
           const uoms = await getUoms();
@@ -177,7 +177,7 @@ export default function UomPage() {
       }
     };
     fetchUoms();
-  }, [toast]);
+  }, []);
 
   const handleSave = (savedUom: UnitOfMeasure) => {
     setUomList(prevList => {

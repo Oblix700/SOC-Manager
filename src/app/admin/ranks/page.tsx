@@ -156,7 +156,7 @@ export default function RanksPage() {
         }
     }
     fetchRanks();
-  }, [toast]);
+  }, []);
 
 
   const handleSave = (savedRank: Rank) => {

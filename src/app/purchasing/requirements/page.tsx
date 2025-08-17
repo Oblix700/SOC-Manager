@@ -29,7 +29,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allRecipes, allStockItems } from '@/lib/data';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -41,6 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { getIngredients } from '@/lib/firebase/ingredients';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -67,8 +67,8 @@ export default function DetermineRequirementPage() {
     const { toast } = useToast();
     const [stage, setStage] = React.useState<Stage>('details');
     const [courses] = React.useState<Course[]>([]);
-    const [recipes] = React.useState<Recipe[]>(allRecipes);
-    const [ingredients] = React.useState<IngredientAdmin[]>([]);
+    const [recipes] = React.useState<Recipe[]>([]);
+    const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
 
@@ -89,16 +89,20 @@ export default function DetermineRequirementPage() {
         async function fetchInitialData() {
             try {
                 setIsLoading(true);
-                const categories = await getIngredientCategories();
+                const [categories, ingredientsData] = await Promise.all([
+                  getIngredientCategories(),
+                  getIngredients()
+                ]);
                 setIngredientCategories(categories);
+                setIngredients(ingredientsData);
             } catch (error) {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch initial data.' });
             } finally {
                 setIsLoading(false);
             }
         }
         fetchInitialData();
-    }, [toast]);
+    }, []);
 
     const handleRequirementSubmit = (values: RequirementFormValues) => {
         const course = courses.find(c => c.id === values.courseId);

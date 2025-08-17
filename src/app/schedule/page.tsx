@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Checkbox } from "@/components/ui/checkbox";
-import { allRecipes, allScheduledRecipes as initialScheduledRecipes } from '@/lib/data';
 import type { Recipe, ScheduledRecipe } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
@@ -26,8 +25,8 @@ export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
-  const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
-  const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>(initialScheduledRecipes);
+  const [recipes, setRecipes] = React.useState<Recipe[]>([]);
+  const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>([]);
 
   const handleDateSelect = (date: Date | undefined) => {
     if (date) {

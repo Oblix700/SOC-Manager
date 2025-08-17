@@ -143,7 +143,7 @@ export default function RecipeCategoriesPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const fetchCategories = async () => {
+    async function fetchCategories() {
       try {
         setIsLoading(true);
         const categories = await getRecipeCategories();
@@ -156,7 +156,7 @@ export default function RecipeCategoriesPage() {
       }
     };
     fetchCategories();
-  }, [toast]);
+  }, []);
 
   const handleSave = (savedCategory: RecipeCategory) => {
     const isEditing = categoryList.some(c => c.id === savedCategory.id);

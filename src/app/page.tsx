@@ -31,13 +31,16 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { allRecipes as defaultRecipes, recentRecipes, lowStockItems as defaultLowStockItems, allStockItems } from '@/lib/data';
 import type { Recipe, StockItem } from '@/lib/types';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
-  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>(defaultLowStockItems);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
+  const [recentRecipes, setRecentRecipes] = React.useState<Recipe[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
+
+  // Here you would fetch your data from a service
+  // For now, we'll just use the empty arrays
 
   return (
     <MainLayout>
@@ -77,9 +80,9 @@ export default function Dashboard() {
               <ClipboardList className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline">3</div>
+              <div className="text-2xl font-bold font-headline">0</div>
               <p className="text-xs text-muted-foreground">
-                From 2 different kitchens
+                No pending demands
               </p>
             </CardContent>
           </Card>
@@ -109,18 +112,22 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6 md:grid-cols-2">
-              {recentRecipes.map((recipe) => (
-                <div key={recipe.id} className="flex flex-col group border p-4 rounded-lg">
-                  <div className="p-1">
-                    <Badge variant="secondary" className="mt-4">{recipe.category.name}</Badge>
-                    <h3 className="mt-2 font-headline text-lg font-semibold">{recipe.name}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{recipe.description}</p>
-                    <Button asChild variant="link" className="px-0 pt-2">
-                      <Link href={`/recipes/${recipe.id}`}>View Recipe →</Link>
-                    </Button>
-                  </div>
-                </div>
-              ))}
+              {recentRecipes.length === 0 ? (
+                 <p className="text-muted-foreground col-span-2">No recent recipes. Add one to get started!</p>
+              ) : (
+                recentRecipes.map((recipe) => (
+                    <div key={recipe.id} className="flex flex-col group border p-4 rounded-lg">
+                    <div className="p-1">
+                        <Badge variant="secondary" className="mt-4">{recipe.category.name}</Badge>
+                        <h3 className="mt-2 font-headline text-lg font-semibold">{recipe.name}</h3>
+                        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{recipe.description}</p>
+                        <Button asChild variant="link" className="px-0 pt-2">
+                        <Link href={`/recipes/${recipe.id}`}>View Recipe →</Link>
+                        </Button>
+                    </div>
+                    </div>
+                ))
+              )}
             </CardContent>
              <CardFooter>
               <Button asChild variant="outline" className="w-full">
@@ -148,14 +155,22 @@ export default function Dashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {lowStockItems.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">{item.name}</TableCell>
-                      <TableCell className="text-right">
-                        <span className="text-destructive font-bold">{item.stock}</span>/{item.reorderLevel} {item.uom}
-                      </TableCell>
+                  {lowStockItems.length === 0 ? (
+                    <TableRow>
+                        <TableCell colSpan={2} className="text-center h-24 text-muted-foreground">
+                            All items are well-stocked.
+                        </TableCell>
                     </TableRow>
-                  ))}
+                  ) : (
+                    lowStockItems.map((item) => (
+                        <TableRow key={item.id}>
+                        <TableCell className="font-medium">{item.name}</TableCell>
+                        <TableCell className="text-right">
+                            <span className="text-destructive font-bold">{item.stock}</span>/{item.reorderLevel} {item.uom}
+                        </TableCell>
+                        </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>

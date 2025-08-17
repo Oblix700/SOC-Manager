@@ -186,7 +186,7 @@ export default function PackagingPage() {
       }
     }
     fetchData();
-  }, [toast]);
+  }, []);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => {

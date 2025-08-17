@@ -203,7 +203,7 @@ export default function PersonnelPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const fetchPersonnelAndRanks = async () => {
+    async function fetchPersonnelAndRanks() {
       try {
         setIsLoading(true);
         const [personnel, ranks] = await Promise.all([getPersonnel(), getRanks()]);
@@ -217,7 +217,7 @@ export default function PersonnelPage() {
       }
     };
     fetchPersonnelAndRanks();
-  }, [toast]);
+  }, []);
 
   const handleSave = (savedPerson: Personnel) => {
     const isEditing = personnelList.some(p => p.id === savedPerson.id);

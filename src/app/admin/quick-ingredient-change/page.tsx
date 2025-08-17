@@ -11,12 +11,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { allRecipes, allIngredients } from '@/lib/data';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ChevronsUpDown, ArrowRight } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { getIngredients } from '@/lib/firebase/ingredients';
 
 interface ComboboxItem {
     id: string;
@@ -91,11 +91,28 @@ const Combobox = ({
 
 export default function QuickIngredientChangePage() {
     const { toast } = useToast();
-    const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
-    const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
+    const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+    const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
     
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
+
+    React.useEffect(() => {
+        async function fetchData() {
+            try {
+                setIsLoading(true);
+                // In a real app, you would fetch recipes here too
+                const ingredients = await getIngredients();
+                setMasterIngredients(ingredients);
+            } catch (error) {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch master ingredients.' });
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchData();
+    }, []);
 
     const uniqueRecipeIngredients = React.useMemo(() => {
         const ingredientsInRecipes = new Map<string, string>();
@@ -161,6 +178,10 @@ export default function QuickIngredientChangePage() {
         setFromIngredientId('');
         setToIngredientId('');
     };
+    
+    if (isLoading) {
+        return <MainLayout><div>Loading...</div></MainLayout>;
+    }
 
     return (
         <MainLayout>

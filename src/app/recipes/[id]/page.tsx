@@ -3,7 +3,6 @@
 
 import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
-import { allIngredients as defaultIngredients, allRecipes as defaultRecipes } from '@/lib/data';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { notFound, useParams } from 'next/navigation';
 import {
@@ -35,12 +34,15 @@ export default function RecipePage() {
 
   React.useEffect(() => {
     const id = params.id as string;
-    // In a real app, you'd fetch this data. Here we use static data.
-    setAllRecipes(defaultRecipes);
-    setAllIngredients(defaultIngredients);
+    // In a real app, you'd fetch this data from Firestore.
+    // For now, this page is display-only using empty data,
+    // as it's not yet connected to the database.
+    setAllRecipes([]);
+    setAllIngredients([]);
     
-    const currentRecipe = defaultRecipes.find((r: Recipe) => r.id === id);
-    setRecipe(currentRecipe || null);
+    // In a real app, you would find the specific recipe
+    // const currentRecipe = fetchedRecipes.find((r: Recipe) => r.id === id);
+    // setRecipe(currentRecipe || null);
     
     setIsLoading(false);
   }, [params]);
@@ -50,7 +52,27 @@ export default function RecipePage() {
   }
 
   if (!recipe) {
-    notFound();
+    // This will be hit until we fetch real recipe data
+    return (
+        <MainLayout>
+            <div className="flex flex-col gap-8">
+                 <div>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/recipes">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Back to Recipes
+                        </Link>
+                    </Button>
+                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline text-4xl">Recipe Not Found</CardTitle>
+                        <CardDescription className="mt-4 text-base">This recipe could not be found. It may have been deleted or the link is incorrect.</CardDescription>
+                    </CardHeader>
+                </Card>
+            </div>
+        </MainLayout>
+    )
   }
   
   const getIngredientName = (ingredientId: string, type: 'ingredient' | 'recipe') => {
