@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allRecipes, allIngredients, allIngredientCategories } from '@/lib/data';
+import { allRecipes, allIngredients } from '@/lib/data';
+import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ShoppingCart } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const shoppingListSchema = z.object({
   recipeIds: z.array(z.string()).min(1, 'Please select at least one recipe.'),
@@ -42,10 +44,27 @@ interface ShoppingListItem {
 
 
 export default function ShoppingListPage() {
+    const { toast } = useToast();
     const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
-    const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>(allIngredientCategories);
+    const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
+    const [isLoading, setIsLoading] = React.useState(true);
+    
+    React.useEffect(() => {
+        async function fetchCategories() {
+            try {
+                setIsLoading(true);
+                const categories = await getIngredientCategories();
+                setIngredientCategories(categories);
+            } catch (error) {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchCategories();
+    }, [toast]);
 
     const form = useForm<ShoppingListFormValues>({
         resolver: zodResolver(shoppingListSchema),
@@ -139,6 +158,10 @@ export default function ShoppingListPage() {
         finalList.sort((a, b) => a.categoryName.localeCompare(b.categoryName));
         setShoppingList(finalList);
     };
+
+    if (isLoading) {
+        return <MainLayout><div>Loading...</div></MainLayout>;
+    }
 
     return (
         <MainLayout>
@@ -242,4 +265,3 @@ export default function ShoppingListPage() {
         </MainLayout>
     );
 }
-

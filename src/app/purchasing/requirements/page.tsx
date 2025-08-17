@@ -29,7 +29,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allCourses, allRecipes, allIngredients, allIngredientCategories } from '@/lib/data';
+import { allCourses, allRecipes, allIngredients } from '@/lib/data';
+import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -68,7 +69,8 @@ export default function DetermineRequirementPage() {
     const [courses] = React.useState<Course[]>(allCourses);
     const [recipes] = React.useState<Recipe[]>(allRecipes);
     const [ingredients] = React.useState<IngredientAdmin[]>(allIngredients);
-    const [ingredientCategories] = React.useState<IngredientCategory[]>(allIngredientCategories);
+    const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
 
     const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
     const [courseNumber, setCourseNumber] = React.useState<string>('');
@@ -82,6 +84,21 @@ export default function DetermineRequirementPage() {
         resolver: zodResolver(requirementSchema),
         defaultValues: { courseId: '', courseNumber: '', studentCount: 1 },
     });
+
+    React.useEffect(() => {
+        async function fetchInitialData() {
+            try {
+                setIsLoading(true);
+                const categories = await getIngredientCategories();
+                setIngredientCategories(categories);
+            } catch (error) {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchInitialData();
+    }, [toast]);
 
     const handleRequirementSubmit = (values: RequirementFormValues) => {
         const course = courses.find(c => c.id === values.courseId);
@@ -271,6 +288,10 @@ export default function DetermineRequirementPage() {
             return acc;
         }, {} as Record<string, RequirementLine[]>);
     }, [requirementLines]);
+
+    if (isLoading) {
+        return <MainLayout><div>Loading...</div></MainLayout>;
+    }
 
     if (stage === 'recipes') {
         return (
@@ -502,5 +523,3 @@ export default function DetermineRequirementPage() {
         </MainLayout>
     );
 }
-
-    

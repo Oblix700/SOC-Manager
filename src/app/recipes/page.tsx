@@ -46,8 +46,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients as defaultIngredients, allRecipeCategories, allRecipes as defaultRecipes, allCourses as defaultCourses, allIngredientCategories } from '@/lib/data';
+import { allIngredients as defaultIngredients, allRecipes as defaultRecipes, allCourses as defaultCourses } from '@/lib/data';
 import { getUoms } from '@/lib/firebase/uoms';
+import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
+import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -510,25 +512,31 @@ export default function RecipesPage() {
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(defaultIngredients);
   const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
-  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
+  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
   const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    async function fetchUoms() {
+    async function fetchData() {
       try {
         setIsLoading(true);
-        const uoms = await getUoms();
+        const [uoms, recipeCats, ingredientCats] = await Promise.all([
+            getUoms(),
+            getRecipeCategories(),
+            getIngredientCategories(),
+        ]);
         setUomList(uoms);
+        setRecipeCategoryList(recipeCats);
+        setIngredientCategoryList(ingredientCats);
       } catch (error) {
-        console.error("Failed to fetch UOMs:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not fetch units of measure." });
+        console.error("Failed to fetch initial data:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
       } finally {
         setIsLoading(false);
       }
     }
-    fetchUoms();
+    fetchData();
   }, [toast]);
   
   const handleSave = (recipe: Recipe) => {

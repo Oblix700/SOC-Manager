@@ -45,7 +45,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredientCategories, allIngredients } from '@/lib/data';
+import { allIngredients } from '@/lib/data';
+import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { IngredientAdmin, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -162,10 +163,26 @@ function IngredientDialog({
 
 export default function IngredientsPage() {
   const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
-  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [categoryFilter, setCategoryFilter] = React.useState('all');
   const { toast } = useToast();
+  
+  React.useEffect(() => {
+    async function fetchCategories() {
+      try {
+        setIsLoading(true);
+        const categories = await getIngredientCategories();
+        setCategoryList(categories);
+      } catch (error) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchCategories();
+  }, [toast]);
 
   const handleSave = (ingredient: IngredientAdmin) => {
     setIngredientList(prevList => {
@@ -208,6 +225,10 @@ export default function IngredientsPage() {
         categoryFilter === 'all' || ingredient.categoryId === categoryFilter
       );
   }, [ingredientList, searchTerm, categoryFilter]);
+  
+  if (isLoading) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>
