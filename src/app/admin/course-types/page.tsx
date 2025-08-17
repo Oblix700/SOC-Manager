@@ -166,7 +166,6 @@ export default function CourseTypesPage() {
         setCourseTypeList(courseTypes);
       } catch (error) {
         console.error("Failed to fetch course types:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not fetch course types." });
       } finally {
         setIsLoading(false);
       }
