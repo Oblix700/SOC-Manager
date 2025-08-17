@@ -153,7 +153,7 @@ export default function RanksPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   React.useEffect(() => {
     fetchRanks();
