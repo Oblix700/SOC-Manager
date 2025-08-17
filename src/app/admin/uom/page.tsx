@@ -163,21 +163,22 @@ export default function UomPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
+  const fetchUoms = React.useCallback(async () => {
+    try {
+        setIsLoading(true);
+        const uoms = await getUoms();
+        setUomList(uoms);
+    } catch (error) {
+        console.error("Failed to fetch UOMs:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch UOMs." });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [toast]);
+
   React.useEffect(() => {
-    async function fetchUoms() {
-      try {
-          setIsLoading(true);
-          const uoms = await getUoms();
-          setUomList(uoms);
-      } catch (error) {
-          console.error("Failed to fetch UOMs:", error);
-          toast({ variant: "destructive", title: "Error", description: "Could not fetch UOMs." });
-      } finally {
-          setIsLoading(false);
-      }
-    };
     fetchUoms();
-  }, []);
+  }, [fetchUoms]);
 
   const handleSave = (savedUom: UnitOfMeasure) => {
     setUomList(prevList => {

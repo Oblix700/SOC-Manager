@@ -142,21 +142,22 @@ export default function RanksPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
-  React.useEffect(() => {
-    async function fetchRanks() {
-        try {
-            setIsLoading(true);
-            const ranks = await getRanks();
-            setRankList(ranks);
-        } catch (error) {
-            console.error("Failed to fetch ranks:", error);
-            toast({ variant: "destructive", title: "Error", description: "Could not fetch ranks." });
-        } finally {
-            setIsLoading(false);
-        }
+  const fetchRanks = React.useCallback(async () => {
+    try {
+        setIsLoading(true);
+        const ranks = await getRanks();
+        setRankList(ranks);
+    } catch (error) {
+        console.error("Failed to fetch ranks:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch ranks." });
+    } finally {
+        setIsLoading(false);
     }
+  }, [toast]);
+
+  React.useEffect(() => {
     fetchRanks();
-  }, []);
+  }, [fetchRanks]);
 
 
   const handleSave = (savedRank: Rank) => {

@@ -51,25 +51,27 @@ export default function ShoppingListPage() {
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     
-    React.useEffect(() => {
-        async function fetchData() {
-            try {
-                setIsLoading(true);
-                const [fetchedIngredients, fetchedCategories] = await Promise.all([
-                    getIngredients(),
-                    getIngredientCategories()
-                ]);
-                setIngredients(fetchedIngredients);
-                setIngredientCategories(fetchedCategories);
-                // In a real app, you would fetch recipes here as well
-            } catch (error) {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch required data.' });
-            } finally {
-                setIsLoading(false);
-            }
+    const fetchData = React.useCallback(async () => {
+        try {
+            setIsLoading(true);
+            const [fetchedIngredients, fetchedCategories] = await Promise.all([
+                getIngredients(),
+                getIngredientCategories()
+            ]);
+            setIngredients(fetchedIngredients);
+            setIngredientCategories(fetchedCategories);
+            // In a real app, you would fetch recipes here as well
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch required data.' });
+        } finally {
+            setIsLoading(false);
         }
+    }, [toast]);
+
+    React.useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     const form = useForm<ShoppingListFormValues>({
         resolver: zodResolver(shoppingListSchema),

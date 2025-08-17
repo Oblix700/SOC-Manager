@@ -514,31 +514,32 @@ export default function RecipesPage() {
   const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  React.useEffect(() => {
-    async function fetchData() {
-      try {
-        setIsLoading(true);
-        const [uoms, recipeCats, ingredientCats, ingredients] = await Promise.all([
-            getUoms(),
-            getRecipeCategories(),
-            getIngredientCategories(),
-            getIngredients(),
-        ]);
-        setUomList(uoms);
-        setRecipeCategoryList(recipeCats);
-        setIngredientCategoryList(ingredientCats);
-        setMasterIngredients(ingredients);
-        // In a real app, you'd fetch recipes and courses here too
-        // For now, we'll keep them as empty state
-      } catch (error) {
-        console.error("Failed to fetch initial data:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
-      } finally {
-        setIsLoading(false);
-      }
+  const fetchData = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const [uoms, recipeCats, ingredientCats, ingredients] = await Promise.all([
+          getUoms(),
+          getRecipeCategories(),
+          getIngredientCategories(),
+          getIngredients(),
+      ]);
+      setUomList(uoms);
+      setRecipeCategoryList(recipeCats);
+      setIngredientCategoryList(ingredientCats);
+      setMasterIngredients(ingredients);
+      // In a real app, you'd fetch recipes and courses here too
+      // For now, we'll keep them as empty state
+    } catch (error) {
+      console.error("Failed to fetch initial data:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
+    } finally {
+      setIsLoading(false);
     }
+  }, [toast]);
+
+  React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
   
   const handleSave = (recipe: Recipe) => {
     setRecipeList(prevList => {
@@ -682,7 +683,7 @@ export default function RecipesPage() {
                                 )}
                                   {recipe.courseIds && recipe.courseIds.length > 2 && (
                                     <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
-                                )}
+                                  )}
                               </div>
                             </Button>
                           </PopoverTrigger>

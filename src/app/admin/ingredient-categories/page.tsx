@@ -142,21 +142,22 @@ export default function IngredientCategoriesPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
+  const fetchCategories = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const categories = await getIngredientCategories();
+      setCategoryList(categories);
+    } catch (error) {
+      console.error("Failed to fetch ingredient categories:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch ingredient categories." });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
   React.useEffect(() => {
-    async function fetchCategories() {
-      try {
-        setIsLoading(true);
-        const categories = await getIngredientCategories();
-        setCategoryList(categories);
-      } catch (error) {
-        console.error("Failed to fetch ingredient categories:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not fetch ingredient categories." });
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchCategories();
-  }, []);
+  }, [fetchCategories]);
 
 
   const handleSave = (savedCategory: IngredientCategory) => {

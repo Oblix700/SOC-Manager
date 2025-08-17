@@ -172,21 +172,23 @@ export default function PackagingPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
-  React.useEffect(() => {
-    async function fetchData() {
-      try {
-        setIsLoading(true);
-        const [ingredients, uoms] = await Promise.all([getIngredients(), getUoms()]);
-        setIngredientList(ingredients);
-        setUomList(uoms);
-      } catch (error) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
-      } finally {
-        setIsLoading(false);
-      }
+  const fetchData = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const [ingredients, uoms] = await Promise.all([getIngredients(), getUoms()]);
+      setIngredientList(ingredients);
+      setUomList(uoms);
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
+    } finally {
+      setIsLoading(false);
     }
+  }, [toast]);
+
+  React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => {

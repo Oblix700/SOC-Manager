@@ -183,24 +183,26 @@ export default function IngredientsPage() {
   const [categoryFilter, setCategoryFilter] = React.useState('all');
   const { toast } = useToast();
   
-  React.useEffect(() => {
-    async function fetchData() {
-      try {
-        setIsLoading(true);
-        const [ingredients, categories] = await Promise.all([
-          getIngredients(),
-          getIngredientCategories(),
-        ]);
-        setIngredientList(ingredients);
-        setCategoryList(categories);
-      } catch (error) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
-      } finally {
-        setIsLoading(false);
-      }
+  const fetchData = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const [ingredients, categories] = await Promise.all([
+        getIngredients(),
+        getIngredientCategories(),
+      ]);
+      setIngredientList(ingredients);
+      setCategoryList(categories);
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
+    } finally {
+      setIsLoading(false);
     }
+  }, [toast]);
+
+  React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleSave = (ingredient: IngredientAdmin) => {
     setIngredientList(prevList => {

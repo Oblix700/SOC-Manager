@@ -158,20 +158,22 @@ export default function CourseTypesPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
+  const fetchCourseTypes = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const courseTypes = await getCourseTypes();
+      setCourseTypeList(courseTypes);
+    } catch (error) {
+      console.error("Failed to fetch course types:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch course types." });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
   React.useEffect(() => {
-    async function fetchCourseTypes() {
-      try {
-        setIsLoading(true);
-        const courseTypes = await getCourseTypes();
-        setCourseTypeList(courseTypes);
-      } catch (error) {
-        console.error("Failed to fetch course types:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchCourseTypes();
-  }, []);
+  }, [fetchCourseTypes]);
 
   const handleSave = (savedCourseType: CourseType) => {
     const isEditing = courseTypeList.some(c => c.id === savedCourseType.id);

@@ -85,24 +85,26 @@ export default function DetermineRequirementPage() {
         defaultValues: { courseId: '', courseNumber: '', studentCount: 1 },
     });
 
-    React.useEffect(() => {
-        async function fetchInitialData() {
-            try {
-                setIsLoading(true);
-                const [categories, ingredientsData] = await Promise.all([
-                  getIngredientCategories(),
-                  getIngredients()
-                ]);
-                setIngredientCategories(categories);
-                setIngredients(ingredientsData);
-            } catch (error) {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch initial data.' });
-            } finally {
-                setIsLoading(false);
-            }
+    const fetchInitialData = React.useCallback(async () => {
+        try {
+            setIsLoading(true);
+            const [categories, ingredientsData] = await Promise.all([
+              getIngredientCategories(),
+              getIngredients()
+            ]);
+            setIngredientCategories(categories);
+            setIngredients(ingredientsData);
+        } catch (error) {
+            console.error('Failed to fetch initial data:', error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch initial data.' });
+        } finally {
+            setIsLoading(false);
         }
+    }, [toast]);
+
+    React.useEffect(() => {
         fetchInitialData();
-    }, []);
+    }, [fetchInitialData]);
 
     const handleRequirementSubmit = (values: RequirementFormValues) => {
         const course = courses.find(c => c.id === values.courseId);
@@ -180,15 +182,12 @@ export default function DetermineRequirementPage() {
             return { recommendedPack: defaultPack, qtyToBuy: Math.ceil(requiredQty) };
         }
 
-        // Simplified and more performant logic
         const suitablePacks = ingredient.packSizes.filter(p => p.size >= requiredQty);
         let bestPack: PackSize;
 
         if (suitablePacks.length > 0) {
-            // Of the packs that are big enough, find the smallest one
             bestPack = suitablePacks.sort((a, b) => a.size - b.size)[0];
         } else {
-            // If no pack is big enough, find the largest available pack
             bestPack = [...ingredient.packSizes].sort((a, b) => b.size - a.size)[0];
         }
         
@@ -236,7 +235,6 @@ export default function DetermineRequirementPage() {
                     const ingredient = ingredients.find(i => i.id === ingredientId);
                     const newPack = ingredient?.packSizes?.find(p => `${p.size}-${p.uom}` === newPackSize);
                     if (newPack) {
-                        // We only update the selected pack here. QTY is updated on recalculate.
                         return { ...line, selectedPack: newPack };
                     }
                 }
@@ -269,7 +267,6 @@ export default function DetermineRequirementPage() {
             });
             return;
         }
-        // In a real app, this would save to a database.
         console.log("Saving Requirement:", {
             course: selectedCourse,
             courseNumber,

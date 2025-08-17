@@ -98,21 +98,23 @@ export default function QuickIngredientChangePage() {
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
 
-    React.useEffect(() => {
-        async function fetchData() {
-            try {
-                setIsLoading(true);
-                // In a real app, you would fetch recipes here too
-                const ingredients = await getIngredients();
-                setMasterIngredients(ingredients);
-            } catch (error) {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch master ingredients.' });
-            } finally {
-                setIsLoading(false);
-            }
+    const fetchData = React.useCallback(async () => {
+        try {
+            setIsLoading(true);
+            // In a real app, you would fetch recipes here too
+            const ingredients = await getIngredients();
+            setMasterIngredients(ingredients);
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch master ingredients.' });
+        } finally {
+            setIsLoading(false);
         }
+    }, [toast]);
+
+    React.useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     const uniqueRecipeIngredients = React.useMemo(() => {
         const ingredientsInRecipes = new Map<string, string>();
