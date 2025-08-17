@@ -330,15 +330,6 @@ export const allCourseTypes: CourseType[] = [
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
-export const allRanks: Rank[] = [
-    {id: '1', name: 'Mr'},
-    {id: '2', name: 'Mrs'},
-    {id: '3', name: 'Ms'},
-    {id: '4', name: 'Dr'},
-    {id: '5', name: 'Prof'},
-    {id: '6', name: 'Student'},
-];
-
 export const allPersonnel: Personnel[] = [
     { id: 'P1', forceNumber: 'FN001', rank: 'Mr', initials: 'A', surname: 'Ryder', role: 'Developer', email: 'dev@cookery.com', password: 'password' },
     { id: 'P2', forceNumber: 'FN002', rank: 'Mrs', initials: 'B', surname: 'Smith', role: 'Main Admin', email: 'admin@cookery.com', password: 'password' },
@@ -374,15 +365,4 @@ export const allEnrollments: Enrollment[] = [
     { id: 'E3', studentId: 'S3', courseId: 'C2', studentCourseNumber: 'C2-001', results: [{ examName: 'Final Exam', score: 95 }] },
 ];
 
-
-export const allUOMs: UnitOfMeasure[] = [
-    { id: '1', name: 'Kilogram', abbreviation: 'kg' },
-    { id: '2', name: 'Gram', abbreviation: 'g' },
-    { id: '3', name: 'Liter', abbreviation: 'lt' },
-    { id: '4', name: 'Milliliter', abbreviation: 'ml' },
-    { id: '5', name: 'Each', abbreviation: 'each' },
-    { id: '6', name: 'Pieces', abbreviation: 'pcs' },
-    { id: '7', name: 'Clove', abbreviation: 'clove' },
-    { id: '8', name: 'Slices', abbreviation: 'slices' },
-    { id: '9', name: 'Punnet', abbreviation: 'punnet' },
-];
+    

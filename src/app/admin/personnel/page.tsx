@@ -45,7 +45,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allPersonnel as defaultPersonnel, allRanks as defaultRanks, roles } from '@/lib/data';
+import { getPersonnel, addPersonnel, updatePersonnel, deletePersonnel } from '@/lib/firebase/personnel';
+import { getRanks } from '@/lib/firebase/ranks';
+import { roles } from '@/lib/data';
 import type { Personnel, Rank } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -79,6 +81,7 @@ function PersonnelDialog({
   ranks: Rank[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<PersonnelFormValues>({
     resolver: zodResolver(personnelSchema),
@@ -93,16 +96,28 @@ function PersonnelDialog({
     },
   });
 
-  const onSubmit = (data: PersonnelFormValues) => {
-    const id = person?.id || `new-${Date.now()}`;
-    // Don't save an empty password string
-    const finalData = { ...data, id };
-    if (!finalData.password) {
-        delete finalData.password;
+  const onSubmit = async (data: PersonnelFormValues) => {
+    try {
+        const finalData = { ...data };
+        if (!finalData.password) {
+            delete finalData.password;
+        }
+
+        if (person?.id) {
+            await updatePersonnel(person.id, finalData);
+            onSave({ ...person, ...finalData });
+            toast({ title: "Success", description: "Personnel updated successfully." });
+        } else {
+            const newPersonnel = await addPersonnel(finalData);
+            onSave(newPersonnel);
+            toast({ title: "Success", description: "Personnel added successfully." });
+        }
+        setIsOpen(false);
+        form.reset();
+    } catch (error) {
+        console.error("Failed to save personnel:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save personnel." });
     }
-    onSave(finalData as Personnel);
-    setIsOpen(false);
-    form.reset();
   };
   
   React.useEffect(() => {
@@ -182,36 +197,50 @@ function PersonnelDialog({
 
 
 export default function PersonnelPage() {
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
-  const [rankList, setRankList] = React.useState<Rank[]>(defaultRanks);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
+  const [rankList, setRankList] = React.useState<Rank[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
-  const handleSave = (person: Personnel) => {
-    setPersonnelList(prevList => {
-      const isEditing = prevList.some(p => p.id === person.id);
-      if (isEditing) {
-        return prevList.map(p => {
-            if (p.id === person.id) {
-                const { password, ...rest } = person;
-                const newPerson = password ? person : { ...p, ...rest };
-                toast({ title: "Success", description: `${newPerson.rank} ${newPerson.surname} updated successfully.` });
-                return newPerson;
-            }
-            return p;
-        });
-      }
-      toast({ title: "Success", description: `${person.rank} ${person.surname} added successfully.` });
-      return [...prevList, person];
-    });
+  const fetchPersonnelAndRanks = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const [personnel, ranks] = await Promise.all([getPersonnel(), getRanks()]);
+      setPersonnelList(personnel);
+      setRankList(ranks);
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch personnel or ranks." });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
+  React.useEffect(() => {
+    fetchPersonnelAndRanks();
+  }, [fetchPersonnelAndRanks]);
+
+  const handleSave = (savedPerson: Personnel) => {
+    const isEditing = personnelList.some(p => p.id === savedPerson.id);
+    if (isEditing) {
+      setPersonnelList(personnelList.map(p => (p.id === savedPerson.id ? savedPerson : p)));
+    } else {
+      setPersonnelList([...personnelList, savedPerson].sort((a, b) => a.surname.localeCompare(b.surname)));
+    }
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this person?')) {
       const personToDelete = personnelList.find(p => p.id === id);
-      setPersonnelList(prevList => prevList.filter(p => p.id !== id));
-      if (personToDelete) {
-        toast({ title: "Success", description: `${personToDelete.rank} ${personToDelete.surname} deleted successfully.` });
+      try {
+        await deletePersonnel(id);
+        setPersonnelList(prevList => prevList.filter(p => p.id !== id));
+        if (personToDelete) {
+          toast({ title: "Success", description: `${personToDelete.rank} ${personToDelete.surname} deleted successfully.` });
+        }
+      } catch (error) {
+        console.error("Failed to delete personnel:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to delete personnel." });
       }
     }
   }
@@ -228,7 +257,7 @@ export default function PersonnelPage() {
   }, [personnelList]);
 
   if (isLoading) {
-    return <MainLayout><div>Loading...</div></MainLayout>
+    return <MainLayout><div>Loading personnel...</div></MainLayout>
   }
 
   return (
@@ -290,3 +319,5 @@ export default function PersonnelPage() {
     </MainLayout>
   );
 }
+
+    
