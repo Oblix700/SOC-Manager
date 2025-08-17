@@ -3,62 +3,7 @@ import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, C
 
 // --- DATA FOR RECIPE-BASED FEATURES ---
 
-export const allIngredients: IngredientAdmin[] = [
-    { id: 'I1', name: 'Eggs Large Fresh', categoryId: 'C1', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I2', name: 'Bacon Sliced Shoulder', categoryId: 'C2', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I3', name: 'Beef Ground Mince', categoryId: 'C2', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I4', name: 'Bread White Sliced', categoryId: 'C3', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I5', name: 'Milk Full Cream', categoryId: 'C4', packSizes: [{ size: 1, uom: 'lt' }] },
-    { id: 'I6', name: 'Butter Salted', categoryId: 'C5', packSizes: [{ size: 500, uom: 'g' }] },
-    { id: 'I7', name: 'Cheddar Cheese Grated', categoryId: 'C6', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I8', name: 'Sugar White', categoryId: 'C7', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I9', name: 'Cake Flour', categoryId: 'C8', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I10', name: 'Spaghetti', categoryId: 'C9', packSizes: [{ size: 500, uom: 'g' }] },
-    { id: 'I11', name: 'Onion Fresh', categoryId: 'C10', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I12', name: 'Tomato Canned Chopped', categoryId: 'C11', packSizes: [{ size: 400, uom: 'g' }] },
-    { id: 'I13', name: 'Peas Frozen', categoryId: 'C12', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I14', name: 'Apples Fresh', categoryId: 'C13', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I15', name: 'Peaches Canned', categoryId: 'C14', packSizes: [{ size: 410, uom: 'g' }] },
-    { id: 'I16', name: 'Almonds Flaked', categoryId: 'C15', packSizes: [{ size: 100, uom: 'g' }] },
-    { id: 'I17', name: 'Paprika', categoryId: 'C16', packSizes: [{ size: 100, uom: 'g' }] },
-    { id: 'I18', name: 'Parsley Fresh', categoryId: 'C17', packSizes: [{ size: 1, uom: 'punnet' }] },
-    { id: 'I19', name: 'Tomato Ketchup', categoryId: 'C18', packSizes: [{ size: 500, uom: 'ml' }] },
-    { id: 'I20', name: 'Vinegar White Spirit', categoryId: 'C19', packSizes: [{ size: 750, uom: 'ml' }] },
-    { id: 'I21', name: 'Olive Oil', categoryId: 'C20', packSizes: [{ size: 500, uom: 'ml' }] },
-    { id: 'I22', name: 'Red Wine', categoryId: 'C21', packSizes: [{ size: 750, uom: 'ml' }] },
-    { id: 'I23', name: 'Potatoes Fresh', categoryId: 'C10', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I24', name: 'Cucumber Fresh', categoryId: 'C10', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I25', name: 'Yoghurt Plain', categoryId: 'C4', packSizes: [{ size: 500, uom: 'ml' }] },
-    { id: 'I26', name: 'Garlic Fresh', categoryId: 'C10', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I27', name: 'Mint Fresh', categoryId: 'C17', packSizes: [{ size: 1, uom: 'punnet' }] },
-    { id: 'I28', name: 'Cream', categoryId: 'C4', packSizes: [{ size: 250, uom: 'ml' }] },
-    { id: 'I29', name: 'Lettuce', categoryId: 'C10', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I30', name: 'Tomatoes Fresh', categoryId: 'C10', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I31', name: 'Mayonnaise', categoryId: 'C18', packSizes: [{ size: 750, uom: 'g' }] },
-    { id: 'I32', name: 'Chicken Whole', categoryId: 'C2', packSizes: [{ size: 1.5, uom: 'kg' }] },
-    { id: 'I33', name: 'Breadcrumbs Dried', categoryId: 'C3', packSizes: [{ size: 500, uom: 'g' }] },
-    { id: 'I34', name: 'Parmesan Cheese', categoryId: 'C6', packSizes: [{ size: 100, uom: 'g' }] },
-    { id: 'I35', name: 'Lemon', categoryId: 'C13', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I36', name: 'Thyme Fresh', categoryId: 'C17', packSizes: [{ size: 1, uom: 'punnet' }] },
-    { id: 'I37', name: 'Stock Chicken', categoryId: 'C18', packSizes: [{ size: 1, uom: 'lt' }] },
-    { id: 'I38', name: 'Rice Arborio', categoryId: 'C9', packSizes: [{ size: 500, uom: 'g' }] },
-    { id: 'I39', name: 'White Wine', categoryId: 'C21', packSizes: [{ size: 750, uom: 'ml' }] },
-    { id: 'I40', name: 'Mushrooms', categoryId: 'C10', packSizes: [{ size: 250, uom: 'g' }] },
-    { id: 'I41', name: 'Fish Stock', categoryId: 'C18', packSizes: [{ size: 1, uom: 'lt' }] },
-    { id: 'I42', name: 'Saffron', categoryId: 'C16', packSizes: [{ size: 1, uom: 'g' }] },
-    { id: 'I43', name: 'Prawns', categoryId: 'C2', packSizes: [{ size: 500, uom: 'g' }] },
-    { id: 'I44', name: 'Mussels', categoryId: 'C2', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I45', name: 'Peppers Red', categoryId: 'C10', packSizes: [{ size: 1, uom: 'each' }] },
-    { id: 'I46', name: 'Chorizo', categoryId: 'C2', packSizes: [{ size: 250, uom: 'g' }] },
-    { id: 'I47', name: 'Beef Sirloin', categoryId: 'C2', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I48', name: 'Black Pepper', categoryId: 'C16', packSizes: [{ size: 100, uom: 'g' }] },
-    { id: 'I49', name: 'Salt', categoryId: 'C16', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'I50', name: 'Sunflower Oil', categoryId: 'C20', packSizes: [{ size: 2, uom: 'lt' }] },
-    { id: 'I233', name: 'Peaches Fresh', categoryId: 'C13', packSizes: [{ size: 1, uom: 'kg' }] },
-];
-
-const findRecipeCategory = (id: string, allRecipeCategories: RecipeCategory[]) => allRecipeCategories.find(c => c.id === id)!;
-
+// This is now just placeholder/demo data for features not yet migrated to Firebase.
 export const allRecipes: Recipe[] = [
     {
         id: 'R1', name: 'Cold Cucumber Soup', description: 'A refreshing cold soup perfect for summer days.', 
@@ -283,8 +228,6 @@ export const allScheduledRecipes: ScheduledRecipe[] = [
 export const allCourseTypes: CourseType[] = [];
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
-
-export const allPersonnel: Personnel[] = [];
 
 export const allCourses: Course[] = [
     { id: 'C1', name: 'Kitchen Hand', courseTypeId: 'CT1', programManagerId: 'P9', facilitatorIds: ['P4', 'P5'], enrollmentIds: ['E1', 'E2'] },

@@ -45,7 +45,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients, allUOMs } from '@/lib/data';
+import { getIngredients, updateIngredient } from '@/lib/firebase/ingredients';
+import { getUoms } from '@/lib/firebase/uoms';
 import type { IngredientAdmin, PackSize, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -79,6 +80,7 @@ function PackagingDialog({
   uomList: UnitOfMeasure[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<PackagingFormValues>({
     resolver: zodResolver(packagingSchema),
@@ -93,9 +95,16 @@ function PackagingDialog({
     name: "packSizes",
   });
 
-  const onSubmit = (data: PackagingFormValues) => {
-    onSave(data.ingredientId, data.packSizes);
-    setIsOpen(false);
+  const onSubmit = async (data: PackagingFormValues) => {
+    try {
+      await updateIngredient(data.ingredientId, { packSizes: data.packSizes });
+      onSave(data.ingredientId, data.packSizes);
+      toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated.` });
+      setIsOpen(false);
+    } catch (error) {
+      console.error("Failed to save packaging:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to save packaging." });
+    }
   };
   
   React.useEffect(() => {
@@ -158,22 +167,40 @@ function PackagingDialog({
 
 
 export default function PackagingPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    async function fetchData() {
+      try {
+        setIsLoading(true);
+        const [ingredients, uoms] = await Promise.all([getIngredients(), getUoms()]);
+        setIngredientList(ingredients);
+        setUomList(uoms);
+      } catch (error) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchData();
+  }, [toast]);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => {
-      const newList = prevList.map(ingredient => 
+      return prevList.map(ingredient => 
         ingredient.id === ingredientId 
           ? { ...ingredient, packSizes: packSizes } 
           : ingredient
       );
-      const ingredientName = newList.find(i => i.id === ingredientId)?.name;
-      toast({ title: "Success", description: `Packaging for "${ingredientName}" updated.` });
-      return newList;
     });
   };
+  
+  if (isLoading) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>

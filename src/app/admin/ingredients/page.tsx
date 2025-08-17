@@ -45,7 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients } from '@/lib/data';
+import { getIngredients, addIngredient, updateIngredient, deleteIngredient } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { IngredientAdmin, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -74,6 +74,7 @@ function IngredientDialog({
   categoryList: IngredientCategory[];
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<IngredientFormValues>({
     resolver: zodResolver(ingredientSchema),
@@ -83,11 +84,24 @@ function IngredientDialog({
     },
   });
 
-  const onSubmit = (data: IngredientFormValues) => {
-    const id = ingredient?.id || `new-${Date.now()}`;
-    onSave({ ...data, id, packSizes: ingredient?.packSizes || [] });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: IngredientFormValues) => {
+    try {
+      const ingredientData = { name: data.name, categoryId: data.categoryId };
+      if (ingredient?.id) {
+        await updateIngredient(ingredient.id, ingredientData);
+        onSave({ ...ingredient, ...ingredientData });
+        toast({ title: "Success", description: "Ingredient updated successfully." });
+      } else {
+        const newIngredient = await addIngredient({ ...ingredientData, packSizes: [] });
+        onSave(newIngredient);
+        toast({ title: "Success", description: "Ingredient added successfully." });
+      }
+      setIsOpen(false);
+      form.reset();
+    } catch (error) {
+      console.error("Failed to save ingredient:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to save ingredient." });
+    }
   };
   
   React.useEffect(() => {
@@ -162,7 +176,7 @@ function IngredientDialog({
 
 
 export default function IngredientsPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
   const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -170,50 +184,61 @@ export default function IngredientsPage() {
   const { toast } = useToast();
   
   React.useEffect(() => {
-    async function fetchCategories() {
+    async function fetchData() {
       try {
         setIsLoading(true);
-        const categories = await getIngredientCategories();
+        const [ingredients, categories] = await Promise.all([
+          getIngredients(),
+          getIngredientCategories(),
+        ]);
+        setIngredientList(ingredients);
         setCategoryList(categories);
       } catch (error) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
       } finally {
         setIsLoading(false);
       }
     }
-    fetchCategories();
+    fetchData();
   }, [toast]);
 
   const handleSave = (ingredient: IngredientAdmin) => {
     setIngredientList(prevList => {
       const isEditing = prevList.some(i => i.id === ingredient.id);
       if (isEditing) {
-        toast({ title: "Success", description: `Ingredient "${ingredient.name}" updated.` });
         return prevList.map(i => i.id === ingredient.id ? ingredient : i);
       }
-      toast({ title: "Success", description: `Ingredient "${ingredient.name}" added.` });
-      return [...prevList, ingredient];
+      return [...prevList, ingredient].sort((a, b) => a.name.localeCompare(b.name));
     });
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this ingredient?')) {
       const ingredientToDelete = ingredientList.find(i => i.id === id);
-      setIngredientList(prevList => prevList.filter(i => i.id !== id));
-      if (ingredientToDelete) {
-        toast({ title: "Success", description: `Ingredient "${ingredientToDelete.name}" deleted.` });
+      try {
+        await deleteIngredient(id);
+        setIngredientList(prevList => prevList.filter(i => i.id !== id));
+        if (ingredientToDelete) {
+          toast({ title: "Success", description: `Ingredient "${ingredientToDelete.name}" deleted.` });
+        }
+      } catch (error) {
+         toast({ variant: "destructive", title: "Error", description: "Failed to delete ingredient." });
       }
     }
   };
 
-  const handleCategoryChange = (ingredientId: string, newCategoryId: string) => {
-    setIngredientList(prevList => 
-      prevList.map(ingredient => 
-        ingredient.id === ingredientId 
-          ? { ...ingredient, categoryId: newCategoryId } 
-          : ingredient
-      )
-    );
+  const handleCategoryChange = async (ingredientId: string, newCategoryId: string) => {
+    const originalList = [...ingredientList];
+    const updatedList = ingredientList.map(ing => ing.id === ingredientId ? { ...ing, categoryId: newCategoryId } : ing);
+    setIngredientList(updatedList);
+
+    try {
+        await updateIngredient(ingredientId, { categoryId: newCategoryId });
+        toast({ title: "Success", description: "Ingredient category updated." });
+    } catch (error) {
+        setIngredientList(originalList);
+        toast({ variant: "destructive", title: "Error", description: "Failed to update category." });
+    }
   };
   
   const filteredIngredients = React.useMemo(() => {
