@@ -45,11 +45,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { getCourses, addCourse, updateCourse, deleteCourse } from '@/lib/firebase/courses';
+import { getPersonnel } from '@/lib/firebase/personnel';
+import { getCourseTypes } from '@/lib/firebase/course-types';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, Users } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Users, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
@@ -85,6 +88,7 @@ function CourseDialog({
   personnelList: Personnel[];
   courseTypeList: CourseType[];
 }) {
+  const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
 
   const programManagers = personnelList.filter(p => p.role === 'Program Manager');
@@ -100,11 +104,23 @@ function CourseDialog({
     },
   });
 
-  const onSubmit = (data: CourseFormValues) => {
-    const id = course?.id || `new-${Date.now()}`;
-    onSave({ ...data, id });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: CourseFormValues) => {
+    try {
+        if (course?.id) {
+            await updateCourse(course.id, data);
+            onSave({ ...course, ...data });
+            toast({ title: "Success", description: "Course updated successfully." });
+        } else {
+            const newCourse = await addCourse(data);
+            onSave(newCourse);
+            toast({ title: "Success", description: "Course added successfully." });
+        }
+        setIsOpen(false);
+        form.reset();
+    } catch (error) {
+        console.error("Failed to save course:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save course." });
+    }
   };
   
   React.useEffect(() => {
@@ -329,27 +345,55 @@ export default function CoursesPage() {
   const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
   const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
   const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  const fetchData = React.useCallback(async () => {
+    try {
+        setIsLoading(true);
+        const [courses, personnel, courseTypes] = await Promise.all([
+            getCourses(),
+            getPersonnel(),
+            getCourseTypes(),
+            // In a real app, you would fetch enrollments here too
+        ]);
+        setCourseList(courses);
+        setPersonnelList(personnel);
+        setCourseTypeList(courseTypes);
+        setEnrollmentList([]); // Using empty array for now
+    } catch (error) {
+        console.error("Failed to fetch data:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch course data.' });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [toast]);
+
+  React.useEffect(() => {
+      fetchData();
+  }, [fetchData]);
   
-  const handleSave = (course: Course) => {
+  const handleSave = (savedCourse: Course) => {
     setCourseList(prevList => {
-      const isEditing = prevList.some(c => c.id === course.id);
+      const isEditing = prevList.some(c => c.id === savedCourse.id);
       if (isEditing) {
-        toast({ title: "Success", description: `Course "${course.name}" updated.` });
-        return prevList.map(c => c.id === course.id ? course : c);
+        return prevList.map(c => c.id === savedCourse.id ? savedCourse : c);
       } else {
-        toast({ title: "Success", description: `Course "${course.name}" added.` });
-        return [...prevList, course];
+        return [...prevList, savedCourse].sort((a,b) => a.name.localeCompare(b.name));
       }
     });
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this course?')) {
       const courseToDelete = courseList.find(c => c.id === id);
-      setCourseList(prevList => prevList.filter(c => c.id !== id));
-      if (courseToDelete) {
-        toast({ title: "Success", description: `Course "${courseToDelete.name}" deleted.` });
+      try {
+        await deleteCourse(id);
+        setCourseList(prevList => prevList.filter(c => c.id !== id));
+        if (courseToDelete) {
+          toast({ title: "Success", description: `Course "${courseToDelete.name}" deleted.` });
+        }
+      } catch (error) {
+         toast({ variant: "destructive", title: "Error", description: "Failed to delete course." });
       }
     }
   }
@@ -358,7 +402,11 @@ export default function CoursesPage() {
   const students = personnelList.filter(p => p.role === 'Student');
   
   if (isLoading) {
-    return <MainLayout><div>Loading...</div></MainLayout>
+    return <MainLayout>
+        <div className="flex items-center justify-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    </MainLayout>
   }
 
   return (
@@ -368,11 +416,11 @@ export default function CoursesPage() {
           <div>
             <CardTitle>Course Management</CardTitle>
             <CardDescription>
-              Manage courses and assign personnel. This page is not yet connected to the database.
+              Manage courses and assign personnel.
             </CardDescription>
           </div>
           <CourseDialog onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
-            <Button disabled>
+            <Button>
               <PlusCircle className="mr-2" />
               Add Course
             </Button>
@@ -390,33 +438,39 @@ export default function CoursesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {courseList.map((course) => (
-                <TableRow key={course.id}>
-                  <TableCell className="font-medium">{course.name}</TableCell>
-                  <TableCell>{getCourseTypeName(course.courseTypeId)}</TableCell>
-                  <TableCell>
-                     {getPersonnelName(course.programManagerId, personnelList)}
-                  </TableCell>
-                  <TableCell>
-                     <ViewStudentsDialog course={course} students={students} enrollments={enrollmentList}>
-                        <Button variant="outline" size="sm" disabled>
-                            <Users className="mr-2 h-4 w-4" />
-                            View {course.enrollmentIds?.length || 0}
-                        </Button>
-                     </ViewStudentsDialog>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <CourseDialog course={course} onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
-                       <Button variant="ghost" size="icon" disabled>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                    </CourseDialog>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(course.id)} disabled>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
+              {courseList.length === 0 ? (
+                <TableRow>
+                    <TableCell colSpan={5} className="text-center h-24">No courses found.</TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                courseList.map((course) => (
+                    <TableRow key={course.id}>
+                    <TableCell className="font-medium">{course.name}</TableCell>
+                    <TableCell>{getCourseTypeName(course.courseTypeId)}</TableCell>
+                    <TableCell>
+                        {getPersonnelName(course.programManagerId, personnelList)}
+                    </TableCell>
+                    <TableCell>
+                        <ViewStudentsDialog course={course} students={students} enrollments={enrollmentList}>
+                            <Button variant="outline" size="sm">
+                                <Users className="mr-2 h-4 w-4" />
+                                View {course.enrollmentIds?.length || 0}
+                            </Button>
+                        </ViewStudentsDialog>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        <CourseDialog course={course} onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
+                        <Button variant="ghost" size="icon">
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                        </CourseDialog>
+                        <Button variant="ghost" size="icon" onClick={() => handleDelete(course.id)}>
+                        <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </TableCell>
+                    </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

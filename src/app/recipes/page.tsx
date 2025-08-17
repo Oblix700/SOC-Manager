@@ -49,7 +49,9 @@ import {
 import { getUoms } from '@/lib/firebase/uoms';
 import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { getIngredients } from '@/lib/firebase/ingredients';
+import { getIngredients, addIngredient } from '@/lib/firebase/ingredients';
+import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
+import { getCourses } from '@/lib/firebase/courses';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -106,6 +108,7 @@ const getIngredientName = (id: string, type: 'ingredient' | 'recipe', ingredient
 }
 
 function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: IngredientCategory[] }) {
+  const { toast } = useToast();
   const form = useForm<NewIngredientFormValues>({
     resolver: zodResolver(newIngredientSchema),
     defaultValues: {
@@ -124,13 +127,16 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomLi
     form.setValue('name', ingredientName);
   }, [ingredientName, form]);
 
-  const onSubmit = (data: NewIngredientFormValues) => {
-    const newIngredient = {
-      id: `new-ing-${Date.now()}`,
-      ...data,
-    };
-    onSave(newIngredient);
-    onOpenChange(false);
+  const onSubmit = async (data: NewIngredientFormValues) => {
+    try {
+        const newIngredient = await addIngredient(data);
+        onSave(newIngredient);
+        toast({ title: "Success", description: "New ingredient added to master list." });
+        onOpenChange(false);
+    } catch (error) {
+        console.error("Failed to add ingredient:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not add new ingredient." });
+    }
   };
 
   return (
@@ -242,12 +248,30 @@ function RecipeDialog({
     name: "ingredients",
   });
 
-  const onSubmit = (data: RecipeFormValues) => {
-    const id = recipe?.id || `new-${Date.now()}`;
-    const category = recipeCategoryList.find(c => c.id === data.categoryId)!;
-    onSave({ ...data, id, category, courseIds: data.courseIds || [] });
-    setIsOpen(false);
-    form.reset();
+  const onSubmit = async (data: RecipeFormValues) => {
+    const category = recipeCategoryList.find(c => c.id === data.categoryId);
+    if (!category) {
+        toast({ variant: "destructive", title: "Error", description: "Invalid recipe category." });
+        return;
+    }
+
+    try {
+        const recipeData = { ...data, category, courseIds: data.courseIds || [] };
+        if (recipe?.id) {
+            await updateRecipe(recipe.id, recipeData);
+            onSave({ ...recipe, ...recipeData });
+            toast({ title: "Success", description: "Recipe updated successfully." });
+        } else {
+            const newRecipe = await addRecipe(recipeData);
+            onSave(newRecipe);
+            toast({ title: "Success", description: "Recipe added successfully." });
+        }
+        setIsOpen(false);
+        form.reset();
+    } catch (error) {
+        console.error("Failed to save recipe:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save recipe." });
+    }
   };
 
   React.useEffect(() => {
@@ -263,10 +287,7 @@ function RecipeDialog({
   }, [isOpen, recipe, form]);
 
   const handleNewIngredientSave = (newIngredient: IngredientAdmin) => {
-    setMasterIngredients(prev => {
-        const newList = [...prev, newIngredient];
-        return newList;
-    });
+    setMasterIngredients(prev => [...prev, newIngredient].sort((a, b) => a.name.localeCompare(b.name)));
     if (currentIngredientIndex !== null) {
       const currentIngredientField = form.getValues(`ingredients.${currentIngredientIndex}`);
       update(currentIngredientIndex, { ...currentIngredientField, id: newIngredient.id });
@@ -295,7 +316,7 @@ function RecipeDialog({
     const name = form.getValues('name');
     const description = form.getValues('description');
 
-    if (!name) return;
+    if (!name || form.getValues('categoryId')) return;
 
     setIsCategorizing(true);
     try {
@@ -486,7 +507,7 @@ function RecipeDialog({
                   <FormMessage>{form.formState.errors.ingredients?.message}</FormMessage>
                 </CardContent>
                 <CardFooter>
-                    <Button type="button" variant="outline" size="sm" onClick={() => append({ id: '', type: 'ingredient', quantity: 1, uom: 'pcs' })}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => append({ id: '', type: 'ingredient', quantity: 1, uom: 'each' })}>
                         <PlusCircle className="mr-2 h-4 w-4"/> Add Ingredient
                     </Button>
                 </CardFooter>
@@ -517,18 +538,20 @@ export default function RecipesPage() {
   const fetchData = React.useCallback(async () => {
     try {
       setIsLoading(true);
-      const [uoms, recipeCats, ingredientCats, ingredients] = await Promise.all([
+      const [uoms, recipeCats, ingredientCats, ingredients, recipes, courses] = await Promise.all([
           getUoms(),
           getRecipeCategories(),
           getIngredientCategories(),
           getIngredients(),
+          getRecipes(),
+          getCourses(),
       ]);
       setUomList(uoms);
       setRecipeCategoryList(recipeCats);
       setIngredientCategoryList(ingredientCats);
       setMasterIngredients(ingredients);
-      // In a real app, you'd fetch recipes and courses here too
-      // For now, we'll keep them as empty state
+      setRecipeList(recipes);
+      setCourseList(courses);
     } catch (error) {
       console.error("Failed to fetch initial data:", error);
       toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
@@ -541,19 +564,18 @@ export default function RecipesPage() {
     fetchData();
   }, [fetchData]);
   
-  const handleSave = (recipe: Recipe) => {
+  const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
-      const isEditing = prevList.some(r => r.id === recipe.id);
+      const isEditing = prevList.some(r => r.id === savedRecipe.id);
       if (isEditing) {
-        toast({ title: "Success", description: `Recipe "${recipe.name}" updated.` });
-        return prevList.map(r => r.id === recipe.id ? recipe : r);
+        return prevList.map(r => r.id === savedRecipe.id ? savedRecipe : r);
       }
-      toast({ title: "Success", description: `Recipe "${recipe.name}" added.` });
-      return [...prevList, recipe];
+      return [...prevList, savedRecipe].sort((a,b) => a.name.localeCompare(b.name));
     });
   };
   
-  const handleCourseChange = (recipeId: string, newCourseIds: string[]) => {
+  const handleCourseChange = async (recipeId: string, newCourseIds: string[]) => {
+    const originalRecipes = [...recipeList];
     setRecipeList(prevList => 
       prevList.map(recipe => 
         recipe.id === recipeId
@@ -561,59 +583,37 @@ export default function RecipesPage() {
           : recipe
       )
     );
+    try {
+        await updateRecipe(recipeId, { courseIds: newCourseIds });
+        toast({ title: "Success", description: "Recipe courses updated."})
+    } catch (error) {
+        setRecipeList(originalRecipes);
+        toast({ variant: "destructive", title: "Error", description: "Failed to update courses."})
+    }
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
       const recipeToDelete = recipeList.find(r => r.id === id);
-      setRecipeList(prevList => prevList.filter(r => r.id !== id));
-       if (recipeToDelete) {
-        toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted.` });
+      try {
+        await deleteRecipe(id);
+        setRecipeList(prevList => prevList.filter(r => r.id !== id));
+        if (recipeToDelete) {
+          toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted.` });
+        }
+      } catch (error) {
+        console.error("Failed to delete recipe:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to delete recipe." });
       }
     }
   };
-
-  const groupedRecipesByCourse = React.useMemo(() => {
-    const grouped = courseList.reduce((acc, course) => {
-        acc[course.id] = { ...course, recipes: [] };
-        return acc;
-    }, {} as Record<string, Course & { recipes: Recipe[] }>);
-
-    const unassignedRecipes: Recipe[] = [];
-
-    recipeList.forEach(recipe => {
-        if (recipe.courseIds && recipe.courseIds.length > 0) {
-            recipe.courseIds.forEach(courseId => {
-                if (grouped[courseId]) {
-                    grouped[courseId].recipes.push(recipe);
-                } else {
-                    unassignedRecipes.push(recipe);
-                }
-            });
-        } else {
-            unassignedRecipes.push(recipe);
-        }
-    });
-    
-    // Clean up courses that have no recipes
-    const result = Object.values(grouped).filter(course => course.recipes.length > 0);
-
-    if (unassignedRecipes.length > 0) {
-        result.push({
-            id: 'unassigned',
-            name: 'Unassigned Recipes',
-            courseTypeId: '',
-            programManagerId: '',
-            facilitatorIds: [],
-            recipes: unassignedRecipes
-        });
-    }
-
-    return result;
-  }, [recipeList, courseList]);
   
   if (isLoading) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
+    return <MainLayout>
+         <div className="flex items-center justify-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    </MainLayout>;
   }
 
   return (
