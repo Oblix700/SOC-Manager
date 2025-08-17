@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allRecipes, allIngredients } from '@/lib/data';
+import { allRecipes } from '@/lib/data';
+import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -46,24 +47,28 @@ interface ShoppingListItem {
 export default function ShoppingListPage() {
     const { toast } = useToast();
     const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
-    const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
+    const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     
     React.useEffect(() => {
-        async function fetchCategories() {
+        async function fetchData() {
             try {
                 setIsLoading(true);
-                const categories = await getIngredientCategories();
-                setIngredientCategories(categories);
+                const [fetchedIngredients, fetchedCategories] = await Promise.all([
+                    getIngredients(),
+                    getIngredientCategories()
+                ]);
+                setIngredients(fetchedIngredients);
+                setIngredientCategories(fetchedCategories);
             } catch (error) {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch ingredient categories.' });
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch required data.' });
             } finally {
                 setIsLoading(false);
             }
         }
-        fetchCategories();
+        fetchData();
     }, [toast]);
 
     const form = useForm<ShoppingListFormValues>({

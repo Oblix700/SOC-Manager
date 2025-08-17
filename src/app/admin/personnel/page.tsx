@@ -202,23 +202,22 @@ export default function PersonnelPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
-  const fetchPersonnelAndRanks = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const [personnel, ranks] = await Promise.all([getPersonnel(), getRanks()]);
-      setPersonnelList(personnel);
-      setRankList(ranks);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch personnel or ranks." });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
   React.useEffect(() => {
+    const fetchPersonnelAndRanks = async () => {
+      try {
+        setIsLoading(true);
+        const [personnel, ranks] = await Promise.all([getPersonnel(), getRanks()]);
+        setPersonnelList(personnel);
+        setRankList(ranks);
+      } catch (error) {
+        console.error("Failed to fetch data:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch personnel or ranks." });
+      } finally {
+        setIsLoading(false);
+      }
+    };
     fetchPersonnelAndRanks();
-  }, [fetchPersonnelAndRanks]);
+  }, [toast]);
 
   const handleSave = (savedPerson: Personnel) => {
     const isEditing = personnelList.some(p => p.id === savedPerson.id);
@@ -319,5 +318,3 @@ export default function PersonnelPage() {
     </MainLayout>
   );
 }
-
-    

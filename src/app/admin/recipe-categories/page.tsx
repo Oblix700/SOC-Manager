@@ -142,22 +142,21 @@ export default function RecipeCategoriesPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
 
-  const fetchCategories = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const categories = await getRecipeCategories();
-      setCategoryList(categories);
-    } catch (error) {
-      console.error("Failed to fetch recipe categories:", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch recipe categories." });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
   React.useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setIsLoading(true);
+        const categories = await getRecipeCategories();
+        setCategoryList(categories);
+      } catch (error) {
+        console.error("Failed to fetch recipe categories:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch recipe categories." });
+      } finally {
+        setIsLoading(false);
+      }
+    };
     fetchCategories();
-  }, [fetchCategories]);
+  }, [toast]);
 
   const handleSave = (savedCategory: RecipeCategory) => {
     const isEditing = categoryList.some(c => c.id === savedCategory.id);

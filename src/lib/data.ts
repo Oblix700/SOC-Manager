@@ -225,20 +225,4 @@ export const allScheduledRecipes: ScheduledRecipe[] = [
 
 // --- CORE DATA FOR COURSE MANAGEMENT ---
 
-export const allCourseTypes: CourseType[] = [];
-
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
-
-export const allCourses: Course[] = [
-    { id: 'C1', name: 'Kitchen Hand', courseTypeId: 'CT1', programManagerId: 'P9', facilitatorIds: ['P4', 'P5'], enrollmentIds: ['E1', 'E2'] },
-    { id: 'C2', name: 'Cook Course', courseTypeId: 'CT2', programManagerId: 'P10', facilitatorIds: ['P6', 'P7'], enrollmentIds: ['E3'] },
-    { id: 'C3', name: 'Chef Course', courseTypeId: 'CT1', programManagerId: 'P11', facilitatorIds: ['P8', 'P4'] },
-    { id: 'C4', name: 'Hospitality Services Manager', courseTypeId: 'CT3', programManagerId: 'P12', facilitatorIds: ['P5', 'P6'] },
-    { id: 'C5', name: 'Ration Management', courseTypeId: 'CT2', programManagerId: 'P13', facilitatorIds: ['P7', 'P8'] },
-];
-
-export const allEnrollments: Enrollment[] = [
-    { id: 'E1', studentId: 'S1', courseId: 'C1', studentCourseNumber: 'C1-001', results: [{ examName: 'Mid-Term Practical', score: 88 }] },
-    { id: 'E2', studentId: 'S2', courseId: 'C1', studentCourseNumber: 'C1-002', results: [{ examName: 'Mid-Term Practical', score: 76 }] },
-    { id: 'E3', studentId: 'S3', courseId: 'C2', studentCourseNumber: 'C2-001', results: [{ examName: 'Final Exam', score: 95 }] },
-];

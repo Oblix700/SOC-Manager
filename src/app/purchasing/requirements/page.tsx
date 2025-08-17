@@ -29,7 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { allCourses, allRecipes, allIngredients } from '@/lib/data';
+import { allRecipes, allStockItems } from '@/lib/data';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -66,9 +66,9 @@ interface RequirementLine {
 export default function DetermineRequirementPage() {
     const { toast } = useToast();
     const [stage, setStage] = React.useState<Stage>('details');
-    const [courses] = React.useState<Course[]>(allCourses);
+    const [courses] = React.useState<Course[]>([]);
     const [recipes] = React.useState<Recipe[]>(allRecipes);
-    const [ingredients] = React.useState<IngredientAdmin[]>(allIngredients);
+    const [ingredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
 

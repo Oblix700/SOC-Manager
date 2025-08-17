@@ -45,7 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allCourses as defaultCourses, allPersonnel as defaultPersonnel, allEnrollments as defaultEnrollments, allCourseTypes as defaultCourseTypes } from '@/lib/data';
+import { allRecipes, allStockItems } from '@/lib/data';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -326,10 +326,10 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
 
 export default function CoursesPage() {
   const { toast } = useToast();
-  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(defaultPersonnel);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(defaultEnrollments);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(defaultCourseTypes);
+  const [courseList, setCourseList] = React.useState<Course[]>([]);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   
   const handleSave = (course: Course) => {
@@ -369,11 +369,11 @@ export default function CoursesPage() {
           <div>
             <CardTitle>Course Management</CardTitle>
             <CardDescription>
-              Manage courses and assign personnel.
+              Manage courses and assign personnel. This page is not yet connected to the database.
             </CardDescription>
           </div>
           <CourseDialog onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
-            <Button>
+            <Button disabled>
               <PlusCircle className="mr-2" />
               Add Course
             </Button>
@@ -400,7 +400,7 @@ export default function CoursesPage() {
                   </TableCell>
                   <TableCell>
                      <ViewStudentsDialog course={course} students={students} enrollments={enrollmentList}>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" disabled>
                             <Users className="mr-2 h-4 w-4" />
                             View {course.enrollmentIds?.length || 0}
                         </Button>
@@ -408,11 +408,11 @@ export default function CoursesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <CourseDialog course={course} onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
-                       <Button variant="ghost" size="icon">
+                       <Button variant="ghost" size="icon" disabled>
                         <Edit className="h-4 w-4" />
                       </Button>
                     </CourseDialog>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(course.id)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(course.id)} disabled>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </TableCell>

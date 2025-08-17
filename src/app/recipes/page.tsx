@@ -46,10 +46,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients as defaultIngredients, allRecipes as defaultRecipes, allCourses as defaultCourses } from '@/lib/data';
+import { allRecipes as defaultRecipes } from '@/lib/data';
 import { getUoms } from '@/lib/firebase/uoms';
 import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
+import { getIngredients } from '@/lib/firebase/ingredients';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -265,9 +266,6 @@ function RecipeDialog({
   const handleNewIngredientSave = (newIngredient: IngredientAdmin) => {
     setMasterIngredients(prev => {
         const newList = [...prev, newIngredient];
-        // Note: In a real app, this would be an API call.
-        // For now, we simulate persistence for other components.
-        // localStorage.setItem('ingredients', JSON.stringify(newList));
         return newList;
     });
     if (currentIngredientIndex !== null) {
@@ -510,8 +508,8 @@ function RecipeDialog({
 export default function RecipesPage() {
   const { toast } = useToast();
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(defaultRecipes);
-  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(defaultIngredients);
-  const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
+  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
+  const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
   const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
   const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
@@ -521,14 +519,16 @@ export default function RecipesPage() {
     async function fetchData() {
       try {
         setIsLoading(true);
-        const [uoms, recipeCats, ingredientCats] = await Promise.all([
+        const [uoms, recipeCats, ingredientCats, ingredients] = await Promise.all([
             getUoms(),
             getRecipeCategories(),
             getIngredientCategories(),
+            getIngredients(),
         ]);
         setUomList(uoms);
         setRecipeCategoryList(recipeCats);
         setIngredientCategoryList(ingredientCats);
+        setMasterIngredients(ingredients);
       } catch (error) {
         console.error("Failed to fetch initial data:", error);
         toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
@@ -585,7 +585,6 @@ export default function RecipesPage() {
                 if (grouped[courseId]) {
                     grouped[courseId].recipes.push(recipe);
                 } else {
-                    // This case handles recipes assigned to a course that might not exist in the courseList
                     unassignedRecipes.push(recipe);
                 }
             });
