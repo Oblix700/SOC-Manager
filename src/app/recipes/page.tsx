@@ -46,7 +46,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients as defaultIngredients, allRecipeCategories, allRecipes as defaultRecipes, allUOMs, allCourses as defaultCourses, allIngredientCategories } from '@/lib/data';
+import { allIngredients as defaultIngredients, allRecipeCategories, allRecipes as defaultRecipes, allCourses as defaultCourses, allIngredientCategories } from '@/lib/data';
+import { getUoms } from '@/lib/firebase/uoms';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -510,8 +511,25 @@ export default function RecipesPage() {
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(defaultIngredients);
   const [courseList, setCourseList] = React.useState<Course[]>(defaultCourses);
   const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
   const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    async function fetchUoms() {
+      try {
+        setIsLoading(true);
+        const uoms = await getUoms();
+        setUomList(uoms);
+      } catch (error) {
+        console.error("Failed to fetch UOMs:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch units of measure." });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchUoms();
+  }, [toast]);
   
   const handleSave = (recipe: Recipe) => {
     setRecipeList(prevList => {
@@ -584,6 +602,10 @@ export default function RecipesPage() {
 
     return result;
   }, [recipeList, courseList]);
+  
+  if (isLoading) {
+    return <MainLayout><div>Loading...</div></MainLayout>;
+  }
 
   return (
     <MainLayout>

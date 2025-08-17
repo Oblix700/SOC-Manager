@@ -322,11 +322,7 @@ export const allScheduledRecipes: ScheduledRecipe[] = [
 
 // --- CORE DATA FOR COURSE MANAGEMENT ---
 
-export const allCourseTypes: CourseType[] = [
-    { id: 'CT1', name: 'Full-Time Diploma', description: 'Comprehensive, multi-month culinary diploma programs.' },
-    { id: 'CT2', name: 'Short Course', description: 'Focused courses on specific skills, lasting a few weeks.' },
-    { id: 'CT3', name: 'Weekend Workshop', description: 'Intensive workshops held over a weekend.' },
-];
+export const allCourseTypes: CourseType[] = [];
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
