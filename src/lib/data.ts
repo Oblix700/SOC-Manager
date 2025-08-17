@@ -1,5 +1,5 @@
 
-import type { Recipe, StockItem, Personnel, UnitOfMeasure, IngredientCategory, Course, RecipeCategory, PersonnelRole, Rank, IngredientAdmin, ScheduledRecipe, Enrollment, ExamResult, CourseType } from './types';
+import type { PersonnelRole } from './types';
 
 // This file is now primarily for defining static types or constants.
 // All dynamic application data should be fetched from Firebase services.

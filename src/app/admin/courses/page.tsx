@@ -347,30 +347,54 @@ export default function CoursesPage() {
   const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  const fetchData = React.useCallback(async () => {
-    try {
-        setIsLoading(true);
-        const [courses, personnel, courseTypes] = await Promise.all([
-            getCourses(),
-            getPersonnel(),
-            getCourseTypes(),
-            // In a real app, you would fetch enrollments here too
-        ]);
-        setCourseList(courses);
-        setPersonnelList(personnel);
-        setCourseTypeList(courseTypes);
-        setEnrollmentList([]); // Using empty array for now
-    } catch (error) {
-        console.error("Failed to fetch data:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch course data.' });
-    } finally {
-        setIsLoading(false);
-    }
-  }, [toast]);
+  React.useEffect(() => {
+    const fetchCourses = async () => {
+        try {
+            const courses = await getCourses();
+            setCourseList(courses);
+        } catch (error) {
+            console.error("Failed to fetch courses:", error);
+        }
+    };
+    fetchCourses();
+  }, []);
 
   React.useEffect(() => {
-      fetchData();
-  }, [fetchData]);
+    const fetchPersonnel = async () => {
+        try {
+            const personnel = await getPersonnel();
+            setPersonnelList(personnel);
+        } catch (error) {
+            console.error("Failed to fetch personnel:", error);
+        }
+    };
+    fetchPersonnel();
+  }, []);
+  
+  React.useEffect(() => {
+    const fetchCourseTypes = async () => {
+        try {
+            const courseTypes = await getCourseTypes();
+            setCourseTypeList(courseTypes);
+        } catch (error) {
+            console.error("Failed to fetch course types:", error);
+        }
+    };
+    fetchCourseTypes();
+  }, []);
+
+  React.useEffect(() => {
+    // We will implement enrollment fetching later
+    setEnrollmentList([]);
+  }, []);
+
+  React.useEffect(() => {
+    // This effect runs after all data has been fetched initially.
+    // We can set loading to false here. A more robust solution might use Promise.all
+    // in a single effect, but this approach isolates fetches.
+    const timer = setTimeout(() => setIsLoading(false), 500); // Small delay to prevent flash of loading
+    return () => clearTimeout(timer);
+  }, [courseList, personnelList, courseTypeList]);
   
   const handleSave = (savedCourse: Course) => {
     setCourseList(prevList => {

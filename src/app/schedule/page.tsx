@@ -8,13 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Recipe, ScheduledRecipe } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { getRecipes } from '@/lib/firebase/recipes';
 
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
@@ -24,9 +25,25 @@ export default function SchedulePage() {
   const [currentDate, setCurrentDate] = React.useState(new Date());
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   const [recipes, setRecipes] = React.useState<Recipe[]>([]);
   const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>([]);
+
+  React.useEffect(() => {
+    const fetchInitialData = async () => {
+        try {
+            // In a real app, you would also fetch scheduledRecipes from Firestore
+            const recipesData = await getRecipes();
+            setRecipes(recipesData);
+        } catch (error) {
+            console.error("Failed to fetch initial data:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    fetchInitialData();
+  }, []);
 
   const handleDateSelect = (date: Date | undefined) => {
     if (date) {
@@ -40,6 +57,8 @@ export default function SchedulePage() {
 
     const dateKey = format(selectedDate, 'yyyy-MM-dd');
     
+    // In a real app, you would save this to Firestore.
+    // For now, we update local state.
     setScheduledRecipes(prev => {
       const existing = prev.find(s => s.date === dateKey);
       if (existing) {
@@ -119,6 +138,14 @@ export default function SchedulePage() {
     return <div className="h-full w-full flex flex-col">{dayDisplay}</div>;
   });
   DayContent.displayName = 'DayContent';
+
+  if (isLoading) {
+    return <MainLayout>
+      <div className="flex items-center justify-center h-full">
+          <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    </MainLayout>;
+  }
 
   return (
     <MainLayout>

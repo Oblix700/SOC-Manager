@@ -14,9 +14,10 @@ import { Button } from '@/components/ui/button';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { ChevronsUpDown, ArrowRight } from 'lucide-react';
+import { ChevronsUpDown, ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { getIngredients } from '@/lib/firebase/ingredients';
+import { getRecipes } from '@/lib/firebase/recipes';
 
 interface ComboboxItem {
     id: string;
@@ -98,23 +99,36 @@ export default function QuickIngredientChangePage() {
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
 
-    const fetchData = React.useCallback(async () => {
-        try {
-            setIsLoading(true);
-            // In a real app, you would fetch recipes here too
-            const ingredients = await getIngredients();
-            setMasterIngredients(ingredients);
-        } catch (error) {
-            console.error("Failed to fetch data:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch master ingredients.' });
-        } finally {
-            setIsLoading(false);
-        }
-    }, [toast]);
+    React.useEffect(() => {
+        const fetchRecipes = async () => {
+            try {
+                const recipes = await getRecipes();
+                setRecipeList(recipes);
+            } catch (error) {
+                console.error("Failed to fetch recipes:", error);
+            }
+        };
+        fetchRecipes();
+    }, []);
 
     React.useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        const fetchIngredients = async () => {
+            try {
+                const ingredients = await getIngredients();
+                setMasterIngredients(ingredients);
+            } catch (error) {
+                console.error("Failed to fetch master ingredients:", error);
+            }
+        };
+        fetchIngredients();
+    }, []);
+
+    React.useEffect(() => {
+        if(recipeList.length > 0 && masterIngredients.length > 0) {
+            setIsLoading(false);
+        }
+    }, [recipeList, masterIngredients]);
+
 
     const uniqueRecipeIngredients = React.useMemo(() => {
         const ingredientsInRecipes = new Map<string, string>();
@@ -165,10 +179,12 @@ export default function QuickIngredientChangePage() {
 
         if (replacementCount > 0) {
             const newRecipeList = updatedRecipes.filter(r => r !== undefined) as Recipe[];
+            // Here you would call a Firestore service to batch update the recipes
+            // For now, we simulate the update locally.
             setRecipeList(newRecipeList);
             toast({
                 title: "Replacement Successful",
-                description: `Replaced "${fromName}" with "${toName}" in ${replacementCount} places across your recipes.`,
+                description: `Simulated replacing "${fromName}" with "${toName}" in ${replacementCount} places. Connect to a backend to save changes.`,
             });
         } else {
              toast({
@@ -182,7 +198,11 @@ export default function QuickIngredientChangePage() {
     };
     
     if (isLoading) {
-        return <MainLayout><div>Loading...</div></MainLayout>;
+        return <MainLayout>
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        </MainLayout>;
     }
 
     return (

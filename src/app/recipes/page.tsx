@@ -535,34 +535,31 @@ export default function RecipesPage() {
   const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  const fetchData = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const [uoms, recipeCats, ingredientCats, ingredients, recipes, courses] = await Promise.all([
-          getUoms(),
-          getRecipeCategories(),
-          getIngredientCategories(),
-          getIngredients(),
-          getRecipes(),
-          getCourses(),
-      ]);
-      setUomList(uoms);
-      setRecipeCategoryList(recipeCats);
-      setIngredientCategoryList(ingredientCats);
-      setMasterIngredients(ingredients);
-      setRecipeList(recipes);
-      setCourseList(courses);
-    } catch (error) {
-      console.error("Failed to fetch initial data:", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch required data." });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
   React.useEffect(() => {
+    const fetchData = async () => {
+        try {
+            const [uoms, recipeCats, ingredientCats, ingredients, recipes, courses] = await Promise.all([
+                getUoms(),
+                getRecipeCategories(),
+                getIngredientCategories(),
+                getIngredients(),
+                getRecipes(),
+                getCourses(),
+            ]);
+            setUomList(uoms);
+            setRecipeCategoryList(recipeCats);
+            setIngredientCategoryList(ingredientCats);
+            setMasterIngredients(ingredients);
+            setRecipeList(recipes);
+            setCourseList(courses);
+        } catch (error) {
+            console.error("Failed to fetch initial data:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
     fetchData();
-  }, [fetchData]);
+  }, []);
   
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {

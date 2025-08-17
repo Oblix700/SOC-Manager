@@ -34,13 +34,15 @@ import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, ArrowRight, Package, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Package, RefreshCw, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { getIngredients } from '@/lib/firebase/ingredients';
+import { getCourses } from '@/lib/firebase/courses';
+import { getRecipes } from '@/lib/firebase/recipes';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -66,8 +68,8 @@ interface RequirementLine {
 export default function DetermineRequirementPage() {
     const { toast } = useToast();
     const [stage, setStage] = React.useState<Stage>('details');
-    const [courses] = React.useState<Course[]>([]);
-    const [recipes] = React.useState<Recipe[]>([]);
+    const [courses, setCourses] = React.useState<Course[]>([]);
+    const [recipes, setRecipes] = React.useState<Recipe[]>([]);
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
@@ -85,26 +87,27 @@ export default function DetermineRequirementPage() {
         defaultValues: { courseId: '', courseNumber: '', studentCount: 1 },
     });
 
-    const fetchInitialData = React.useCallback(async () => {
-        try {
-            setIsLoading(true);
-            const [categories, ingredientsData] = await Promise.all([
-              getIngredientCategories(),
-              getIngredients()
-            ]);
-            setIngredientCategories(categories);
-            setIngredients(ingredientsData);
-        } catch (error) {
-            console.error('Failed to fetch initial data:', error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch initial data.' });
-        } finally {
-            setIsLoading(false);
-        }
-    }, [toast]);
-
     React.useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                const [categoriesData, ingredientsData, coursesData, recipesData] = await Promise.all([
+                  getIngredientCategories(),
+                  getIngredients(),
+                  getCourses(),
+                  getRecipes(),
+                ]);
+                setIngredientCategories(categoriesData);
+                setIngredients(ingredientsData);
+                setCourses(coursesData);
+                setRecipes(recipesData);
+            } catch (error) {
+                console.error('Failed to fetch initial data:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
         fetchInitialData();
-    }, [fetchInitialData]);
+    }, []);
 
     const handleRequirementSubmit = (values: RequirementFormValues) => {
         const course = courses.find(c => c.id === values.courseId);
@@ -267,6 +270,7 @@ export default function DetermineRequirementPage() {
             });
             return;
         }
+        // In a real app, you would save this to Firestore.
         console.log("Saving Requirement:", {
             course: selectedCourse,
             courseNumber,
@@ -291,7 +295,11 @@ export default function DetermineRequirementPage() {
     }, [requirementLines]);
 
     if (isLoading) {
-        return <MainLayout><div>Loading...</div></MainLayout>;
+        return <MainLayout>
+             <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        </MainLayout>;
     }
 
     if (stage === 'recipes') {

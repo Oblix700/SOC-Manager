@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
+import { getRecipes } from '@/lib/firebase/recipes';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,7 +23,7 @@ import * as z from 'zod';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const shoppingListSchema = z.object({
@@ -51,27 +52,25 @@ export default function ShoppingListPage() {
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     
-    const fetchData = React.useCallback(async () => {
-        try {
-            setIsLoading(true);
-            const [fetchedIngredients, fetchedCategories] = await Promise.all([
-                getIngredients(),
-                getIngredientCategories()
-            ]);
-            setIngredients(fetchedIngredients);
-            setIngredientCategories(fetchedCategories);
-            // In a real app, you would fetch recipes here as well
-        } catch (error) {
-            console.error("Failed to fetch data:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch required data.' });
-        } finally {
-            setIsLoading(false);
-        }
-    }, [toast]);
-
     React.useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [fetchedIngredients, fetchedCategories, fetchedRecipes] = await Promise.all([
+                    getIngredients(),
+                    getIngredientCategories(),
+                    getRecipes(),
+                ]);
+                setIngredients(fetchedIngredients);
+                setIngredientCategories(fetchedCategories);
+                setRecipes(fetchedRecipes);
+            } catch (error) {
+                console.error("Failed to fetch data:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
         fetchData();
-    }, [fetchData]);
+    }, []);
 
     const form = useForm<ShoppingListFormValues>({
         resolver: zodResolver(shoppingListSchema),
@@ -167,7 +166,11 @@ export default function ShoppingListPage() {
     };
 
     if (isLoading) {
-        return <MainLayout><div>Loading...</div></MainLayout>;
+        return <MainLayout>
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        </MainLayout>;
     }
 
     return (
