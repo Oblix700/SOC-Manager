@@ -52,6 +52,7 @@ import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import { getIngredients, addIngredient } from '@/lib/firebase/ingredients';
 import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
 import { getCourses } from '@/lib/firebase/courses';
+import { allRecipes } from '@/lib/data';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -262,6 +263,7 @@ function RecipeDialog({
             onSave({ ...recipe, ...recipeData });
             toast({ title: "Success", description: "Recipe updated successfully." });
         } else {
+            // This is a mock add. In a real app, you'd get the new ID from the DB.
             const newRecipe = await addRecipe(recipeData);
             onSave(newRecipe);
             toast({ title: "Success", description: "Recipe added successfully." });
@@ -527,7 +529,7 @@ function RecipeDialog({
 
 export default function RecipesPage() {
   const { toast } = useToast();
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
   const [courseList, setCourseList] = React.useState<Course[]>([]);
   const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
@@ -536,30 +538,30 @@ export default function RecipesPage() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
+    // We are using mock data for recipes, but fetching other data live
     const fetchData = async () => {
         try {
-            const [uoms, recipeCats, ingredientCats, ingredients, recipes, courses] = await Promise.all([
+            const [uoms, recipeCats, ingredientCats, ingredients, courses] = await Promise.all([
                 getUoms(),
                 getRecipeCategories(),
                 getIngredientCategories(),
                 getIngredients(),
-                getRecipes(),
                 getCourses(),
             ]);
             setUomList(uoms);
             setRecipeCategoryList(recipeCats);
             setIngredientCategoryList(ingredientCats);
             setMasterIngredients(ingredients);
-            setRecipeList(recipes);
             setCourseList(courses);
         } catch (error) {
             console.error("Failed to fetch initial data:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load required data.' });
         } finally {
             setIsLoading(false);
         }
     };
     fetchData();
-  }, []);
+  }, [toast]);
   
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
@@ -572,35 +574,21 @@ export default function RecipesPage() {
   };
   
   const handleCourseChange = async (recipeId: string, newCourseIds: string[]) => {
-    const originalRecipes = [...recipeList];
-    setRecipeList(prevList => 
-      prevList.map(recipe => 
-        recipe.id === recipeId
-          ? { ...recipe, courseIds: newCourseIds } 
-          : recipe
-      )
-    );
-    try {
-        await updateRecipe(recipeId, { courseIds: newCourseIds });
-        toast({ title: "Success", description: "Recipe courses updated."})
-    } catch (error) {
-        setRecipeList(originalRecipes);
-        toast({ variant: "destructive", title: "Error", description: "Failed to update courses."})
+    // This is a mock update for the demo
+    const updatedRecipe = recipeList.find(r => r.id === recipeId);
+    if(updatedRecipe) {
+       handleSave({ ...updatedRecipe, courseIds: newCourseIds });
+       toast({ title: "Success", description: "Recipe courses updated (demo)." })
     }
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
+       // This is a mock delete for the demo
       const recipeToDelete = recipeList.find(r => r.id === id);
-      try {
-        await deleteRecipe(id);
-        setRecipeList(prevList => prevList.filter(r => r.id !== id));
-        if (recipeToDelete) {
-          toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted.` });
-        }
-      } catch (error) {
-        console.error("Failed to delete recipe:", error);
-        toast({ variant: "destructive", title: "Error", description: "Failed to delete recipe." });
+      setRecipeList(prevList => prevList.filter(r => r.id !== id));
+      if (recipeToDelete) {
+        toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted (demo).` });
       }
     }
   };

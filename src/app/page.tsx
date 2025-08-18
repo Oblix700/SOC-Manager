@@ -32,15 +32,23 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Recipe, StockItem } from '@/lib/types';
+import { allRecipes } from '@/lib/data';
 
 export default function Dashboard() {
   const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
   const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
   const [recentRecipes, setRecentRecipes] = React.useState<Recipe[]>([]);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
 
-  // Here you would fetch your data from a service
-  // For now, we'll just use the empty arrays
+  React.useEffect(() => {
+    // Here you would fetch your data from a service
+    // For now, we'll just use the mock data
+    setRecipeList(allRecipes);
+    setRecentRecipes(allRecipes.slice(0, 2)); // Show first 2 as "recent"
+    setLowStockItems([]); // Assume stock is fine for now
+    setIsLoading(false);
+  }, []);
+
 
   return (
     <MainLayout>
