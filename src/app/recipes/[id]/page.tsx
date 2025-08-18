@@ -5,8 +5,6 @@ import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { notFound, useParams } from 'next/navigation';
-import { getRecipe } from '@/lib/firebase/recipes';
-import { getIngredients } from '@/lib/firebase/ingredients';
 import {
   Card,
   CardContent,
@@ -27,13 +25,12 @@ import { ArrowLeft, ChefHat, Leaf, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { allRecipes, allIngredients } from '@/lib/data';
 
 export default function RecipePage() {
   const params = useParams();
   const { toast } = useToast();
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
-  const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
-  const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
   const id = params.id as string;
@@ -41,33 +38,15 @@ export default function RecipePage() {
   React.useEffect(() => {
     if (!id) return;
     
-    const fetchData = async () => {
-        try {
-            setIsLoading(true);
-            const [currentRecipe, ingredients, recipes] = await Promise.all([
-                getRecipe(id),
-                getIngredients(),
-                // In a real app, you might just fetch recipes needed for sub-recipes
-                // For simplicity, we fetch all here.
-                [] // getRecipes() can be added here if needed
-            ]);
+    setIsLoading(true);
+    // Simulating a fetch from the mock data
+    const currentRecipe = allRecipes.find(r => r.id === id);
+    if (currentRecipe) {
+        setRecipe(currentRecipe);
+    }
+    setIsLoading(false);
 
-            if (currentRecipe) {
-                setRecipe(currentRecipe);
-            }
-            setAllIngredients(ingredients);
-            setAllRecipes(recipes);
-
-        } catch (error) {
-            console.error("Failed to fetch recipe details:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not load recipe details.'})
-        } finally {
-            setIsLoading(false);
-        }
-    };
-    
-    fetchData();
-  }, [id, toast]);
+  }, [id]);
 
   if (isLoading) {
     return <MainLayout>
@@ -105,7 +84,7 @@ export default function RecipePage() {
       return allIngredients.find(i => i.id === ingredientId)?.name;
     }
     // For now, we are not fetching all recipes for sub-recipe name lookup
-    return recipe.ingredients.find(i => i.id === ingredientId) ? 'Sub-Recipe' : 'Unknown';
+    return allRecipes.find(r => r.id === ingredientId)?.name || 'Unknown Sub-Recipe';
   };
 
   return (

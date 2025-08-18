@@ -46,13 +46,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getUoms } from '@/lib/firebase/uoms';
-import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
-import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { getIngredients, addIngredient } from '@/lib/firebase/ingredients';
-import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
-import { getCourses } from '@/lib/firebase/courses';
-import { allRecipes } from '@/lib/data';
+import { addIngredient } from '@/lib/firebase/ingredients';
+import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -259,14 +254,14 @@ function RecipeDialog({
     try {
         const recipeData = { ...data, category, courseIds: data.courseIds || [] };
         if (recipe?.id) {
-            await updateRecipe(recipe.id, recipeData);
+            // Mock update
             onSave({ ...recipe, ...recipeData });
-            toast({ title: "Success", description: "Recipe updated successfully." });
+            toast({ title: "Success", description: "Recipe updated successfully (demo)." });
         } else {
-            // This is a mock add. In a real app, you'd get the new ID from the DB.
-            const newRecipe = await addRecipe(recipeData);
+            // Mock add
+            const newRecipe = { ...recipeData, id: `recipe-${Date.now()}`};
             onSave(newRecipe);
-            toast({ title: "Success", description: "Recipe added successfully." });
+            toast({ title: "Success", description: "Recipe added successfully (demo)." });
         }
         setIsOpen(false);
         form.reset();
@@ -530,38 +525,12 @@ function RecipeDialog({
 export default function RecipesPage() {
   const { toast } = useToast();
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
-  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>([]);
-  const [courseList, setCourseList] = React.useState<Course[]>([]);
-  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>([]);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    // We are using mock data for recipes, but fetching other data live
-    const fetchData = async () => {
-        try {
-            const [uoms, recipeCats, ingredientCats, ingredients, courses] = await Promise.all([
-                getUoms(),
-                getRecipeCategories(),
-                getIngredientCategories(),
-                getIngredients(),
-                getCourses(),
-            ]);
-            setUomList(uoms);
-            setRecipeCategoryList(recipeCats);
-            setIngredientCategoryList(ingredientCats);
-            setMasterIngredients(ingredients);
-            setCourseList(courses);
-        } catch (error) {
-            console.error("Failed to fetch initial data:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not load required data.' });
-        } finally {
-            setIsLoading(false);
-        }
-    };
-    fetchData();
-  }, [toast]);
+  const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [courseList, setCourseList] = React.useState<Course[]>(allCourses);
+  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  const [isLoading, setIsLoading] = React.useState(false);
   
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
