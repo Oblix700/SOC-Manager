@@ -45,9 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getCourses, addCourse, updateCourse, deleteCourse } from '@/lib/firebase/courses';
-import { getPersonnel } from '@/lib/firebase/personnel';
-import { getCourseTypes } from '@/lib/firebase/course-types';
+import { allCourses, allPersonnel, allCourseTypes, allEnrollments } from '@/lib/data';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -107,13 +105,12 @@ function CourseDialog({
   const onSubmit = async (data: CourseFormValues) => {
     try {
         if (course?.id) {
-            await updateCourse(course.id, data);
-            onSave({ ...course, ...data });
-            toast({ title: "Success", description: "Course updated successfully." });
+            onSave({ ...course, ...data, enrollmentIds: course.enrollmentIds || [] });
+            toast({ title: "Success", description: "Course updated successfully (demo)." });
         } else {
-            const newCourse = await addCourse(data);
+            const newCourse = { ...data, id: `course-${Date.now()}`, enrollmentIds: [] };
             onSave(newCourse);
-            toast({ title: "Success", description: "Course added successfully." });
+            toast({ title: "Success", description: "Course added successfully (demo)." });
         }
         setIsOpen(false);
         form.reset();
@@ -341,60 +338,11 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
 
 export default function CoursesPage() {
   const { toast } = useToast();
-  const [courseList, setCourseList] = React.useState<Course[]>([]);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>([]);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>([]);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const fetchCourses = async () => {
-        try {
-            const courses = await getCourses();
-            setCourseList(courses);
-        } catch (error) {
-            console.error("Failed to fetch courses:", error);
-        }
-    };
-    fetchCourses();
-  }, []);
-
-  React.useEffect(() => {
-    const fetchPersonnel = async () => {
-        try {
-            const personnel = await getPersonnel();
-            setPersonnelList(personnel);
-        } catch (error) {
-            console.error("Failed to fetch personnel:", error);
-        }
-    };
-    fetchPersonnel();
-  }, []);
-  
-  React.useEffect(() => {
-    const fetchCourseTypes = async () => {
-        try {
-            const courseTypes = await getCourseTypes();
-            setCourseTypeList(courseTypes);
-        } catch (error) {
-            console.error("Failed to fetch course types:", error);
-        }
-    };
-    fetchCourseTypes();
-  }, []);
-
-  React.useEffect(() => {
-    // We will implement enrollment fetching later
-    setEnrollmentList([]);
-  }, []);
-
-  React.useEffect(() => {
-    // This effect runs after all data has been fetched initially.
-    // We can set loading to false here. A more robust solution might use Promise.all
-    // in a single effect, but this approach isolates fetches.
-    const timer = setTimeout(() => setIsLoading(false), 500); // Small delay to prevent flash of loading
-    return () => clearTimeout(timer);
-  }, [courseList, personnelList, courseTypeList]);
+  const [courseList, setCourseList] = React.useState<Course[]>(allCourses);
+  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(allPersonnel);
+  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(allEnrollments);
+  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(allCourseTypes);
+  const [isLoading, setIsLoading] = React.useState(false);
   
   const handleSave = (savedCourse: Course) => {
     setCourseList(prevList => {
@@ -411,10 +359,9 @@ export default function CoursesPage() {
     if(window.confirm('Are you sure you want to delete this course?')) {
       const courseToDelete = courseList.find(c => c.id === id);
       try {
-        await deleteCourse(id);
         setCourseList(prevList => prevList.filter(c => c.id !== id));
         if (courseToDelete) {
-          toast({ title: "Success", description: `Course "${courseToDelete.name}" deleted.` });
+          toast({ title: "Success", description: `Course "${courseToDelete.name}" deleted (demo).` });
         }
       } catch (error) {
          toast({ variant: "destructive", title: "Error", description: "Failed to delete course." });

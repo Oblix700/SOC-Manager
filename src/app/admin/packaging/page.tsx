@@ -45,8 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getIngredients, updateIngredient } from '@/lib/firebase/ingredients';
-import { getUoms } from '@/lib/firebase/uoms';
+import { allIngredients, allUOMs } from '@/lib/data';
 import type { IngredientAdmin, PackSize, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -97,9 +96,8 @@ function PackagingDialog({
 
   const onSubmit = async (data: PackagingFormValues) => {
     try {
-      await updateIngredient(data.ingredientId, { packSizes: data.packSizes });
       onSave(data.ingredientId, data.packSizes);
-      toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated.` });
+      toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated (demo).` });
       setIsOpen(false);
     } catch (error) {
       console.error("Failed to save packaging:", error);
@@ -167,28 +165,9 @@ function PackagingDialog({
 
 
 export default function PackagingPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-  const { toast } = useToast();
-
-  const fetchData = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const [ingredients, uoms] = await Promise.all([getIngredients(), getUoms()]);
-      setIngredientList(ingredients);
-      setUomList(uoms);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch data.' });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
-  React.useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => {

@@ -1,5 +1,5 @@
 
-import type { PersonnelRole, Recipe, RecipeCategory, UnitOfMeasure, IngredientCategory, IngredientAdmin, UOM, Course, Personnel, Rank, CourseType, Enrollment } from './types';
+import type { PersonnelRole, Recipe, RecipeCategory, UnitOfMeasure, IngredientCategory, IngredientAdmin, UOM, Course, Personnel, Rank, CourseType, Enrollment, StockItem, ScheduledRecipe } from './types';
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
@@ -11,6 +11,8 @@ export const allRecipeCategories: RecipeCategory[] = [
   { id: 'cat-5', name: 'Soup' },
   { id: 'cat-6', name: 'Breakfast' },
   { id: 'cat-7', name: 'Side Dish' },
+  { id: 'cat-8', name: 'Bakery' },
+  { id: 'cat-9', name: 'Sauce' },
 ];
 
 export const allIngredientCategories: IngredientCategory[] = [
@@ -35,28 +37,43 @@ export const allUOMs: UnitOfMeasure[] = [
     { id: 'uom-9', name: 'Cup', abbreviation: 'cup' },
     { id: 'uom-10', name: 'Ounce', abbreviation: 'oz' },
     { id: 'uom-11', name: 'Pound', abbreviation: 'lb' },
+    { id: 'uom-12', name: 'Bag', abbreviation: 'bag' },
+    { id: 'uom-13', name: 'Punnet', abbreviation: 'punnet' },
 ];
 
 export const allIngredients: IngredientAdmin[] = [
     { id: 'ing-beef', name: 'Beef Chuck', categoryId: 'ing-cat-2', packSizes: [{ size: 1, uom: 'kg' }] },
-    { id: 'ing-carrot', name: 'Carrot', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'bag' }] },
-    { id: 'ing-potato', name: 'Potato', categoryId: 'ing-cat-1', packSizes: [{ size: 5, uom: 'kg' }, { size: 1, uom: 'pcs' }] },
-    { id: 'ing-onion', name: 'Onion', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'pcs' }] },
+    { id: 'ing-carrot', name: 'Carrot', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'bag', remarks: '500g bag' }] },
+    { id: 'ing-potato', name: 'Potato', categoryId: 'ing-cat-1', packSizes: [{ size: 5, uom: 'kg' }, { size: 1, uom: 'each' }] },
+    { id: 'ing-onion', name: 'Onion', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'each' }] },
     { id: 'ing-beef-stock', name: 'Beef Stock', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'l' }] },
     { id: 'ing-chocolate', name: 'Dark Chocolate', categoryId: 'ing-cat-6', packSizes: [{ size: 200, uom: 'g' }] },
     { id: 'ing-butter', name: 'Unsalted Butter', categoryId: 'ing-cat-4', packSizes: [{ size: 250, uom: 'g' }] },
     { id: 'ing-egg', name: 'Egg', categoryId: 'ing-cat-4', packSizes: [{ size: 12, uom: 'pcs' }] },
     { id: 'ing-sugar', name: 'Caster Sugar', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'kg' }] },
     { id: 'ing-flour', name: 'All-Purpose Flour', categoryId: 'ing-cat-5', packSizes: [{ size: 1.5, uom: 'kg' }] },
-    { id: 'ing-baguette', name: 'Baguette', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'pcs' }] },
-    { id: 'ing-garlic', name: 'Garlic', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'pcs' }, { size: 250, uom: 'g' }] },
+    { id: 'ing-baguette', name: 'Baguette', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-garlic', name: 'Garlic', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }, { size: 250, uom: 'g' }] },
     { id: 'ing-parsley', name: 'Parsley', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'punnet' }] },
     { id: 'ing-chicken-breast', name: 'Chicken Breast', categoryId: 'ing-cat-2', packSizes: [{ size: 1, uom: 'kg' }] },
     { id: 'ing-lettuce', name: 'Romaine Lettuce', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }] },
     { id: 'ing-parmesan', name: 'Parmesan Cheese', categoryId: 'ing-cat-4', packSizes: [{ size: 200, uom: 'g' }] },
     { id: 'ing-croutons', name: 'Croutons', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'bag' }] },
-    { id: 'ing-lemon', name: 'Lemon', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'pcs' }] },
+    { id: 'ing-lemon', name: 'Lemon', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }] },
     { id: 'ing-olive-oil', name: 'Olive Oil', categoryId: 'ing-cat-6', packSizes: [{ size: 500, uom: 'ml' }] },
+    { id: 'ing-tomato', name: 'Tomatoes', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-veg-stock', name: 'Vegetable Stock', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'l' }] },
+    { id: 'ing-cream', name: 'Heavy Cream', categoryId: 'ing-cat-4', packSizes: [{ size: 500, uom: 'ml' }] },
+    { id: 'ing-bread', name: 'Sourdough Bread', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-milk', name: 'Milk', categoryId: 'ing-cat-4', packSizes: [{ size: 2, uom: 'l' }] },
+    { id: 'ing-asparagus', name: 'Asparagus', categoryId: 'ing-cat-1', packSizes: [{ size: 500, uom: 'g' }] },
+    { id: 'ing-salt', name: 'Salt', categoryId: 'ing-cat-7', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-pepper', name: 'Black Pepper', categoryId: 'ing-cat-7', packSizes: [{ size: 100, uom: 'g' }] },
+    { id: 'ing-spaghetti', name: 'Spaghetti', categoryId: 'ing-cat-5', packSizes: [{ size: 500, uom: 'g' }] },
+    { id: 'ing-pancetta', name: 'Pancetta', categoryId: 'ing-cat-2', packSizes: [{ size: 150, uom: 'g' }] },
+    { id: 'ing-apple', name: 'Cooking Apples', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-oats', name: 'Rolled Oats', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-basil', name: 'Fresh Basil', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'punnet' }] },
 ];
 
 export const allRanks: Rank[] = [
@@ -95,165 +112,155 @@ export const allEnrollments: Enrollment[] = [
     { id: 'enroll-2', studentId: 'user-5', courseId: 'course-2', studentCourseNumber: 'ABM-2024-001', results: [] },
 ];
 
-
-export const allRecipes: Recipe[] = [
-    {
-        id: 'recipe-1',
-        name: 'Classic Beef Stew',
-        description: 'A hearty and warming beef stew with root vegetables, perfect for a cold day. Slow-cooked to bring out the rich flavors.',
-        category: allRecipeCategories[0],
-        ingredients: [
-            { id: 'ing-beef', type: 'ingredient', quantity: 1, uom: 'kg' },
-            { id: 'ing-carrot', type: 'ingredient', quantity: 2, uom: 'pcs' },
-            { id: 'ing-potato', type: 'ingredient', quantity: 3, uom: 'pcs' },
-            { id: 'ing-onion', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-beef-stock', type: 'ingredient', quantity: 500, uom: 'ml' },
-            { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
-            { id: 'ing-flour', type: 'ingredient', quantity: 30, uom: 'g' },
-        ],
-        courseIds: ['course-1']
-    },
-    {
-        id: 'recipe-2',
-        name: 'Chocolate Lava Cake',
-        description: 'Indulgent and decadent chocolate cakes with a molten, gooey center. A dessert that is sure to impress.',
-        category: allRecipeCategories[1],
-        ingredients: [
-            { id: 'ing-chocolate', type: 'ingredient', quantity: 200, uom: 'g' },
-            { id: 'ing-butter', type: 'ingredient', quantity: 100, uom: 'g' },
-            { id: 'ing-egg', type: 'ingredient', quantity: 2, uom: 'pcs' },
-            { id: 'ing-sugar', type: 'ingredient', quantity: 50, uom: 'g' },
-            { id: 'ing-flour', type: 'ingredient', quantity: 30, uom: 'g' },
-        ],
-        courseIds: ['course-1', 'course-2', 'course-3']
-    },
-    {
-        id: 'recipe-3',
-        name: 'Garlic Bread',
-        description: 'Crispy, buttery, and loaded with garlic. The perfect side for any pasta dish or soup.',
-        category: allRecipeCategories[6],
-        ingredients: [
-            { id: 'ing-baguette', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-butter', type: 'ingredient', quantity: 100, uom: 'g' },
-            { id: 'ing-garlic', type: 'ingredient', quantity: 3, uom: 'pcs' },
-            { id: 'ing-parsley', type: 'ingredient', quantity: 10, uom: 'g' },
-        ],
-        courseIds: ['course-2']
-    },
-    {
-        id: 'recipe-4',
-        name: 'Chicken Caesar Salad',
-        description: 'A classic salad with grilled chicken, romaine lettuce, croutons, and creamy Caesar dressing.',
-        category: allRecipeCategories[3],
-        ingredients: [
-            { id: 'ing-chicken-breast', type: 'ingredient', quantity: 200, uom: 'g' },
-            { id: 'ing-lettuce', type: 'ingredient', quantity: 1, uom: 'each' },
-            { id: 'ing-croutons', type: 'ingredient', quantity: 50, uom: 'g' },
-            { id: 'ing-parmesan', type: 'ingredient', quantity: 30, uom: 'g' },
-            { id: 'ing-lemon', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-olive-oil', type: 'ingredient', quantity: 2, uom: 'tbsp' },
-        ],
-        courseIds: ['course-1']
-    },
-    {
-        id: 'recipe-5',
-        name: 'Tomato Soup',
-        description: 'A creamy and rich tomato soup, perfect for a light lunch or as a starter.',
-        category: allRecipeCategories[4],
-        ingredients: [
-            { id: 'ing-tomato', name: 'Canned Tomatoes', type: 'ingredient', quantity: 800, uom: 'g' },
-            { id: 'ing-onion', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
-            { id: 'ing-veg-stock', name: 'Vegetable Stock', type: 'ingredient', quantity: 500, uom: 'ml' },
-            { id: 'ing-cream', name: 'Heavy Cream', type: 'ingredient', quantity: 100, uom: 'ml' },
-        ],
-        courseIds: ['course-1', 'course-2']
-    },
-    {
-        id: 'recipe-6',
-        name: 'Scrambled Eggs on Toast',
-        description: 'A simple and delicious breakfast classic. Fluffy scrambled eggs served on toasted bread.',
-        category: allRecipeCategories[5],
-        ingredients: [
-            { id: 'ing-egg', type: 'ingredient', quantity: 3, uom: 'pcs' },
-            { id: 'ing-bread', name: 'Sourdough Bread', type: 'ingredient', quantity: 2, uom: 'pcs' },
-            { id: 'ing-butter', type: 'ingredient', quantity: 20, uom: 'g' },
-            { id: 'ing-milk', name: 'Milk', type: 'ingredient', quantity: 30, uom: 'ml' },
-        ],
-        courseIds: ['course-1']
-    },
-    {
-        id: 'recipe-7',
-        name: 'Roasted Asparagus',
-        description: 'Tender-crisp asparagus spears roasted with olive oil, salt, and pepper.',
-        category: allRecipeCategories[6],
-        ingredients: [
-            { id: 'ing-asparagus', name: 'Asparagus', type: 'ingredient', quantity: 500, uom: 'g' },
-            { id: 'ing-olive-oil', type: 'ingredient', quantity: 1, uom: 'tbsp' },
-            { id: 'ing-salt', name: 'Salt', type: 'ingredient', quantity: 1, uom: 'tsp' },
-            { id: 'ing-pepper', name: 'Black Pepper', type: 'ingredient', quantity: 0.5, uom: 'tsp' },
-        ],
-        courseIds: ['course-3']
-    },
-    // ... adding more recipes to reach a larger number
-    {
-        id: 'recipe-8',
-        name: 'Spaghetti Carbonara',
-        description: 'A classic Italian pasta dish with eggs, cheese, pancetta, and pepper.',
-        category: allRecipeCategories[0],
-        ingredients: [
-            { id: 'ing-spaghetti', name: 'Spaghetti', type: 'ingredient', quantity: 400, uom: 'g' },
-            { id: 'ing-egg', type: 'ingredient', quantity: 4, uom: 'pcs' },
-            { id: 'ing-parmesan', type: 'ingredient', quantity: 100, uom: 'g' },
-            { id: 'ing-pancetta', name: 'Pancetta', type: 'ingredient', quantity: 150, uom: 'g' },
-            { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
-        ],
-        courseIds: ['course-1']
-    },
-    {
-        id: 'recipe-9',
-        name: 'Apple Crumble',
-        description: 'Warm and comforting baked apples with a crunchy oat topping.',
-        category: allRecipeCategories[1],
-        ingredients: [
-            { id: 'ing-apple', name: 'Cooking Apples', type: 'ingredient', quantity: 4, uom: 'pcs' },
-            { id: 'ing-flour', type: 'ingredient', quantity: 150, uom: 'g' },
-            { id: 'ing-butter', type: 'ingredient', quantity: 75, uom: 'g' },
-            { id: 'ing-sugar', type: 'ingredient', quantity: 100, uom: 'g' },
-            { id: 'ing-oats', name: 'Rolled Oats', type: 'ingredient', quantity: 50, uom: 'g' },
-        ],
-        courseIds: ['course-2']
-    },
-    {
-        id: 'recipe-10',
-        name: 'Bruschetta',
-        description: 'Toasted bread topped with fresh tomatoes, garlic, basil, and olive oil.',
-        category: allRecipeCategories[2],
-        ingredients: [
-            { id: 'ing-baguette', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-tomato', name: 'Ripe Tomatoes', type: 'ingredient', quantity: 4, uom: 'pcs' },
-            { id: 'ing-garlic', type: 'ingredient', quantity: 1, uom: 'pcs' },
-            { id: 'ing-basil', name: 'Fresh Basil', type: 'ingredient', quantity: 1, uom: 'punnet' },
-            { id: 'ing-olive-oil', type: 'ingredient', quantity: 3, uom: 'tbsp' },
-        ],
-        courseIds: ['course-1']
-    }
+const sampleRecipes: Omit<Recipe, 'id' | 'category' | 'courseIds'>[] = [
+  {
+    name: 'Classic Beef Stew',
+    description: 'A hearty and warming beef stew with root vegetables, perfect for a cold day. Slow-cooked to bring out the rich flavors.',
+    ingredients: [
+      { id: 'ing-beef', type: 'ingredient', quantity: 1, uom: 'kg' },
+      { id: 'ing-carrot', type: 'ingredient', quantity: 2, uom: 'pcs' },
+      { id: 'ing-potato', type: 'ingredient', quantity: 3, uom: 'pcs' },
+      { id: 'ing-onion', type: 'ingredient', quantity: 1, uom: 'pcs' },
+      { id: 'ing-beef-stock', type: 'ingredient', quantity: 500, uom: 'ml' },
+      { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
+      { id: 'ing-flour', type: 'ingredient', quantity: 30, uom: 'g' },
+    ],
+  },
+  {
+    name: 'Chocolate Lava Cake',
+    description: 'Indulgent and decadent chocolate cakes with a molten, gooey center. A dessert that is sure to impress.',
+    ingredients: [
+      { id: 'ing-chocolate', type: 'ingredient', quantity: 200, uom: 'g' },
+      { id: 'ing-butter', type: 'ingredient', quantity: 100, uom: 'g' },
+      { id: 'ing-egg', type: 'ingredient', quantity: 2, uom: 'pcs' },
+      { id: 'ing-sugar', type: 'ingredient', quantity: 50, uom: 'g' },
+      { id: 'ing-flour', type: 'ingredient', quantity: 30, uom: 'g' },
+    ],
+  },
+  {
+    name: 'Garlic Bread',
+    description: 'Crispy, buttery, and loaded with garlic. The perfect side for any pasta dish or soup.',
+    ingredients: [
+      { id: 'ing-baguette', type: 'ingredient', quantity: 1, uom: 'each' },
+      { id: 'ing-butter', type: 'ingredient', quantity: 100, uom: 'g' },
+      { id: 'ing-garlic', type: 'ingredient', quantity: 3, uom: 'pcs' },
+      { id: 'ing-parsley', type: 'ingredient', quantity: 10, uom: 'g' },
+    ],
+  },
+  {
+    name: 'Chicken Caesar Salad',
+    description: 'A classic salad with grilled chicken, romaine lettuce, croutons, and creamy Caesar dressing.',
+    ingredients: [
+      { id: 'ing-chicken-breast', type: 'ingredient', quantity: 200, uom: 'g' },
+      { id: 'ing-lettuce', type: 'ingredient', quantity: 1, uom: 'each' },
+      { id: 'ing-croutons', type: 'ingredient', quantity: 50, uom: 'g' },
+      { id: 'ing-parmesan', type: 'ingredient', quantity: 30, uom: 'g' },
+      { id: 'ing-lemon', type: 'ingredient', quantity: 1, uom: 'each' },
+      { id: 'ing-olive-oil', type: 'ingredient', quantity: 2, uom: 'tbsp' },
+    ],
+  },
+  {
+    name: 'Creamy Tomato Soup',
+    description: 'A creamy and rich tomato soup, perfect for a light lunch or as a starter.',
+    ingredients: [
+      { id: 'ing-tomato', type: 'ingredient', quantity: 800, uom: 'g' },
+      { id: 'ing-onion', type: 'ingredient', quantity: 1, uom: 'each' },
+      { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
+      { id: 'ing-veg-stock', type: 'ingredient', quantity: 500, uom: 'ml' },
+      { id: 'ing-cream', type: 'ingredient', quantity: 100, uom: 'ml' },
+    ],
+  },
+  {
+    name: 'Scrambled Eggs on Toast',
+    description: 'A simple and delicious breakfast classic. Fluffy scrambled eggs served on toasted bread.',
+    ingredients: [
+      { id: 'ing-egg', type: 'ingredient', quantity: 3, uom: 'pcs' },
+      { id: 'ing-bread', type: 'ingredient', quantity: 2, uom: 'pcs' },
+      { id: 'ing-butter', type: 'ingredient', quantity: 20, uom: 'g' },
+      { id: 'ing-milk', type: 'ingredient', quantity: 30, uom: 'ml' },
+    ],
+  },
+  {
+    name: 'Roasted Asparagus',
+    description: 'Tender-crisp asparagus spears roasted with olive oil, salt, and pepper.',
+    ingredients: [
+      { id: 'ing-asparagus', type: 'ingredient', quantity: 500, uom: 'g' },
+      { id: 'ing-olive-oil', type: 'ingredient', quantity: 1, uom: 'tbsp' },
+      { id: 'ing-salt', type: 'ingredient', quantity: 1, uom: 'tsp' },
+      { id: 'ing-pepper', type: 'ingredient', quantity: 0.5, uom: 'tsp' },
+    ],
+  },
+  {
+    name: 'Spaghetti Carbonara',
+    description: 'A classic Italian pasta dish with eggs, cheese, pancetta, and pepper.',
+    ingredients: [
+      { id: 'ing-spaghetti', type: 'ingredient', quantity: 400, uom: 'g' },
+      { id: 'ing-egg', type: 'ingredient', quantity: 4, uom: 'pcs' },
+      { id: 'ing-parmesan', type: 'ingredient', quantity: 100, uom: 'g' },
+      { id: 'ing-pancetta', type: 'ingredient', quantity: 150, uom: 'g' },
+      { id: 'ing-garlic', type: 'ingredient', quantity: 2, uom: 'pcs' },
+    ],
+  },
+  {
+    name: 'Apple Crumble',
+    description: 'Warm and comforting baked apples with a crunchy oat topping.',
+    ingredients: [
+      { id: 'ing-apple', type: 'ingredient', quantity: 4, uom: 'pcs' },
+      { id: 'ing-flour', type: 'ingredient', quantity: 150, uom: 'g' },
+      { id: 'ing-butter', type: 'ingredient', quantity: 75, uom: 'g' },
+      { id: 'ing-sugar', type: 'ingredient', quantity: 100, uom: 'g' },
+      { id: 'ing-oats', type: 'ingredient', quantity: 50, uom: 'g' },
+    ],
+  },
+  {
+    name: 'Bruschetta with Tomato & Basil',
+    description: 'Toasted bread topped with fresh tomatoes, garlic, basil, and olive oil.',
+    ingredients: [
+      { id: 'ing-baguette', type: 'ingredient', quantity: 1, uom: 'each' },
+      { id: 'ing-tomato', type: 'ingredient', quantity: 4, uom: 'pcs' },
+      { id: 'ing-garlic', type: 'ingredient', quantity: 1, uom: 'pcs' },
+      { id: 'ing-basil', type: 'ingredient', quantity: 1, uom: 'punnet' },
+      { id: 'ing-olive-oil', type: 'ingredient', quantity: 3, uom: 'tbsp' },
+    ],
+  },
+  {
+      name: 'French Onion Soup',
+      description: 'A classic French soup made with caramelized onions and beef stock, topped with croutons and melted cheese.',
+      ingredients: [
+          { id: 'ing-onion', type: 'ingredient', quantity: 4, uom: 'pcs' },
+          { id: 'ing-butter', type: 'ingredient', quantity: 50, uom: 'g' },
+          { id: 'ing-beef-stock', type: 'ingredient', quantity: 1, uom: 'l' },
+          { id: 'ing-baguette', type: 'ingredient', quantity: 1, uom: 'each' },
+          { id: 'ing-parmesan', name: 'Gruyère Cheese', type: 'ingredient', quantity: 100, uom: 'g' },
+      ]
+  },
+  {
+      name: 'Hollandaise Sauce',
+      description: 'A rich and creamy sauce made from egg yolk, melted butter, and lemon juice. A mother sauce of French cuisine.',
+      ingredients: [
+          { id: 'ing-egg', type: 'ingredient', quantity: 3, uom: 'pcs' },
+          { id: 'ing-butter', type: 'ingredient', quantity: 200, uom: 'g' },
+          { id: 'ing-lemon', type: 'ingredient', quantity: 1, uom: 'each' },
+          { id: 'ing-salt', type: 'ingredient', quantity: 1, uom: 'tsp' },
+      ]
+  }
 ];
 
-// Add more recipes to simulate 86 recipes
-const additionalRecipesCount = 76;
-for (let i = 0; i < additionalRecipesCount; i++) {
-    const category = allRecipeCategories[i % allRecipeCategories.length];
-    const newRecipe: Recipe = {
-        id: `recipe-${11 + i}`,
-        name: `Generated Recipe No. ${i + 1}`,
-        description: `This is a dynamically generated description for recipe ${i + 1}. It belongs to the ${category.name} category.`,
-        category: category,
-        ingredients: [
-            { id: allIngredients[i % allIngredients.length].id, type: 'ingredient', quantity: (i % 5) + 1, uom: 'pcs' },
-            { id: allIngredients[(i + 1) % allIngredients.length].id, type: 'ingredient', quantity: (i % 3) * 100 + 50, uom: 'g' },
-        ],
-        courseIds: [allCourses[i % allCourses.length].id]
-    };
-    allRecipes.push(newRecipe);
-}
+// Generate a large list of recipes using the sample data
+export const allRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
+  const sample = sampleRecipes[i % sampleRecipes.length];
+  const categoryIndex = i % allRecipeCategories.length;
+  const courseIndex = i % allCourses.length;
+  return {
+    ...sample,
+    id: `recipe-${i + 1}`,
+    name: i < sampleRecipes.length ? sample.name : `${sample.name} Variation #${Math.floor(i / sampleRecipes.length)}`,
+    category: allRecipeCategories[categoryIndex],
+    courseIds: [allCourses[courseIndex].id],
+  };
+});
+
+
+export const lowStockItems: StockItem[] = [];
+
+export const allScheduledRecipes: ScheduledRecipe[] = [];

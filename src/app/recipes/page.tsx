@@ -124,15 +124,14 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomLi
   }, [ingredientName, form]);
 
   const onSubmit = async (data: NewIngredientFormValues) => {
-    try {
-        const newIngredient = await addIngredient(data);
-        onSave(newIngredient);
-        toast({ title: "Success", description: "New ingredient added to master list." });
-        onOpenChange(false);
-    } catch (error) {
-        console.error("Failed to add ingredient:", error);
-        toast({ variant: "destructive", title: "Error", description: "Could not add new ingredient." });
-    }
+    // This is a mock implementation for demonstration
+    const newIngredient = {
+        id: `ing-${Date.now()}`,
+        ...data,
+    };
+    onSave(newIngredient);
+    toast({ title: "Success", description: "New ingredient added to master list (demo)." });
+    onOpenChange(false);
   };
 
   return (
@@ -526,11 +525,6 @@ export default function RecipesPage() {
   const { toast } = useToast();
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
-  const [courseList, setCourseList] = React.useState<Course[]>(allCourses);
-  const [recipeCategoryList, setRecipeCategoryList] = React.useState<RecipeCategory[]>(allRecipeCategories);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
-  const [ingredientCategoryList, setIngredientCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
-  const [isLoading, setIsLoading] = React.useState(false);
   
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
@@ -561,14 +555,6 @@ export default function RecipesPage() {
       }
     }
   };
-  
-  if (isLoading) {
-    return <MainLayout>
-         <div className="flex items-center justify-center h-full">
-            <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-    </MainLayout>;
-  }
 
   return (
     <MainLayout>
@@ -586,10 +572,10 @@ export default function RecipesPage() {
               masterIngredients={masterIngredients}
               setMasterIngredients={setMasterIngredients}
               recipeList={recipeList}
-              courseList={courseList}
-              recipeCategoryList={recipeCategoryList}
-              uomList={uomList}
-              ingredientCategoryList={ingredientCategoryList}
+              courseList={allCourses}
+              recipeCategoryList={allRecipeCategories}
+              uomList={allUOMs}
+              ingredientCategoryList={allIngredientCategories}
             >
               <Button>
                 <PlusCircle className="mr-2" />
@@ -631,7 +617,7 @@ export default function RecipesPage() {
                             <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
                               <div className="flex gap-1 flex-wrap items-center">
                                 {recipe.courseIds && recipe.courseIds.length > 0 ? (
-                                  recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                  recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{allCourses.find(c => c.id === id)?.name || '?'}</Badge>)
                                 ) : (
                                   <span className="text-muted-foreground">Assign courses</span>
                                 )}
@@ -647,7 +633,7 @@ export default function RecipesPage() {
                               <CommandList>
                                 <CommandEmpty>No results found.</CommandEmpty>
                                 <CommandGroup>
-                                  {courseList.map((courseItem) => (
+                                  {allCourses.map((courseItem) => (
                                     <CommandItem
                                       key={courseItem.id}
                                       onSelect={() => {
@@ -689,10 +675,10 @@ export default function RecipesPage() {
                             masterIngredients={masterIngredients}
                             setMasterIngredients={setMasterIngredients}
                             recipeList={recipeList}
-                            courseList={courseList}
-                            recipeCategoryList={recipeCategoryList}
-                            uomList={uomList}
-                            ingredientCategoryList={ingredientCategoryList}
+                            courseList={allCourses}
+                            recipeCategoryList={allRecipeCategories}
+                            uomList={allUOMs}
+                            ingredientCategoryList={allIngredientCategories}
                           >
                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                               Edit Recipe

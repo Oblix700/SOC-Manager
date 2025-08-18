@@ -38,7 +38,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { getIngredientCategories, addIngredientCategory, updateIngredientCategory, deleteIngredientCategory } from '@/lib/firebase/ingredient-categories';
+import { allIngredientCategories } from '@/lib/data';
 import type { IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -75,13 +75,12 @@ function CategoryDialog({
   const onSubmit = async (data: CategoryFormValues) => {
     try {
         if (category?.id) {
-            await updateIngredientCategory(category.id, data);
             onSave({ ...data, id: category.id });
-            toast({ title: "Success", description: "Category updated successfully." });
+            toast({ title: "Success", description: "Category updated successfully (demo)." });
         } else {
-            const newCategory = await addIngredientCategory(data);
+            const newCategory = { ...data, id: `ing-cat-${Date.now()}` };
             onSave(newCategory);
-            toast({ title: "Success", description: "Category added successfully." });
+            toast({ title: "Success", description: "Category added successfully (demo)." });
         }
         setIsOpen(false);
         form.reset();
@@ -138,27 +137,9 @@ function CategoryDialog({
 
 
 export default function IngredientCategoriesPage() {
-  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
+  const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
-
-  const fetchCategories = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const categories = await getIngredientCategories();
-      setCategoryList(categories);
-    } catch (error) {
-      console.error("Failed to fetch ingredient categories:", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch ingredient categories." });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
-  React.useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
-
 
   const handleSave = (savedCategory: IngredientCategory) => {
     const isEditing = categoryList.some(c => c.id === savedCategory.id);
@@ -172,9 +153,8 @@ export default function IngredientCategoriesPage() {
   const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this category?')) {
       try {
-        await deleteIngredientCategory(id);
         setCategoryList(categoryList.filter(c => c.id !== id));
-        toast({ title: "Success", description: "Category deleted successfully." });
+        toast({ title: "Success", description: "Category deleted successfully (demo)." });
       } catch (error) {
         console.error("Failed to delete category:", error);
         toast({ variant: "destructive", title: "Error", description: "Failed to delete category." });
