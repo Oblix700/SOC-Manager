@@ -1,6 +1,5 @@
 
 import { getRecipesPageData } from '@/lib/firebase/data-service';
-import { MainLayout } from '@/components/main-layout';
 import { RecipesClient } from './recipes-client';
 
 export default async function RecipesPage() {
@@ -14,7 +13,6 @@ export default async function RecipesPage() {
   } = await getRecipesPageData();
 
   return (
-    <MainLayout>
       <RecipesClient
         initialRecipes={recipes}
         initialMasterIngredients={masterIngredients}
@@ -23,6 +21,5 @@ export default async function RecipesPage() {
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
       />
-    </MainLayout>
   );
 }

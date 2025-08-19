@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from 'react';
-import { MainLayout } from '@/components/main-layout';
 import {
     Card,
     CardContent,
@@ -295,240 +294,234 @@ export default function DetermineRequirementPage() {
     }, [requirementLines]);
 
     if (isLoading) {
-        return <MainLayout>
+        return (
              <div className="flex items-center justify-center h-full">
                 <Loader2 className="h-8 w-8 animate-spin" />
             </div>
-        </MainLayout>;
+        );
     }
 
     if (stage === 'recipes') {
         return (
-            <MainLayout>
-                <Card>
-                    <CardHeader>
-                        <div className="flex items-center gap-4">
-                             <Button variant="outline" size="icon" onClick={() => setStage('details')}>
-                                <ArrowLeft className="h-4 w-4" />
-                            </Button>
-                            <div>
-                                <CardTitle>Step 2: Select Recipes</CardTitle>
-                                <CardDescription>
-                                    Choose recipes from {selectedCourse?.name} ({courseNumber}) for {studentCount} students.
-                                </CardDescription>
-                            </div>
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-4">
+                         <Button variant="outline" size="icon" onClick={() => setStage('details')}>
+                            <ArrowLeft className="h-4 w-4" />
+                        </Button>
+                        <div>
+                            <CardTitle>Step 2: Select Recipes</CardTitle>
+                            <CardDescription>
+                                Choose recipes from {selectedCourse?.name} ({courseNumber}) for {studentCount} students.
+                            </CardDescription>
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        {courseRecipes.length > 0 ? (
-                            <>
-                                <div className="flex items-center space-x-2 border-b pb-4 mb-4">
-                                    <Checkbox
-                                        id="select-all"
-                                        onCheckedChange={(checked) => handleSelectAllRecipes(!!checked)}
-                                        checked={selectedRecipeIds.length === courseRecipes.length && courseRecipes.length > 0}
-                                    />
-                                    <label htmlFor="select-all" className="text-sm font-medium">
-                                        Select All / Deselect All
-                                    </label>
-                                </div>
-                                <ScrollArea className="h-72">
-                                     {groupedCourseRecipes.map(([categoryName, recipes]) => (
-                                        <div key={categoryName} className="mb-4">
-                                            <h3 className="font-semibold text-md mb-2 sticky top-0 bg-background py-1">{categoryName}</h3>
-                                            <div className="pl-4 border-l">
-                                                {recipes.map(recipe => (
-                                                    <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
-                                                        <Checkbox
-                                                            id={recipe.id}
-                                                            checked={selectedRecipeIds.includes(recipe.id)}
-                                                            onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
-                                                        />
-                                                        <label htmlFor={recipe.id} className="text-sm font-medium">
-                                                            {recipe.name}
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                     ))}
-                                </ScrollArea>
-                            </>
-                        ) : (
-                             <div className="text-center text-muted-foreground py-12">
-                                <p>There are no recipes assigned to this course.</p>
-                                <Button variant="link" onClick={() => setStage('details')}>Go Back</Button>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    {courseRecipes.length > 0 ? (
+                        <>
+                            <div className="flex items-center space-x-2 border-b pb-4 mb-4">
+                                <Checkbox
+                                    id="select-all"
+                                    onCheckedChange={(checked) => handleSelectAllRecipes(!!checked)}
+                                    checked={selectedRecipeIds.length === courseRecipes.length && courseRecipes.length > 0}
+                                />
+                                <label htmlFor="select-all" className="text-sm font-medium">
+                                    Select All / Deselect All
+                                </label>
                             </div>
-                        )}
-                    </CardContent>
-                    {courseRecipes.length > 0 && (
-                        <CardFooter>
-                             <Button onClick={handleGenerateRequirement} disabled={selectedRecipeIds.length === 0}>
-                                Generate Requirement <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </CardFooter>
+                            <ScrollArea className="h-72">
+                                 {groupedCourseRecipes.map(([categoryName, recipes]) => (
+                                    <div key={categoryName} className="mb-4">
+                                        <h3 className="font-semibold text-md mb-2 sticky top-0 bg-background py-1">{categoryName}</h3>
+                                        <div className="pl-4 border-l">
+                                            {recipes.map(recipe => (
+                                                <div key={recipe.id} className="flex items-center space-x-2 mb-2 p-2 rounded-md hover:bg-accent">
+                                                    <Checkbox
+                                                        id={recipe.id}
+                                                        checked={selectedRecipeIds.includes(recipe.id)}
+                                                        onCheckedChange={(checked) => handleRecipeSelectionChange(recipe.id, !!checked)}
+                                                    />
+                                                    <label htmlFor={recipe.id} className="text-sm font-medium">
+                                                        {recipe.name}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                 ))}
+                            </ScrollArea>
+                        </>
+                    ) : (
+                         <div className="text-center text-muted-foreground py-12">
+                            <p>There are no recipes assigned to this course.</p>
+                            <Button variant="link" onClick={() => setStage('details')}>Go Back</Button>
+                        </div>
                     )}
-                </Card>
-            </MainLayout>
+                </CardContent>
+                {courseRecipes.length > 0 && (
+                    <CardFooter>
+                         <Button onClick={handleGenerateRequirement} disabled={selectedRecipeIds.length === 0}>
+                            Generate Requirement <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </CardFooter>
+                )}
+            </Card>
         )
     }
 
     if (stage === 'requirements') {
          return (
-            <MainLayout>
-                 <Card>
-                    <CardHeader>
-                        <div className="flex items-center gap-4">
-                             <Button variant="outline" size="icon" onClick={() => setStage('recipes')}>
-                                <ArrowLeft className="h-4 w-4" />
-                            </Button>
-                            <div>
-                                <CardTitle>Step 3: Generated Requirement</CardTitle>
-                                <CardDescription>
-                                   Course: <span className="font-semibold">{selectedCourse?.name}</span> | 
-                                   Course Number: <span className="font-semibold">{courseNumber}</span>
-                                </CardDescription>
-                            </div>
+             <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-4">
+                         <Button variant="outline" size="icon" onClick={() => setStage('recipes')}>
+                            <ArrowLeft className="h-4 w-4" />
+                        </Button>
+                        <div>
+                            <CardTitle>Step 3: Generated Requirement</CardTitle>
+                            <CardDescription>
+                               Course: <span className="font-semibold">{selectedCourse?.name}</span> | 
+                               Course Number: <span className="font-semibold">{courseNumber}</span>
+                            </CardDescription>
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Ingredient</TableHead>
-                                    <TableHead>Total Requirement</TableHead>
-                                    <TableHead className="w-[250px]">Packaging</TableHead>
-                                    <TableHead className="text-right">QTY to Buy</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {Object.entries(groupedRequirementLines).map(([categoryName, lines]) => (
-                                   <React.Fragment key={categoryName}>
-                                        <TableRow className="bg-muted/50 hover:bg-muted/50">
-                                            <TableCell colSpan={4} className="font-semibold">
-                                                {categoryName}
-                                            </TableCell>
-                                        </TableRow>
-                                        {lines.map(line => {
-                                            const ingredient = ingredients.find(i => i.id === line.ingredientId);
-                                            return (
-                                                <TableRow key={line.ingredientId}>
-                                                    <TableCell className="font-medium">{line.ingredientName}</TableCell>
-                                                    <TableCell>{line.totalRequired.toFixed(2)} {line.uom}</TableCell>
-                                                    <TableCell>
-                                                        <Select
-                                                            value={`${line.selectedPack.size}-${line.selectedPack.uom}`}
-                                                            onValueChange={(value) => handlePackagingChange(line.ingredientId, value)}
-                                                        >
-                                                            <SelectTrigger>
-                                                                <SelectValue placeholder="Select packaging..." />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                {ingredient?.packSizes?.map((pack, index) => (
-                                                                    <SelectItem key={index} value={`${pack.size}-${pack.uom}`}>
-                                                                        {pack.size} {pack.uom} {pack.remarks && `(${pack.remarks})`}
-                                                                    </SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-bold text-lg">{line.qtyToBuy}</TableCell>
-                                                </TableRow>
-                                            );
-                                        })}
-                                   </React.Fragment>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                    <CardFooter className="justify-end gap-2">
-                        {isDirty && (
-                            <Button variant="secondary" onClick={handleRecalculate}>
-                                <RefreshCw className="mr-2 h-4 w-4" />
-                                Recalculate
-                            </Button>
-                        )}
-                         <Button variant="outline" onClick={handleSave}>
-                            Save Requirement
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Ingredient</TableHead>
+                                <TableHead>Total Requirement</TableHead>
+                                <TableHead className="w-[250px]">Packaging</TableHead>
+                                <TableHead className="text-right">QTY to Buy</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {Object.entries(groupedRequirementLines).map(([categoryName, lines]) => (
+                               <React.Fragment key={categoryName}>
+                                    <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                        <TableCell colSpan={4} className="font-semibold">
+                                            {categoryName}
+                                        </TableCell>
+                                    </TableRow>
+                                    {lines.map(line => {
+                                        const ingredient = ingredients.find(i => i.id === line.ingredientId);
+                                        return (
+                                            <TableRow key={line.ingredientId}>
+                                                <TableCell className="font-medium">{line.ingredientName}</TableCell>
+                                                <TableCell>{line.totalRequired.toFixed(2)} {line.uom}</TableCell>
+                                                <TableCell>
+                                                    <Select
+                                                        value={`${line.selectedPack.size}-${line.selectedPack.uom}`}
+                                                        onValueChange={(value) => handlePackagingChange(line.ingredientId, value)}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select packaging..." />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {ingredient?.packSizes?.map((pack, index) => (
+                                                                <SelectItem key={index} value={`${pack.size}-${pack.uom}`}>
+                                                                    {pack.size} {pack.uom} {pack.remarks && `(${pack.remarks})`}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </TableCell>
+                                                <TableCell className="text-right font-bold text-lg">{line.qtyToBuy}</TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
+                               </React.Fragment>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+                <CardFooter className="justify-end gap-2">
+                    {isDirty && (
+                        <Button variant="secondary" onClick={handleRecalculate}>
+                            <RefreshCw className="mr-2 h-4 w-4" />
+                            Recalculate
                         </Button>
-                         <Button>
-                            Generate Shopping List
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </MainLayout>
+                    )}
+                     <Button variant="outline" onClick={handleSave}>
+                        Save Requirement
+                    </Button>
+                     <Button>
+                        Generate Shopping List
+                    </Button>
+                </CardFooter>
+            </Card>
         )
     }
 
     return (
-        <MainLayout>
-            <Card className="max-w-xl mx-auto">
-                <CardHeader>
-                    <CardTitle>Step 1: Determine Requirement</CardTitle>
-                    <CardDescription>
-                        Select a course and enter the number of students to begin.
-                    </CardDescription>
-                </CardHeader>
-                <Form {...requirementForm}>
-                    <form onSubmit={requirementForm.handleSubmit(handleRequirementSubmit)}>
-                        <CardContent className="space-y-4">
-                            <FormField
-                                control={requirementForm.control}
-                                name="courseId"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Course</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select a course..." />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {courses.map(course => (
-                                                    <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={requirementForm.control}
-                                name="courseNumber"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Course Number</FormLabel>
+        <Card className="max-w-xl mx-auto">
+            <CardHeader>
+                <CardTitle>Step 1: Determine Requirement</CardTitle>
+                <CardDescription>
+                    Select a course and enter the number of students to begin.
+                </CardDescription>
+            </CardHeader>
+            <Form {...requirementForm}>
+                <form onSubmit={requirementForm.handleSubmit(handleRequirementSubmit)}>
+                    <CardContent className="space-y-4">
+                        <FormField
+                            control={requirementForm.control}
+                            name="courseId"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Course</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
-                                            <Input placeholder="e.g., CC-2024-01" {...field} />
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a course..." />
+                                            </SelectTrigger>
                                         </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={requirementForm.control}
-                                name="studentCount"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Number of Students</FormLabel>
-                                        <FormControl>
-                                            <Input type="number" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </CardContent>
-                        <CardFooter>
-                            <Button type="submit" className="ml-auto">
-                                Next: Select Recipes <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </CardFooter>
-                    </form>
-                </Form>
-            </Card>
-        </MainLayout>
+                                        <SelectContent>
+                                            {courses.map(course => (
+                                                <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={requirementForm.control}
+                            name="courseNumber"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Course Number</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., CC-2024-01" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={requirementForm.control}
+                            name="studentCount"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Number of Students</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                    <CardFooter>
+                        <Button type="submit" className="ml-auto">
+                            Next: Select Recipes <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </CardFooter>
+                </form>
+            </Form>
+        </Card>
     );
 }

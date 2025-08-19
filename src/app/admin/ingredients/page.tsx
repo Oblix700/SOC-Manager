@@ -1,7 +1,6 @@
 
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { MainLayout } from '@/components/main-layout';
 import { IngredientsClient } from './ingredients-client';
 
 export default async function IngredientsPage() {
@@ -11,8 +10,6 @@ export default async function IngredientsPage() {
   ]);
 
   return (
-    <MainLayout>
       <IngredientsClient initialIngredients={ingredients} initialCategories={categories} />
-    </MainLayout>
   );
 }

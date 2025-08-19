@@ -3,7 +3,6 @@
 
 import * as React from 'react';
 import { format, addMonths, subMonths, getYear, getMonth, setYear, setMonth } from 'date-fns';
-import { MainLayout } from '@/components/main-layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -144,15 +143,12 @@ export default function SchedulePage() {
   DayContent.displayName = 'DayContent';
 
   if (isLoading) {
-    return <MainLayout>
-      <div className="flex items-center justify-center h-full">
+    return <div className="flex items-center justify-center h-full">
           <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    </MainLayout>;
+      </div>;
   }
 
   return (
-    <MainLayout>
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -223,7 +219,6 @@ export default function SchedulePage() {
         scheduledRecipeIds={recipesForSelectedDate}
         onSave={handleSaveSchedule}
         />
-    </MainLayout>
   );
 }
 
