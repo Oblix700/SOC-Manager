@@ -12,12 +12,12 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Recipe, RecipeCategory } from '../types';
+import type { Recipe, RecipeCategory, Course } from '../types';
 
 const recipesCollection = collection(db, 'recipes');
 
 // MOCK DATA for Seeding
-const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: string }, temp_id?: string, courseIds: string[] }[] = [
+const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category: { name: string }, temp_id?: string, courseIds: string[] }[] = [
     // Kitchen Hand Course
     {
         temp_id: 'sago-pudding',
@@ -28,7 +28,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
             { type: 'ingredient', id: 'ing-milk', quantity: 500, uom: 'ml' },
         ],
-        courseIds: ['khc-id'],
+        courseIds: ['Kitchen Hand Course'],
         method: ["Soak sago in water for 30 minutes.", "Boil milk and add soaked sago.", "Cook until translucent, stirring continuously.", "Serve warm with butterscotch sauce."],
         notes: ["Can be served chilled as well."]
     },
@@ -44,7 +44,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'recipe', id: 'frying-batter', quantity: 150, uom: 'g' },
             { type: 'ingredient', id: 'ing-apricot-sauce', quantity: 125, uom: 'ml' },
         ],
-        courseIds: ['cook-course-id'],
+        courseIds: ['Cook Course'],
         method: [
             "Peel and cut the bananas in half lengthwise then in half across.",
             "Pass through flour, shake off the surplus.",
@@ -67,7 +67,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'ingredient', id: 'ing-sugar', quantity: 50, uom: 'g' },
             { type: 'ingredient', id: 'ing-red-glaze', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['cook-course-id'],
+        courseIds: ['Cook Course'],
         method: [
             "Line the flan ring and pierce the bottom.",
             "Stone the cherries. Arrange neatly in the flan case. Sprinkle with sugar.",
@@ -95,7 +95,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'ingredient', id: 'ing-pepper', quantity: 1, uom: 'tsp' },
             { type: 'ingredient', id: 'ing-parsley', quantity: 1, uom: 'tsp' },
         ],
-        courseIds: ['cook-course-id'],
+        courseIds: ['Cook Course'],
         method: [
             "Trim off both ends of the marrow and aubergines.",
             "Remove the skin using a peeler.",
@@ -123,7 +123,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
           { type: 'ingredient', id: 'ing-water', quantity: 150, uom: 'ml' },
           { type: 'ingredient', id: 'ing-egg-white', quantity: 1, uom: 'each' },
         ],
-        courseIds: ["cook-course-id"],
+        courseIds: ["Cook Course"],
         method: [
             "Sieve the flour and salt.",
             "Make a well, add oil and sufficient water to make a thick coating batter.",
@@ -137,7 +137,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
     {
         temp_id: 'beef-bourguignon',
         name: 'Beef Bourguignon',
-        category: { name: 'Meat Dishes' },
+        category: { name: 'Meat, Poultry, Game and Offal Dishes' },
         description: 'A rich and savory beef stew braised in red wine.',
         ingredients: [
             { type: 'ingredient', id: 'ing-beef-chuck', quantity: 1, uom: 'kg' },
@@ -149,7 +149,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'ingredient', id: 'ing-beef-stock', quantity: 500, uom: 'ml' },
             { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['chef-course-id'],
+        courseIds: ['Chef Course'],
         method: [
             "Pat beef dry and season.",
             "In a large Dutch oven, cook pancetta until crisp. Remove pancetta, leave fat.",
@@ -175,7 +175,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: stri
             { type: 'ingredient', id: 'ing-caster-sugar', quantity: 60, uom: 'g' },
             { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['chef-course-id'],
+        courseIds: ['Chef Course'],
         method: [
             "Preheat oven to 200°C. Butter and flour 4 ramekins.",
             "Melt chocolate and butter together over a bain-marie or in the microwave.",
@@ -194,9 +194,12 @@ async function seedRecipes() {
     console.log('Seeding recipes...');
     const batch = writeBatch(db);
     
-    // In a real app, you'd fetch these from their respective collections first
+    // Fetch dependent collections to map names/temp_ids to actual Firestore IDs
     const recipeCategoriesSnapshot = await getDocs(query(collection(db, 'recipe-categories'), orderBy('name')));
     const recipeCategoryList = recipeCategoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RecipeCategory));
+
+    const coursesSnapshot = await getDocs(query(collection(db, 'courses')));
+    const courseList = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
 
     const tempIdToFirestoreIdMap = new Map<string, string>();
 
@@ -220,7 +223,11 @@ async function seedRecipes() {
 
         const finalRecipeData = {
             ...dataToSave,
-            category: category, // Use the full category object with Firestore ID
+            category: category,
+            courseIds: recipeData.courseIds.map(courseName => {
+                const course = courseList.find(c => c.name === courseName);
+                return course ? course.id : ''; // Map name to ID
+            }).filter(id => id), // Filter out any empty strings
             ingredients: dataToSave.ingredients.map(ing => {
                 if (ing.type === 'recipe' && tempIdToFirestoreIdMap.has(ing.id)) {
                     return { ...ing, id: tempIdToFirestoreIdMap.get(ing.id)! };
