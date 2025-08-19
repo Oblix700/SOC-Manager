@@ -54,6 +54,7 @@ const recipeAdminMenuItems = [
     { href: '/admin/ingredient-categories', icon: ClipboardPen, label: 'Ingredient Categories' },
     { href: '/admin/ingredients', icon: Carrot, label: 'Ingredient Master' },
     { href: '/admin/packaging', icon: Package, label: 'Packaging Sizes' },
+    { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
     { href: '/admin/quick-ingredient-change', icon: Replace, label: 'Quick Ingredient Change' },
 ];
 
@@ -79,7 +80,6 @@ const courseManagementMenuItems = [
 
 const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
-    { href: '/admin/uom', icon: Ruler, label: 'Units of Measure' },
     { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
 ]
 
