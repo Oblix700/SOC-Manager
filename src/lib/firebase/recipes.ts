@@ -28,7 +28,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
             { type: 'ingredient', id: 'ing-milk', quantity: 500, uom: 'ml' },
         ],
-        courseIds: ['Kitchen Hand Course'],
+        courseIds: ['kitchen-hand-course-id'],
         method: ["Soak sago in water for 30 minutes.", "Boil milk and add soaked sago.", "Cook until translucent, stirring continuously.", "Serve warm with butterscotch sauce."],
         notes: ["Can be served chilled as well."]
     },
@@ -44,7 +44,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'recipe', id: 'frying-batter', quantity: 150, uom: 'g' },
             { type: 'ingredient', id: 'ing-apricot-sauce', quantity: 125, uom: 'ml' },
         ],
-        courseIds: ['Cook Course'],
+        courseIds: ['cook-course-id'],
         method: [
             "Peel and cut the bananas in half lengthwise then in half across.",
             "Pass through flour, shake off the surplus.",
@@ -67,7 +67,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'ingredient', id: 'ing-sugar', quantity: 50, uom: 'g' },
             { type: 'ingredient', id: 'ing-red-glaze', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['Cook Course'],
+        courseIds: ['cook-course-id'],
         method: [
             "Line the flan ring and pierce the bottom.",
             "Stone the cherries. Arrange neatly in the flan case. Sprinkle with sugar.",
@@ -95,7 +95,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'ingredient', id: 'ing-pepper', quantity: 1, uom: 'tsp' },
             { type: 'ingredient', id: 'ing-parsley', quantity: 1, uom: 'tsp' },
         ],
-        courseIds: ['Cook Course'],
+        courseIds: ['cook-course-id'],
         method: [
             "Trim off both ends of the marrow and aubergines.",
             "Remove the skin using a peeler.",
@@ -123,7 +123,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
           { type: 'ingredient', id: 'ing-water', quantity: 150, uom: 'ml' },
           { type: 'ingredient', id: 'ing-egg-white', quantity: 1, uom: 'each' },
         ],
-        courseIds: ["Cook Course"],
+        courseIds: ["cook-course-id"],
         method: [
             "Sieve the flour and salt.",
             "Make a well, add oil and sufficient water to make a thick coating batter.",
@@ -149,7 +149,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'ingredient', id: 'ing-beef-stock', quantity: 500, uom: 'ml' },
             { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['Chef Course'],
+        courseIds: ['chef-course-id'],
         method: [
             "Pat beef dry and season.",
             "In a large Dutch oven, cook pancetta until crisp. Remove pancetta, leave fat.",
@@ -175,7 +175,7 @@ const allRecipesData: Omit<Recipe, 'id' | 'category' | 'courseIds'> & { category
             { type: 'ingredient', id: 'ing-caster-sugar', quantity: 60, uom: 'g' },
             { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
         ],
-        courseIds: ['Chef Course'],
+        courseIds: ['chef-course-id'],
         method: [
             "Preheat oven to 200°C. Butter and flour 4 ramekins.",
             "Melt chocolate and butter together over a bain-marie or in the microwave.",
@@ -200,6 +200,13 @@ async function seedRecipes() {
 
     const coursesSnapshot = await getDocs(query(collection(db, 'courses')));
     const courseList = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+    
+    const courseNameToIdMap = new Map<string, string>();
+    courseList.forEach(course => {
+        if(course.name === 'Kitchen Hand Course') courseNameToIdMap.set('kitchen-hand-course-id', course.id);
+        if(course.name === 'Cook Course') courseNameToIdMap.set('cook-course-id', course.id);
+        if(course.name === 'Chef Course') courseNameToIdMap.set('chef-course-id', course.id);
+    });
 
     const tempIdToFirestoreIdMap = new Map<string, string>();
 
@@ -224,10 +231,7 @@ async function seedRecipes() {
         const finalRecipeData = {
             ...dataToSave,
             category: category,
-            courseIds: recipeData.courseIds.map(courseName => {
-                const course = courseList.find(c => c.name === courseName);
-                return course ? course.id : ''; // Map name to ID
-            }).filter(id => id), // Filter out any empty strings
+            courseIds: recipeData.courseIds.map(courseTempId => courseNameToIdMap.get(courseTempId) || '').filter(id => id),
             ingredients: dataToSave.ingredients.map(ing => {
                 if (ing.type === 'recipe' && tempIdToFirestoreIdMap.has(ing.id)) {
                     return { ...ing, id: tempIdToFirestoreIdMap.get(ing.id)! };
