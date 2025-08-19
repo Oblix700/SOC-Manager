@@ -53,7 +53,7 @@ export function DashboardClient({ allRecipes, lowStockItems }: DashboardClientPr
             <CardContent>
               <div className="text-2xl font-bold font-headline">{allRecipes.length}</div>
               <p className="text-xs text-muted-foreground">
-                Total recipes currently in the system.
+                Total recipes in the system.
               </p>
             </CardContent>
           </Card>
