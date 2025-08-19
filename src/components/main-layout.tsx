@@ -42,6 +42,7 @@ import {
 import { Header } from '@/components/header';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/collapsible';
+import { FirebaseStatus } from './firebase-status';
 
 
 const mainMenuItems = [
@@ -285,6 +286,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <FirebaseStatus />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
