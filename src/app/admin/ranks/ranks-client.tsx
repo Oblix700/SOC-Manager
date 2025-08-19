@@ -208,4 +208,3 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
       </Card>
   );
 }
-
