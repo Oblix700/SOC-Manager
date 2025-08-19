@@ -17,7 +17,23 @@ import type { Recipe, RecipeCategory } from '../types';
 const recipesCollection = collection(db, 'recipes');
 
 // MOCK DATA for Seeding
-const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: Omit<RecipeCategory, 'id'>, temp_id?: string, courseIds: string[] }[] = [
+const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: { name: string }, temp_id?: string, courseIds: string[] }[] = [
+    // Kitchen Hand Course
+    {
+        temp_id: 'sago-pudding',
+        name: 'Sago Pudding with Butterscotch Sauce',
+        category: { name: 'Cold Desserts' },
+        description: 'A classic sago pudding with a delicious butterscotch sauce.',
+        ingredients: [
+            { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
+            { type: 'ingredient', id: 'ing-milk', quantity: 500, uom: 'ml' },
+        ],
+        courseIds: ['khc-id'],
+        method: ["Soak sago in water for 30 minutes.", "Boil milk and add soaked sago.", "Cook until translucent, stirring continuously.", "Serve warm with butterscotch sauce."],
+        notes: ["Can be served chilled as well."]
+    },
+
+    // Cook Course
     {
         temp_id: 'banana-fritters',
         name: 'Banana Fritters',
@@ -96,19 +112,6 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: Omit<RecipeC
         notes: ["Serves 4."]
     },
     {
-        temp_id: 'sago-pudding',
-        name: 'Sago Pudding with Butterscotch Sauce',
-        category: { name: 'Cold Desserts' },
-        description: 'A classic sago pudding with a delicious butterscotch sauce.',
-        ingredients: [
-            { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
-            { type: 'ingredient', id: 'ing-milk', quantity: 500, uom: 'ml' },
-        ],
-        courseIds: ['kitchen-hand-course-id'],
-        method: ["Soak sago in water for 30 minutes.", "Boil milk and add soaked sago.", "Cook until translucent, stirring continuously.", "Serve warm with butterscotch sauce."],
-        notes: ["Can be served chilled as well."]
-    },
-    {
         temp_id: 'frying-batter',
         name: "Frying Batter",
         description: "A simple, all-purpose batter for deep frying.",
@@ -129,6 +132,61 @@ const allRecipesData: Omit<Recipe, 'id' | 'category'> & { category: Omit<RecipeC
             "Fold into the batter just before use."
         ],
         notes: ["The consistency of the batter should be thick enough to coat the back of a spoon."]
+    },
+    // Chef Course Recipes
+    {
+        temp_id: 'beef-bourguignon',
+        name: 'Beef Bourguignon',
+        category: { name: 'Meat Dishes' },
+        description: 'A rich and savory beef stew braised in red wine.',
+        ingredients: [
+            { type: 'ingredient', id: 'ing-beef-chuck', quantity: 1, uom: 'kg' },
+            { type: 'ingredient', id: 'ing-pancetta', quantity: 150, uom: 'g' },
+            { type: 'ingredient', id: 'ing-carrot', quantity: 2, uom: 'pcs' },
+            { type: 'ingredient', id: 'ing-onion', quantity: 1, uom: 'pcs' },
+            { type: 'ingredient', id: 'ing-garlic', quantity: 2, uom: 'clove' },
+            { type: 'ingredient', id: 'ing-red-wine', quantity: 750, uom: 'ml' },
+            { type: 'ingredient', id: 'ing-beef-stock', quantity: 500, uom: 'ml' },
+            { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
+        ],
+        courseIds: ['chef-course-id'],
+        method: [
+            "Pat beef dry and season.",
+            "In a large Dutch oven, cook pancetta until crisp. Remove pancetta, leave fat.",
+            "Sear beef in batches until browned on all sides. Remove and set aside.",
+            "Sauté carrots and onions until softened. Add garlic and cook for 1 minute.",
+            "Sprinkle with flour and cook for 1 minute.",
+            "Pour in red wine, scraping up any browned bits. Bring to a simmer.",
+            "Return beef and pancetta to the pot. Add beef stock.",
+            "Cover and braise in a 160°C oven for 2.5-3 hours until tender."
+        ],
+        notes: ["Traditionally garnished with pearl onions and mushrooms.", "Serves 6-8."]
+    },
+    {
+        temp_id: 'chocolate-lava-cake',
+        name: 'Chocolate Lava Cake',
+        category: { name: 'Hot Desserts' },
+        description: 'Individual chocolate cakes with a molten, liquid center.',
+        ingredients: [
+            { type: 'ingredient', id: 'ing-dark-chocolate', quantity: 120, uom: 'g' },
+            { type: 'ingredient', id: 'ing-unsalted-butter', quantity: 120, uom: 'g' },
+            { type: 'ingredient', id: 'ing-egg', quantity: 2, uom: 'pcs' },
+            { type: 'ingredient', id: 'ing-egg-yolk', quantity: 2, uom: 'pcs' },
+            { type: 'ingredient', id: 'ing-caster-sugar', quantity: 60, uom: 'g' },
+            { type: 'ingredient', id: 'ing-flour', quantity: 2, uom: 'tbsp' },
+        ],
+        courseIds: ['chef-course-id'],
+        method: [
+            "Preheat oven to 200°C. Butter and flour 4 ramekins.",
+            "Melt chocolate and butter together over a bain-marie or in the microwave.",
+            "In a separate bowl, whisk together eggs, egg yolks, and sugar until pale and thick.",
+            "Gently fold the melted chocolate mixture into the egg mixture.",
+            "Fold in the flour until just combined.",
+            "Divide batter among the prepared ramekins.",
+            "Bake for 12-14 minutes, until the sides are firm but the center is still soft.",
+            "Let cool for 1 minute, then invert onto plates and serve immediately."
+        ],
+        notes: ["Serve with vanilla ice cream or a dusting of powdered sugar.", "Serves 4."]
     }
 ];
 
