@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -22,6 +23,7 @@ import {
   ShoppingCart,
   Archive,
   BookType,
+  CloudCog,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -79,6 +81,7 @@ const courseManagementMenuItems = [
 const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
+    { href: '/admin/test-sync', icon: CloudCog, label: 'Sync Test' },
 ]
 
 export function MainLayoutContent({ children }: { children: React.ReactNode }) {
@@ -271,7 +274,10 @@ export function MainLayoutContent({ children }: { children: React.ReactNode }) {
                     <SidebarMenuSubItem key={item.href}>
                       <Link href={item.href}>
                         <SidebarMenuSubButton isActive={pathname.startsWith(item.href)} asChild>
-                          <span>{item.label}</span>
+                           <div className="flex items-center gap-2">
+                            {item.icon && <item.icon className="h-4 w-4" />}
+                            <span>{item.label}</span>
+                          </div>
                         </SidebarMenuSubButton>
                       </Link>
                     </SidebarMenuSubItem>
