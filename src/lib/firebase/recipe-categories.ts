@@ -16,15 +16,31 @@ const recipeCategoriesCollection = collection(db, 'recipe-categories');
 
 // MOCK DATA
 const allRecipeCategories: RecipeCategory[] = [
-  { id: 'cat-1', name: 'Main Course' },
-  { id: 'cat-2', name: 'Dessert' },
-  { id: 'cat-3', name: 'Appetizer' },
-  { id: 'cat-4', name: 'Salad' },
-  { id: 'cat-5', name: 'Soup' },
-  { id: 'cat-6', name: 'Breakfast' },
-  { id: 'cat-7', name: 'Side Dish' },
-  { id: 'cat-8', name: 'Bakery' },
-  { id: 'cat-9', name: 'Sauce' },
+    { id: 'cat-1', name: 'Cold Dishes' },
+    { id: 'cat-2', name: 'Fruit and Vegetable Dishes' },
+    { id: 'cat-3', name: 'Potato Dishes' },
+    { id: 'cat-4', name: 'Pulse and Grain' },
+    { id: 'cat-5', name: 'Pasta' },
+    { id: 'cat-6', name: 'Meat and Poultry' },
+    { id: 'cat-7', name: 'Fish and Shellfish' },
+    { id: 'cat-8', name: 'Stock, Sauce, and Soup' },
+    { id: 'cat-9', name: 'Egg Dish' },
+    { id: 'cat-10', name: 'Pastry' },
+    { id: 'cat-11', name: 'Biscuit' },
+    { id: 'cat-12', name: 'Cake' },
+    { id: 'cat-13', name: 'Bread' },
+    { id: 'cat-14', name: 'Bakery Product' },
+    { id: 'cat-15', name: 'Hot Dessert' },
+    { id: 'cat-16', name: 'Cold Dessert' },
+    { id: 'cat-17', name: 'Main Course' },
+    { id: 'cat-18', name: 'Dessert' },
+    { id: 'cat-19', name: 'Appetizer' },
+    { id: 'cat-20', name: 'Salad' },
+    { id: 'cat-21', name: 'Soup' },
+    { id: 'cat-22', name: 'Breakfast' },
+    { id: 'cat-23', name: 'Side Dish' },
+    { id: 'cat-24', name: 'Bakery' },
+    { id: 'cat-25', name: 'Sauce' },
 ];
 
 
@@ -33,7 +49,7 @@ export async function getRecipeCategories(): Promise<RecipeCategory[]> {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve(allRecipeCategories);
-    }, 500);
+    }, 100);
   });
   /*
   const q = query(recipeCategoriesCollection, orderBy('name'));
@@ -43,16 +59,21 @@ export async function getRecipeCategories(): Promise<RecipeCategory[]> {
 }
 
 export async function addRecipeCategory(category: Omit<RecipeCategory, 'id'>): Promise<RecipeCategory> {
-  const docRef = await addDoc(recipeCategoriesCollection, category);
-  return { id: docRef.id, ...category };
+  const newCategory = { ...category, id: `cat-${allRecipeCategories.length + 1}` };
+  allRecipeCategories.push(newCategory);
+  return newCategory;
 }
 
 export async function updateRecipeCategory(id: string, category: Partial<RecipeCategory>): Promise<void> {
-  const categoryDoc = doc(db, 'recipe-categories', id);
-  await updateDoc(categoryDoc, category);
+  const index = allRecipeCategories.findIndex(c => c.id === id);
+  if (index !== -1) {
+    allRecipeCategories[index] = { ...allRecipeCategories[index], ...category };
+  }
 }
 
 export async function deleteRecipeCategory(id: string): Promise<void> {
-  const categoryDoc = doc(db, 'recipe-categories', id);
-  await deleteDoc(categoryDoc);
+  const index = allRecipeCategories.findIndex(c => c.id === id);
+  if (index !== -1) {
+    allRecipeCategories.splice(index, 1);
+  }
 }
