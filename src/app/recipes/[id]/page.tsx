@@ -5,7 +5,7 @@ import { getRecipePageData } from '@/lib/firebase/data-service';
 import { RecipeDetailClient } from './recipe-detail-client';
 
 export default async function RecipePage({ params }: { params: { id: string } }) {
-  const { recipe, allIngredients, allRecipes } = await getRecipePageData(params.id);
+  const { recipe, ingredients, allRecipes } = await getRecipePageData(params.id);
 
   if (!recipe) {
     return (
@@ -19,7 +19,7 @@ export default async function RecipePage({ params }: { params: { id: string } })
     <MainLayout>
       <RecipeDetailClient 
         recipe={recipe} 
-        allIngredients={allIngredients} 
+        allIngredients={ingredients} 
         allRecipes={allRecipes} 
       />
     </MainLayout>
