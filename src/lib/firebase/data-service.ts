@@ -17,12 +17,12 @@ export async function getDashboardData() {
 }
 
 export async function getRecipePageData(recipeId: string) {
-    const [recipe, ingredients, recipes] = await Promise.all([
+    const [recipe, allIngredients, allRecipes] = await Promise.all([
         getRecipes().then(all => all.find(r => r.id === recipeId) || null),
         getIngredients(),
         getRecipes()
     ]);
-    return { recipe, ingredients, recipes };
+    return { recipe, allIngredients, allRecipes };
 }
 
 export async function getRecipesPageData() {
