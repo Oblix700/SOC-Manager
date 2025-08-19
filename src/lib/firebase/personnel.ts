@@ -10,7 +10,7 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Enrollment, Personnel } from '../types';
+import type { Enrollment, Personnel, Rank } from '../types';
 
 const personnelCollection = collection(db, 'personnel');
 
@@ -30,6 +30,15 @@ const allEnrollments: Enrollment[] = [
     { id: 'enroll-2', studentId: 'user-5', courseId: 'course-2', studentCourseNumber: 'ABM-2024-001', results: [] },
 ];
 
+const allRanks: Rank[] = [
+    { id: 'rank-1', name: 'Mr' },
+    { id: 'rank-2', name: 'Mrs' },
+    { id: 'rank-3', name: 'Ms' },
+    { id: 'rank-4', name: 'Dr' },
+    { id: 'rank-5', name: 'Prof' },
+    { id: 'rank-6', name: 'Chef' },
+];
+
 export async function getPersonnel(): Promise<Personnel[]> {
   // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
   return new Promise((resolve) => {
@@ -42,6 +51,14 @@ export async function getPersonnel(): Promise<Personnel[]> {
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Personnel));
   */
+}
+
+export async function getRanks(): Promise<Rank[]> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(allRanks);
+    }, 500);
+  });
 }
 
 export async function getEnrollments(): Promise<Enrollment[]> {

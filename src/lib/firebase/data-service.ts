@@ -5,8 +5,15 @@ import { getCourses } from './courses';
 import { getRecipeCategories } from './recipe-categories';
 import { getUoms } from './uoms';
 import { getIngredientCategories } from './ingredient-categories';
-import { getPersonnel, getEnrollments } from './personnel';
-import { getRanks } from './ranks';
+import { getPersonnel, getEnrollments, getRanks } from './personnel';
+
+export async function getDashboardData() {
+    const [recipes] = await Promise.all([
+        getRecipes(),
+        // In a real app, you'd fetch low stock items here
+    ]);
+    return { recipes };
+}
 
 export async function getRecipePageData(recipeId: string) {
     const [recipe, ingredients, recipes] = await Promise.all([
