@@ -12,7 +12,8 @@ export async function getDashboardData() {
         getRecipes(),
         // In a real app, you'd fetch low stock items here
     ]);
-    return { recipes };
+    const lowStockItems = [];
+    return { recipes, lowStockItems };
 }
 
 export async function getRecipePageData(recipeId: string) {

@@ -1,19 +1,14 @@
 
-import { getRecipes } from '@/lib/firebase/recipes';
-import type { Recipe } from '@/lib/types';
+import { getDashboardData } from '@/lib/firebase/data-service';
 import { MainLayout } from '@/components/main-layout';
 import { DashboardClient } from './dashboard-client';
 
 export default async function DashboardPage() {
-  // Fetch data on the server
-  const allRecipes: Recipe[] = await getRecipes();
+  const { recipes, lowStockItems } = await getDashboardData();
   
-  // In a real app, you'd fetch this from a database
-  const lowStockItems = [];
-
   return (
     <MainLayout>
-      <DashboardClient allRecipes={allRecipes} lowStockItems={lowStockItems} />
+      <DashboardClient allRecipes={recipes} lowStockItems={lowStockItems} />
     </MainLayout>
   );
 }
