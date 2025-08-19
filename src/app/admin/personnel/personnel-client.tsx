@@ -224,16 +224,50 @@ export function PersonnelClient({ initialPersonnel, initialRanks }: { initialPer
     }
   }
   
-  const groupedPersonnel = React.useMemo(() => {
-    return personnelList.reduce((acc, person) => {
-      const role = person.role;
-      if (!acc[role]) {
-        acc[role] = [];
-      }
-      acc[role].push(person);
-      return acc;
-    }, {} as Record<string, Personnel[]>);
+  const { staff, students } = React.useMemo(() => {
+    const staff = personnelList.filter(p => p.role !== 'Student');
+    const students = personnelList.filter(p => p.role === 'Student');
+    return { staff, students };
   }, [personnelList]);
+
+  const renderTable = (title: string, people: Personnel[]) => (
+    <div key={title}>
+      <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">{title} <Badge variant="outline">{people.length}</Badge></h3>
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Force/Student No.</TableHead>
+              <TableHead>Full Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {people.sort((a,b) => a.surname.localeCompare(b.surname)).map((person) => (
+              <TableRow key={person.id}>
+                <TableCell>{person.forceNumber}</TableCell>
+                <TableCell className="font-medium">{`${person.rank} ${person.initials} ${person.surname}`}</TableCell>
+                <TableCell>{person.email}</TableCell>
+                <TableCell><Badge variant="secondary">{person.role}</Badge></TableCell>
+                <TableCell className="text-right">
+                  <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
+                    <Button variant="ghost" size="icon">
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </PersonnelDialog>
+                  <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
 
   return (
       <Card>
@@ -251,43 +285,9 @@ export function PersonnelClient({ initialPersonnel, initialRanks }: { initialPer
             </Button>
           </PersonnelDialog>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {Object.entries(groupedPersonnel).sort(([roleA], [roleB]) => roleA.localeCompare(roleB)).map(([role, people]) => (
-            <div key={role}>
-              <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">{role} <Badge variant="outline">{people.length}</Badge></h3>
-              <div className="border rounded-lg">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Force/Student No.</TableHead>
-                      <TableHead>Full Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {people.sort((a,b) => a.surname.localeCompare(b.surname)).map((person) => (
-                      <TableRow key={person.id}>
-                        <TableCell>{person.forceNumber}</TableCell>
-                        <TableCell className="font-medium">{`${person.rank} ${person.initials} ${person.surname}`}</TableCell>
-                        <TableCell>{person.email}</TableCell>
-                        <TableCell className="text-right">
-                          <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
-                            <Button variant="ghost" size="icon">
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                          </PersonnelDialog>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          ))}
+        <CardContent className="space-y-8">
+            {renderTable("Personnel", staff)}
+            {renderTable("Students", students)}
         </CardContent>
       </Card>
   );

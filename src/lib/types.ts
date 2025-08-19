@@ -16,6 +16,8 @@ export interface Recipe {
   category: RecipeCategory;
   ingredients: RecipeIngredient[];
   courseIds: string[];
+  method?: string[];
+  notes?: string[];
 }
 
 export interface StockItem {

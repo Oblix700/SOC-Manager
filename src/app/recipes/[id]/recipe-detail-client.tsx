@@ -104,18 +104,21 @@ export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: Recip
             </div>
           </div>
           
-          <Separator />
-          
-          <div>
-            <h3 className="font-headline text-2xl mb-4">Method</h3>
-            <div className="prose prose-sm md:prose-base max-w-none">
-              <ol className="list-decimal list-outside space-y-4 pl-5">
-                {recipe.method?.map((step, index) => (
-                  <li key={index} className="pl-2">{step}</li>
-                ))}
-              </ol>
-            </div>
-          </div>
+          {recipe.method && recipe.method.length > 0 && (
+            <>
+              <Separator />
+              <div>
+                <h3 className="font-headline text-2xl mb-4">Method</h3>
+                <div className="prose prose-sm md:prose-base max-w-none">
+                  <ol className="list-decimal list-outside space-y-4 pl-5">
+                    {recipe.method?.map((step, index) => (
+                      <li key={index} className="pl-2">{step}</li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </>
+          )}
 
           {recipe.notes && recipe.notes.length > 0 && (
             <>
