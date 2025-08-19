@@ -9,9 +9,11 @@ import {
   deleteDoc,
   query,
   orderBy,
+  writeBatch,
+  getDocFromServer,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Recipe } from '../types';
+import type { Recipe, RecipeIngredient } from '../types';
 
 const recipesCollection = collection(db, 'recipes');
 
@@ -45,4 +47,28 @@ export async function updateRecipe(id: string, recipe: Partial<Omit<Recipe, 'id'
 export async function deleteRecipe(id: string): Promise<void> {
   const docRef = doc(db, 'recipes', id);
   await deleteDoc(docRef);
+}
+
+export async function batchUpdateIngredientInRecipes(recipeIds: string[], fromIngredientId: string, toIngredientId: string): Promise<void> {
+  const batch = writeBatch(db);
+
+  for (const recipeId of recipeIds) {
+    const recipeRef = doc(db, 'recipes', recipeId);
+    
+    // We need to fetch the document first to get the current ingredients array
+    const recipeDoc = await getDocFromServer(recipeRef);
+
+    if (recipeDoc.exists()) {
+      const recipeData = recipeDoc.data() as Recipe;
+      const updatedIngredients = recipeData.ingredients.map((ing: RecipeIngredient) => {
+        if (ing.type === 'ingredient' && ing.id === fromIngredientId) {
+          return { ...ing, id: toIngredientId };
+        }
+        return ing;
+      });
+      batch.update(recipeRef, { ingredients: updatedIngredients });
+    }
+  }
+
+  await batch.commit();
 }

@@ -13,8 +13,9 @@ import { Button } from '@/components/ui/button';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { ChevronsUpDown, ArrowRight } from 'lucide-react';
+import { ChevronsUpDown, ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { batchUpdateIngredientInRecipes } from '@/lib/firebase/recipes';
 
 interface ComboboxItem {
     id: string;
@@ -94,6 +95,7 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
     
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
+    const [isReplacing, setIsReplacing] = React.useState(false);
 
     const uniqueRecipeIngredients = React.useMemo(() => {
         const ingredientsInRecipes = new Map<string, string>();
@@ -115,7 +117,7 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
         return [...masterIngredients].sort((a,b) => a.name.localeCompare(b.name))
     }, [masterIngredients]);
 
-    const handleReplace = () => {
+    const handleReplace = async () => {
         if (!fromIngredientId || !toIngredientId || fromIngredientId === toIngredientId) {
              toast({
                 variant: "destructive",
@@ -124,42 +126,55 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
             });
             return;
         }
-
+        
+        setIsReplacing(true);
         const fromName = uniqueRecipeIngredients.find(i => i.id === fromIngredientId)?.name;
         const toName = masterIngredients.find(i => i.id === toIngredientId)?.name;
 
-        let replacementCount = 0;
-        const updatedRecipes = recipeList.map(recipe => {
-            let recipeWasUpdated = false;
-            const newIngredients = recipe.ingredients.map(ing => {
-                if (ing.type === 'ingredient' && ing.id === fromIngredientId) {
-                    replacementCount++;
-                    recipeWasUpdated = true;
-                    return { ...ing, id: toIngredientId };
-                }
-                return ing;
-            });
-            return recipeWasUpdated ? { ...recipe, ingredients: newIngredients } : recipe;
-        });
+        try {
+            const affectedRecipeIds = recipeList
+                .filter(recipe => recipe.ingredients.some(ing => ing.type === 'ingredient' && ing.id === fromIngredientId))
+                .map(recipe => recipe.id);
+            
+            if (affectedRecipeIds.length === 0) {
+                toast({
+                    title: "No Replacements Needed",
+                    description: `The ingredient "${fromName}" was not found in any recipes.`,
+                });
+                setIsReplacing(false);
+                return;
+            }
 
-        if (replacementCount > 0) {
-            const newRecipeList = updatedRecipes.filter(r => r !== undefined) as Recipe[];
-            // Here you would call a Firestore service to batch update the recipes
-            // For now, we simulate the update locally.
-            setRecipeList(newRecipeList);
+            await batchUpdateIngredientInRecipes(affectedRecipeIds, fromIngredientId, toIngredientId);
+            
+            // Update local state to reflect the change
+            const updatedRecipes = recipeList.map(recipe => {
+                if (affectedRecipeIds.includes(recipe.id)) {
+                    const newIngredients = recipe.ingredients.map(ing => 
+                        (ing.type === 'ingredient' && ing.id === fromIngredientId) ? { ...ing, id: toIngredientId } : ing
+                    );
+                    return { ...recipe, ingredients: newIngredients };
+                }
+                return recipe;
+            });
+            setRecipeList(updatedRecipes);
+
             toast({
                 title: "Replacement Successful",
-                description: `Simulated replacing "${fromName}" with "${toName}" in ${replacementCount} places. Connect to a backend to save changes.`,
+                description: `Replaced "${fromName}" with "${toName}" in ${affectedRecipeIds.length} recipe(s).`,
             });
-        } else {
-             toast({
-                title: "No Replacements Made",
-                description: `The ingredient "${fromName}" was not found in any recipes.`,
+        } catch (error) {
+            console.error("Failed to replace ingredient:", error);
+            toast({
+                variant: "destructive",
+                title: "Replacement Failed",
+                description: "An error occurred while updating recipes in the database.",
             });
+        } finally {
+            setIsReplacing(false);
+            setFromIngredientId('');
+            setToIngredientId('');
         }
-
-        setFromIngredientId('');
-        setToIngredientId('');
     };
 
     return (
@@ -200,8 +215,9 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
                     </div>
                 </div>
                 <div className="mt-6 flex justify-end">
-                    <Button onClick={handleReplace} disabled={!fromIngredientId || !toIngredientId}>
-                        Replace Ingredient in All Recipes
+                    <Button onClick={handleReplace} disabled={!fromIngredientId || !toIngredientId || isReplacing}>
+                        {isReplacing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isReplacing ? 'Replacing...' : 'Replace Ingredient in All Recipes'}
                     </Button>
                 </div>
             </CardContent>
