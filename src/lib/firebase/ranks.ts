@@ -8,34 +8,45 @@ import {
   deleteDoc,
   query,
   orderBy,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Rank } from '../types';
 
 const ranksCollection = collection(db, 'ranks');
 
-// MOCK DATA
-const allRanks: Rank[] = [
-    { id: 'rank-1', name: 'Mr' },
-    { id: 'rank-2', name: 'Mrs' },
-    { id: 'rank-3', name: 'Ms' },
-    { id: 'rank-4', name: 'Dr' },
-    { id: 'rank-5', name: 'Prof' },
-    { id: 'rank-6', name: 'Chef' },
+// MOCK DATA FOR SEEDING
+const allRanks: Omit<Rank, 'id'>[] = [
+    { name: 'Mr' },
+    { name: 'Mrs' },
+    { name: 'Ms' },
+    { name: 'Dr' },
+    { name: 'Prof' },
+    { name: 'Chef' },
 ];
 
+async function seedRanks() {
+    console.log('Seeding ranks...');
+    const batch = writeBatch(db);
+    allRanks.forEach((rank) => {
+        const docRef = doc(ranksCollection);
+        batch.set(docRef, rank);
+    });
+    await batch.commit();
+    console.log('Ranks seeded.');
+}
+
 export async function getRanks(): Promise<Rank[]> {
-  // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(allRanks);
-    }, 500);
-  });
-  /*
   const q = query(ranksCollection, orderBy('name'));
   const snapshot = await getDocs(q);
+
+  if (snapshot.empty) {
+      await seedRanks();
+      const newSnapshot = await getDocs(q);
+      return newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
+  }
+
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
-  */
 }
 
 export async function addRank(rank: Omit<Rank, 'id'>): Promise<Rank> {

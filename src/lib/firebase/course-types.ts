@@ -8,33 +8,45 @@ import {
   deleteDoc,
   query,
   orderBy,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { CourseType } from '../types';
 
 const courseTypesCollection = collection(db, 'course-types');
 
-// MOCK DATA
-const allCourseTypes: CourseType[] = [
-    { id: 'ct-1', name: 'Kitchen Hand Course', description: 'Basic skills for kitchen assistants.' },
-    { id: 'ct-2', name: 'Cook Course', description: 'Intermediate culinary skills course.' },
-    { id: 'ct-3', name: 'Chef Course', description: 'Advanced culinary arts program for professional chefs.' },
-    { id: 'ct-4', name: 'Hospitality Manager Course', description: 'Management skills for the hospitality industry.' },
-    { id: 'ct-5', name: 'Ration Course', description: 'Specialized course on ration planning and preparation.' },
+// MOCK DATA FOR SEEDING
+const allCourseTypes: Omit<CourseType, 'id'>[] = [
+    { name: 'Kitchen Hand Course', description: 'Basic skills for kitchen assistants.' },
+    { name: 'Cook Course', description: 'Intermediate culinary skills course.' },
+    { name: 'Chef Course', description: 'Advanced culinary arts program for professional chefs.' },
+    { name: 'Hospitality Manager Course', description: 'Management skills for the hospitality industry.' },
+    { name: 'Ration Course', description: 'Specialized course on ration planning and preparation.' },
 ];
 
+async function seedCourseTypes() {
+    console.log('Seeding course types...');
+    const batch = writeBatch(db);
+    allCourseTypes.forEach((courseType) => {
+        const docRef = doc(courseTypesCollection);
+        batch.set(docRef, courseType);
+    });
+    await batch.commit();
+    console.log('Course types seeded.');
+}
+
+
 export async function getCourseTypes(): Promise<CourseType[]> {
-  // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(allCourseTypes);
-    }, 500);
-  });
-  /*
   const q = query(courseTypesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
+  
+  if (snapshot.empty) {
+      await seedCourseTypes();
+      const newSnapshot = await getDocs(q);
+      return newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CourseType));
+  }
+  
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CourseType));
-  */
 }
 
 export async function addCourseType(courseType: Omit<CourseType, 'id'>): Promise<CourseType> {

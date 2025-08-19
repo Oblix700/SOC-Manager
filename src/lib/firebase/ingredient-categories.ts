@@ -8,35 +8,46 @@ import {
   deleteDoc,
   query,
   orderBy,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { IngredientCategory } from '../types';
 
 const ingredientCategoriesCollection = collection(db, 'ingredient-categories');
 
-// MOCK DATA
-const allIngredientCategories: IngredientCategory[] = [
-    { id: 'ing-cat-1', name: 'Produce' },
-    { id: 'ing-cat-2', name: 'Meat & Poultry' },
-    { id: 'ing-cat-3', name: 'Seafood' },
-    { id: 'ing-cat-4', name: 'Dairy & Eggs' },
-    { id: 'ing-cat-5', name: 'Bakery & Grains' },
-    { id: 'ing-cat-6', name: 'Pantry' },
-    { id: 'ing-cat-7', name: 'Spices & Seasonings' },
+// MOCK DATA FOR SEEDING
+const allIngredientCategories: Omit<IngredientCategory, 'id'>[] = [
+    { name: 'Produce' },
+    { name: 'Meat & Poultry' },
+    { name: 'Seafood' },
+    { name: 'Dairy & Eggs' },
+    { name: 'Bakery & Grains' },
+    { name: 'Pantry' },
+    { name: 'Spices & Seasonings' },
 ];
 
+async function seedIngredientCategories() {
+    console.log('Seeding ingredient categories...');
+    const batch = writeBatch(db);
+    allIngredientCategories.forEach((category) => {
+        const docRef = doc(ingredientCategoriesCollection);
+        batch.set(docRef, category);
+    });
+    await batch.commit();
+    console.log('Ingredient categories seeded.');
+}
+
 export async function getIngredientCategories(): Promise<IngredientCategory[]> {
-   // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
-   return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(allIngredientCategories);
-    }, 500);
-  });
-  /*
   const q = query(ingredientCategoriesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
+  
+  if (snapshot.empty) {
+      await seedIngredientCategories();
+      const newSnapshot = await getDocs(q);
+      return newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as IngredientCategory));
+  }
+  
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as IngredientCategory));
-  */
 }
 
 export async function addIngredientCategory(category: Omit<IngredientCategory, 'id'>): Promise<IngredientCategory> {
