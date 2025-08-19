@@ -1,4 +1,5 @@
 
+import('dotenv').then(dotenv => dotenv.config());
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
