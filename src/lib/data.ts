@@ -1,6 +1,240 @@
 
-import type { PersonnelRole, ScheduledRecipe } from './types';
+import type { PersonnelRole, Recipe, UnitOfMeasure, RecipeCategory, IngredientCategory, IngredientAdmin, StockItem, Rank, ScheduledRecipe } from './types';
+import { allCourses } from './course-data';
+
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
-// All other data has been moved to dedicated service files in src/lib/firebase/
+export const allUOMs: UnitOfMeasure[] = [
+    { id: 'uom-1', name: 'Kilogram', abbreviation: 'kg' },
+    { id: 'uom-2', name: 'Gram', abbreviation: 'g' },
+    { id: 'uom-3', name: 'Liter', abbreviation: 'l' },
+    { id: 'uom-4', name: 'Milliliter', abbreviation: 'ml' },
+    { id: 'uom-5', name: 'Pieces', abbreviation: 'pcs' },
+    { id: 'uom-6', name: 'Each', abbreviation: 'each' },
+    { id: 'uom-7', name: 'Teaspoon', abbreviation: 'tsp' },
+    { id: 'uom-8', name: 'Tablespoon', abbreviation: 'tbsp' },
+    { id: 'uom-9', name: 'Cup', abbreviation: 'cup' },
+    { id: 'uom-10', name: 'Ounce', abbreviation: 'oz' },
+    { id: 'uom-11', name: 'Pound', abbreviation: 'lb' },
+    { id: 'uom-12', name: 'Bag', abbreviation: 'bag' },
+    { id: 'uom-13', name: 'Punnet', abbreviation: 'punnet' },
+];
+
+export const allRecipeCategories: RecipeCategory[] = [
+  { id: 'cat-1', name: 'Main Course' },
+  { id: 'cat-2', name: 'Dessert' },
+  { id: 'cat-3', name: 'Appetizer' },
+  { id: 'cat-4', name: 'Salad' },
+  { id: 'cat-5', name: 'Soup' },
+  { id: 'cat-6', name: 'Breakfast' },
+  { id: 'cat-7', name: 'Side Dish' },
+  { id: 'cat-8', name: 'Bakery' },
+  { id: 'cat-9', name: 'Sauce' },
+  { id: 'cat-10', name: 'Cold Dish' },
+  { id: 'cat-11', name: 'Fruit and Vegetable Dish' },
+  { id: 'cat-12', name: 'Potato Dish' },
+  { id: 'cat-13', name: 'Pulse and Grain' },
+  { id: 'cat-14', name: 'Pasta' },
+  { id: 'cat-15', name: 'Meat and Poultry' },
+  { id: 'cat-16', name: 'Fish and Shellfish' },
+  { id: 'cat-17', name: 'Stock, Sauce, and Soup' },
+  { id: 'cat-18', name: 'Egg Dish' },
+  { id: 'cat-19', name: 'Pastry' },
+  { id: 'cat-20', name: 'Biscuit' },
+  { id: 'cat-21', name: 'Cake' },
+  { id: 'cat-22', name: 'Bread' },
+  { id: 'cat-23', name: 'Bakery Product' },
+  { id: 'cat-24', name: 'Hot Dessert' },
+  { id: 'cat-25', name: 'Cold Dessert' },
+];
+
+
+export const allIngredientCategories: IngredientCategory[] = [
+    { id: 'ing-cat-1', name: 'Produce' },
+    { id: 'ing-cat-2', name: 'Meat & Poultry' },
+    { id: 'ing-cat-3', name: 'Seafood' },
+    { id: 'ing-cat-4', name: 'Dairy & Eggs' },
+    { id: 'ing-cat-5', name: 'Bakery & Grains' },
+    { id: 'ing-cat-6', name: 'Pantry' },
+    { id: 'ing-cat-7', name: 'Spices & Seasonings' },
+];
+
+export const allIngredients: IngredientAdmin[] = [
+    { id: 'ing-beef', name: 'Beef Chuck', categoryId: 'ing-cat-2', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-carrot', name: 'Carrot', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'bag', remarks: '500g bag' }] },
+    { id: 'ing-potato', name: 'Potato', categoryId: 'ing-cat-1', packSizes: [{ size: 5, uom: 'kg' }, { size: 1, uom: 'each' }] },
+    { id: 'ing-onion', name: 'Onion', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }, { size: 1, uom: 'each' }] },
+    { id: 'ing-beef-stock', name: 'Beef Stock', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'l' }] },
+    { id: 'ing-chocolate', name: 'Dark Chocolate', categoryId: 'ing-cat-6', packSizes: [{ size: 200, uom: 'g' }] },
+    { id: 'ing-butter', name: 'Unsalted Butter', categoryId: 'ing-cat-4', packSizes: [{ size: 250, uom: 'g' }] },
+    { id: 'ing-egg', name: 'Egg', categoryId: 'ing-cat-4', packSizes: [{ size: 12, uom: 'pcs' }] },
+    { id: 'ing-sugar', name: 'Caster Sugar', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-flour', name: 'All-Purpose Flour', categoryId: 'ing-cat-5', packSizes: [{ size: 1.5, uom: 'kg' }] },
+    { id: 'ing-baguette', name: 'Baguette', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-garlic', name: 'Garlic', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }, { size: 250, uom: 'g' }] },
+    { id: 'ing-parsley', name: 'Parsley', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'punnet' }] },
+    { id: 'ing-chicken-breast', name: 'Chicken Breast', categoryId: 'ing-cat-2', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-lettuce', name: 'Romaine Lettuce', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-parmesan', name: 'Parmesan Cheese', categoryId: 'ing-cat-4', packSizes: [{ size: 200, uom: 'g' }] },
+    { id: 'ing-croutons', name: 'Croutons', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'bag' }] },
+    { id: 'ing-lemon', name: 'Lemon', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-olive-oil', name: 'Olive Oil', categoryId: 'ing-cat-6', packSizes: [{ size: 500, uom: 'ml' }] },
+    { id: 'ing-tomato', name: 'Tomatoes', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-veg-stock', name: 'Vegetable Stock', categoryId: 'ing-cat-6', packSizes: [{ size: 1, uom: 'l' }] },
+    { id: 'ing-cream', name: 'Heavy Cream', categoryId: 'ing-cat-4', packSizes: [{ size: 500, uom: 'ml' }] },
+    { id: 'ing-bread', name: 'Sourdough Bread', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'each' }] },
+    { id: 'ing-milk', name: 'Milk', categoryId: 'ing-cat-4', packSizes: [{ size: 2, uom: 'l' }] },
+    { id: 'ing-asparagus', name: 'Asparagus', categoryId: 'ing-cat-1', packSizes: [{ size: 500, uom: 'g' }] },
+    { id: 'ing-salt', name: 'Salt', categoryId: 'ing-cat-7', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-pepper', name: 'Black Pepper', categoryId: 'ing-cat-7', packSizes: [{ size: 100, uom: 'g' }] },
+    { id: 'ing-spaghetti', name: 'Spaghetti', categoryId: 'ing-cat-5', packSizes: [{ size: 500, uom: 'g' }] },
+    { id: 'ing-pancetta', name: 'Pancetta', categoryId: 'ing-cat-2', packSizes: [{ size: 150, uom: 'g' }] },
+    { id: 'ing-apple', name: 'Cooking Apples', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-oats', name: 'Rolled Oats', categoryId: 'ing-cat-5', packSizes: [{ size: 1, uom: 'kg' }] },
+    { id: 'ing-basil', name: 'Fresh Basil', categoryId: 'ing-cat-1', packSizes: [{ size: 1, uom: 'punnet' }] },
+];
+
+export const allRanks: Rank[] = [
+    { id: 'rank-1', name: 'Mr' },
+    { id: 'rank-2', name: 'Mrs' },
+    { id: 'rank-3', name: 'Ms' },
+    { id: 'rank-4', name: 'Dr' },
+    { id: 'rank-5', name: 'Prof' },
+    { id: 'rank-6', name: 'Chef' },
+];
+
+export const allPersonnel = [
+    { id: 'user-1', forceNumber: '1001', rank: 'Chef', initials: 'J', surname: 'Oliver', email: 'joliver@test.com', role: 'Program Manager' },
+    { id: 'user-2', forceNumber: '1002', rank: 'Chef', initials: 'G', surname: 'Ramsay', email: 'gramsay@test.com', role: 'Facilitator' },
+    { id: 'user-3', forceNumber: '1003', rank: 'Chef', initials: 'N', surname: 'Lawson', email: 'nlawson@test.com', role: 'Facilitator' },
+    { id: 'user-4', forceNumber: 'S001', rank: 'Mr', initials: 'A', surname: 'Student', email: 'astudent@test.com', role: 'Student' },
+    { id: 'user-5', forceNumber: 'S002', rank: 'Ms', initials: 'B', surname: 'Learner', email: 'blearner@test.com', role: 'Student' },
+    { id: 'user-6', forceNumber: '999', rank: 'Mr', initials: 'A', surname: 'Developer', email: 'dev@test.com', role: 'Developer' },
+    { id: 'user-7', forceNumber: '1', rank: 'Mr', initials: 'I', surname: 'Principal', email: 'principal@test.com', role: 'Principal' },
+];
+
+export const allStock: StockItem[] = [
+  { id: 'stock-1', name: 'Beef Chuck', uom: 'kg', stock: 10, reorderLevel: 5, supplier: 'Meat Kings', category: 'Meat & Poultry' },
+  { id: 'stock-2', name: 'Carrot', uom: 'kg', stock: 20, reorderLevel: 10, supplier: 'Fresh Veggies', category: 'Produce' },
+  { id: 'stock-3', name: 'Dark Chocolate', uom: 'g', stock: 5000, reorderLevel: 1000, supplier: 'Choco World', category: 'Pantry' },
+  { id: 'stock-4', name: 'All-Purpose Flour', uom: 'kg', stock: 50, reorderLevel: 20, supplier: 'Bakery Supplies Inc.', category: 'Bakery & Grains' },
+];
+
+const chefCourseId = 'course-1';
+
+const createRecipe = (id: number, name: string, category: RecipeCategory, description?: string): Recipe => ({
+    id: `recipe-${id}`,
+    name,
+    category,
+    description: description || `A delicious recipe for ${name}.`,
+    ingredients: [],
+    courseIds: [chefCourseId],
+});
+
+export const allRecipes: Recipe[] = [
+    createRecipe(1, "Cold Cucumber Soup", allRecipeCategories[4], "A refreshing chilled soup perfect for warm days."),
+    createRecipe(2, "Cold Vegetable Terrine", allRecipeCategories[9], "A beautiful layered terrine showcasing fresh vegetables."),
+    createRecipe(3, "Aspic Trout", allRecipeCategories[9], "Trout set in a savory jelly, a classic cold appetizer."),
+    createRecipe(4, "Oak Smoked Chicken Breasts", allRecipeCategories[9], "Tender chicken breasts with a rich, smoky flavour."),
+    createRecipe(5, "Green Fig Preserve (Confit)", allRecipeCategories[9], "A sweet and sticky preserve, perfect with cheese."),
+    createRecipe(6, "Lemon and Lime Sorbet", allRecipeCategories[9], "A zesty and icy palate cleanser."),
+    createRecipe(7, "Braised Spinach and Mushroom Roulade", allRecipeCategories[9], "An elegant vegetarian main course or side dish."),
+    createRecipe(8, "Chicken Galantine Coated with White Chaud Froid", allRecipeCategories[9], "A classic and technical preparation of chicken."),
+    createRecipe(9, "Granita", allRecipeCategories[9], "A semi-frozen dessert made from sugar, water and various flavorings."),
+    createRecipe(10, "Mango Chutney", allRecipeCategories[10], "A sweet and tangy condiment."),
+    createRecipe(11, "Apple Crumble", allRecipeCategories[10], "Warm baked apples with a crunchy oat topping."),
+    createRecipe(12, "Upside Down Nectarine Flan", allRecipeCategories[10], "A beautiful dessert with caramelized nectarines."),
+    createRecipe(13, "Paw-paw Mousse", allRecipeCategories[10], "A light and airy tropical dessert."),
+    createRecipe(14, "Beetroot Crisps", allRecipeCategories[10], "Thinly sliced and baked beetroot, a healthy snack."),
+    createRecipe(15, "Caramelised Sweet Potato", allRecipeCategories[10], "A sweet and savory side dish."),
+    createRecipe(16, "Spinach and Feta Quiche", allRecipeCategories[10], "A classic savory tart."),
+    createRecipe(17, "Pecan Nut Tart", allRecipeCategories[10], "A rich and nutty dessert tart."),
+    createRecipe(18, "Potato Duchess", allRecipeCategories[11], "Elegant piped potato puree, baked until golden."),
+    createRecipe(19, "Lancashire Hot Pot", allRecipeCategories[11], "A hearty British stew with lamb and potatoes."),
+    createRecipe(20, "Lyonnaise Potato", allRecipeCategories[11], "Pan-fried potatoes and onions, a French classic."),
+    createRecipe(21, "Grilled Potato Bake", allRecipeCategories[11], "A creamy and cheesy potato bake."),
+    createRecipe(22, "Potato Baskets", allRecipeCategories[11], "Crispy potato baskets, perfect for filling."),
+    createRecipe(23, "Warm Tofu and Asparagus Salad", allRecipeCategories[12], "A healthy and satisfying vegetarian main."),
+    createRecipe(24, "Soya Chilli Con Carne", allRecipeCategories[12], "A vegetarian version of the classic chilli."),
+    createRecipe(25, "Vegetable Moulds (Mousse)", allRecipeCategories[12], "A light and savory vegetable mousse."),
+    createRecipe(26, "Grilled Polenta", allRecipeCategories[12], "A versatile and delicious cornmeal dish."),
+    createRecipe(27, "Gnocchi", allRecipeCategories[13], "Soft potato dumplings."),
+    createRecipe(28, "Ravioli with Fish and Mushroom Filling", allRecipeCategories[13], "Homemade pasta with a delicate filling."),
+    createRecipe(29, "Cannelloni Stuffed with Mince, Spinach and Herbs", allRecipeCategories[13], "A classic baked pasta dish."),
+    createRecipe(30, "Rice Noodles Salad with Duck, Orange and Thai Coconut Dressing", allRecipeCategories[13], "A vibrant and flavorful Asian-inspired salad."),
+    createRecipe(31, "Thai Coconut Dressing", allRecipeCategories[13], "A creamy and tangy dressing."),
+    createRecipe(32, "Pumpkin Tortellini with Brown Butter Balsamic Vinegar", allRecipeCategories[13], "A delicious autumnal pasta dish."),
+    createRecipe(33, "Oatmeal Cookies", allRecipeCategories[13], "Classic chewy oatmeal cookies."),
+    createRecipe(34, "Corn Bread", allRecipeCategories[13], "A sweet and savory American bread."),
+    createRecipe(35, "Chateaubriand", allRecipeCategories[14], "A thick cut from the tenderloin, a luxurious steak."),
+    createRecipe(36, "Stuffed Roast Leg of Lamb (Jus rôti) with Yorkshire Pudding", allRecipeCategories[14], "A classic Sunday roast."),
+    createRecipe(37, "Fillet de Pork au Paprika", allRecipeCategories[14], "Tender pork fillet in a creamy paprika sauce."),
+    createRecipe(38, "Chicken Kiev", allRecipeCategories[14], "Breaded chicken breast filled with garlic butter."),
+    createRecipe(39, "Roast Turkey with Stuffing served with Roast Gravy, Bread Sauce and Cranberry Sauce", allRecipeCategories[14], "A festive centerpiece."),
+    createRecipe(40, "Smoked Beef Carpaccio", allRecipeCategories[14], "Thinly sliced raw beef with a smoky flavor."),
+    createRecipe(41, "Venison Potjie", allRecipeCategories[14], "A rich and hearty South African stew."),
+    createRecipe(42, "Rognons Sautés Turbigo", allRecipeCategories[14], "A classic French dish of sautéed kidneys."),
+    createRecipe(43, "Coeurs D’agnau Braisés", allRecipeCategories[14], "A classic French dish of braised lamb hearts."),
+    createRecipe(44, "Bisqué", allRecipeCategories[15], "A smooth, creamy, highly seasoned soup of French origin, classically based on a strained broth of crustaceans."),
+    createRecipe(45, "Grilled Round Fish", allRecipeCategories[15], "Simple and delicious grilled fish."),
+    createRecipe(46, "Fish Brochettes", allRecipeCategories[15], "Skewered and grilled fish and vegetables."),
+    createRecipe(47, "Homard Au Langouste Thermidor", allRecipeCategories[15], "A creamy mixture of cooked lobster meat, egg yolks, and brandy or cognac, stuffed into a lobster shell."),
+    createRecipe(48, "Brochettes de Crevettes", allRecipeCategories[15], "Grilled shrimp skewers."),
+    createRecipe(49, "Paella", allRecipeCategories[15], "A classic Spanish rice dish with seafood."),
+    createRecipe(50, "Chasseur Sauce", allRecipeCategories[16], "A classic French sauce with mushrooms and shallots."),
+    createRecipe(51, "Béaranaise Sauce", allRecipeCategories[16], "A sauce made of clarified butter emulsified in egg yolks and white wine vinegar and flavored with herbs."),
+    createRecipe(52, "Brown Stock", allRecipeCategories[16], "A fundamental stock in French cuisine."),
+    createRecipe(53, "Blonde Stock", allRecipeCategories[16], "A light-colored stock."),
+    createRecipe(54, "Gravel and Dust (Dessert)", allRecipeCategories[16], "A creative dessert presentation."),
+    createRecipe(55, "Gravel and Dust (Savoury)", allRecipeCategories[16], "A creative savoury presentation."),
+    createRecipe(56, "Scotch Eggs", allRecipeCategories[17], "A hard-boiled egg wrapped in sausage meat, coated in breadcrumbs and baked or deep-fried."),
+    createRecipe(57, "Choux Paste", allRecipeCategories[18], "A delicate pastry dough used in many desserts."),
+    createRecipe(58, "Cheese Straws (Recipe 1)", allRecipeCategories[18], "A savory snack made with cheese and pastry."),
+    createRecipe(59, "Cheese Straws (Recipe 2)", allRecipeCategories[18], "An alternative recipe for cheese straws."),
+    createRecipe(60, "Shortbread Dough", allRecipeCategories[19], "A classic buttery biscuit dough."),
+    createRecipe(61, "Piped Biscuits", allRecipeCategories[19], "Delicate biscuits piped into decorative shapes."),
+    createRecipe(62, "Brandy Snaps", allRecipeCategories[19], "A crisp, sweet, baked wafer of ginger and golden syrup."),
+    createRecipe(63, "Ginger Biscuits", allRecipeCategories[19], "Spicy and crunchy ginger biscuits."),
+    createRecipe(64, "Beef Samoosas", allRecipeCategories[19], "A savory fried pastry with a beef filling."),
+    createRecipe(65, "Gauteau St Honoré", allRecipeCategories[20], "A classic French dessert, a circle of puff pastry at its base with a ring of pâte à choux piped on the outer edge."),
+    createRecipe(66, "St Honoré Cream", allRecipeCategories[20], "A pastry cream lightened with stiffly beaten egg whites."),
+    createRecipe(67, "Chocolate Espresso and Hazelnut Roulade", allRecipeCategories[20], "A rich and decadent rolled cake."),
+    createRecipe(68, "Decorated Rich Fruit Cake", allRecipeCategories[20], "A traditional celebration cake."),
+    createRecipe(69, "Marzipan or Almond Paste", allRecipeCategories[20], "A sweet confection consisting primarily of sugar or honey and almond meal."),
+    createRecipe(70, "Royal Icing", allRecipeCategories[20], "A hard white icing, made from lightly beaten egg whites, icing sugar, and sometimes lemon or lime juice."),
+    createRecipe(71, "Malay Roti", allRecipeCategories[21], "A flatbread of Indian origin that is popular in Malaysia and Singapore."),
+    createRecipe(72, "Wraps", allRecipeCategories[21], "A soft flatbread rolled around a filling."),
+    createRecipe(73, "Tacos", allRecipeCategories[21], "A traditional Mexican dish consisting of a small hand-sized corn or wheat tortilla topped with a filling."),
+    createRecipe(74, "Lemon Meringue", allRecipeCategories[22], "A classic pie with a lemon curd filling and a fluffy meringue topping."),
+    createRecipe(75, "Chicken Pie", allRecipeCategories[22], "A savory pie with a creamy chicken filling."),
+    createRecipe(76, "Braised Pork Pie", allRecipeCategories[22], "A traditional British pie with a pork filling."),
+    createRecipe(77, "Fruit Mince Pie", allRecipeCategories[22], "A sweet pie of English origin, filled with a mixture of dried fruits and spices called 'mincemeat'."),
+    createRecipe(78, "Macaroons (Recipe 1)", allRecipeCategories[22], "A small biscuit or cookie, typically made from ground almonds, coconut or other nuts, with sugar and sometimes flavourings, food colouring, glacé cherries, jam or a chocolate coating."),
+    createRecipe(79, "Macaroons (Recipe 2)", allRecipeCategories[22], "An alternative recipe for macaroons."),
+    createRecipe(80, "Orange and Chocolate Soufflé", allRecipeCategories[23], "A light and airy baked dessert with a classic flavor combination."),
+    createRecipe(81, "Strawberry Cheese Cake", allRecipeCategories[24], "A classic baked cheesecake with a strawberry topping."),
+    createRecipe(82, "Baked Alaska", allRecipeCategories[24], "A dessert consisting of ice cream and cake topped with browned meringue."),
+    createRecipe(83, "Pavlova", allRecipeCategories[24], "A meringue-based dessert with a crisp crust and soft, light inside, usually topped with fruit and whipped cream."),
+    createRecipe(84, "Bailey’s Ice Cream", allRecipeCategories[24], "A creamy homemade ice cream with Irish cream liqueur."),
+    createRecipe(85, "Chocolate Mousse", allRecipeCategories[24], "A light and airy chocolate dessert."),
+    createRecipe(86, "Cold Lemon Soufflé", allRecipeCategories[24], "A refreshing, unbaked lemon dessert."),
+];
+
+
+export const scheduledRecipes: ScheduledRecipe[] = [
+    {
+        date: "2024-08-12",
+        recipeIds: ["recipe-1", "recipe-3"],
+    },
+    {
+        date: "2024-08-14",
+        recipeIds: ["recipe-2"],
+    },
+    {
+        date: "2024-08-15",
+        recipeIds: ["recipe-4", "recipe-5"],
+    }
+]
+
+    
