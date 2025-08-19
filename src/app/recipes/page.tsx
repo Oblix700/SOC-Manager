@@ -47,7 +47,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addIngredient } from '@/lib/firebase/ingredients';
-import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allCourses, allIngredientCategories } from '@/lib/data';
+import { allIngredients, allRecipeCategories, allRecipes, allUOMs, allIngredientCategories } from '@/lib/data';
+import { allCourses } from '@/lib/course-data';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';

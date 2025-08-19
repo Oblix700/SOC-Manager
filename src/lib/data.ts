@@ -1,5 +1,6 @@
 
 import type { PersonnelRole, Recipe, RecipeCategory, UnitOfMeasure, IngredientCategory, IngredientAdmin, UOM, Course, Personnel, Rank, CourseType, Enrollment, StockItem, ScheduledRecipe } from './types';
+import { allCourses } from './course-data';
 
 export const roles: PersonnelRole[] = ['Developer', 'Main Admin', 'Principal', 'Facilitator', 'Program Manager', 'Student'];
 
@@ -99,12 +100,6 @@ export const allPersonnel: Personnel[] = [
     { id: 'user-5', forceNumber: 'S002', rank: 'Ms', initials: 'B', surname: 'Learner', email: 'blearner@test.com', role: 'Student' },
     { id: 'user-6', forceNumber: '999', rank: 'Mr', initials: 'A', surname: 'Developer', email: 'dev@test.com', role: 'Developer' },
     { id: 'user-7', forceNumber: '1', rank: 'Mr', initials: 'I', surname: 'Principal', email: 'principal@test.com', role: 'Principal' },
-];
-
-export const allCourses: Course[] = [
-    { id: 'course-1', name: 'Professional Culinary Arts', courseTypeId: 'ct-1', programManagerId: 'user-1', facilitatorIds: ['user-2'], enrollmentIds: ['enroll-1'] },
-    { id: 'course-2', name: 'Artisan Bread Making', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-3'], enrollmentIds: ['enroll-2'] },
-    { id: 'course-3', name: 'Introduction to Pastry', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-2', 'user-3'], enrollmentIds: [] },
 ];
 
 export const allEnrollments: Enrollment[] = [
@@ -285,5 +280,3 @@ export const allRecipes: Recipe[] = [
 export const lowStockItems: StockItem[] = [];
 
 export const allScheduledRecipes: ScheduledRecipe[] = [];
-
-    
