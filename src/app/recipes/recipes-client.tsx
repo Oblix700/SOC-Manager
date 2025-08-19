@@ -45,16 +45,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getIngredients, addIngredient } from '@/lib/firebase/ingredients';
-import { getUoms } from '@/lib/firebase/uoms';
-import { getRecipeCategories } from '@/lib/firebase/recipe-categories';
-import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { getCourses } from '@/lib/firebase/courses';
+import { addIngredient } from '@/lib/firebase/ingredients';
 import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -543,7 +539,23 @@ export function RecipesClient({
   const { toast } = useToast();
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
-  
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [categoryFilter, setCategoryFilter] = React.useState('all');
+  const [courseFilter, setCourseFilter] = React.useState('all');
+
+  const filteredRecipes = React.useMemo(() => {
+    return recipeList
+      .filter(recipe =>
+        recipe.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .filter(recipe =>
+        categoryFilter === 'all' || recipe.category.id === categoryFilter
+      )
+      .filter(recipe =>
+        courseFilter === 'all' || (recipe.courseIds && recipe.courseIds.includes(courseFilter))
+      );
+  }, [recipeList, searchTerm, categoryFilter, courseFilter]);
+
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
       const isEditing = prevList.some(r => r.id === savedRecipe.id);
@@ -586,28 +598,64 @@ export function RecipesClient({
   return (
       <div className="flex flex-col gap-8">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Recipe Management</CardTitle>
-              <CardDescription>
-                Browse, create, and manage all {recipeList.length} of your recipes.
-              </CardDescription>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                <CardTitle>Recipe Management</CardTitle>
+                <CardDescription>
+                    Browse, create, and manage all your recipes.
+                </CardDescription>
+                </div>
+                 <RecipeDialog 
+                    onSave={handleSave} 
+                    masterIngredients={masterIngredients}
+                    setMasterIngredients={setMasterIngredients}
+                    recipeList={recipeList}
+                    courseList={initialCourseList}
+                    recipeCategoryList={initialRecipeCategoryList}
+                    uomList={initialUomList}
+                    ingredientCategoryList={initialIngredientCategoryList}
+                    >
+                    <Button>
+                        <PlusCircle className="mr-2" />
+                        Add Recipe
+                    </Button>
+                </RecipeDialog>
             </div>
-            <RecipeDialog 
-              onSave={handleSave} 
-              masterIngredients={masterIngredients}
-              setMasterIngredients={setMasterIngredients}
-              recipeList={recipeList}
-              courseList={initialCourseList}
-              recipeCategoryList={initialRecipeCategoryList}
-              uomList={initialUomList}
-              ingredientCategoryList={initialIngredientCategoryList}
-            >
-              <Button>
-                <PlusCircle className="mr-2" />
-                Add Recipe
-              </Button>
-            </RecipeDialog>
+             <div className="mt-4 flex flex-col sm:flex-row gap-4">
+                <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                    type="search"
+                    placeholder="Search by recipe name..."
+                    className="pl-8 sm:w-full"
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                />
+                </div>
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger className="sm:w-[240px]">
+                        <SelectValue placeholder="Filter by category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        {initialRecipeCategoryList.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                 <Select value={courseFilter} onValueChange={setCourseFilter}>
+                    <SelectTrigger className="sm:w-[240px]">
+                        <SelectValue placeholder="Filter by course" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Courses</SelectItem>
+                        {initialCourseList.map((course) => (
+                        <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -620,104 +668,105 @@ export function RecipesClient({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recipeList.length === 0 && (
+                {filteredRecipes.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center h-24">
-                      No recipes found. Add a new one to get started.
+                      No recipes found matching your filters.
                     </TableCell>
                   </TableRow>
-                )}
-                {recipeList.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
-                  <TableRow key={recipe.id}>
-                    <TableCell className="font-medium">
-                      <Link href={`/recipes/${recipe.id}`} className="hover:underline">
-                        {recipe.name}
-                      </Link>
-                    </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{recipe.category.name}</Badge>
-                    </TableCell>
-                    <TableCell>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
-                              <div className="flex gap-1 flex-wrap items-center">
-                                {recipe.courseIds && recipe.courseIds.length > 0 ? (
-                                  recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{initialCourseList.find(c => c.id === id)?.name || '?'}</Badge>)
-                                ) : (
-                                  <span className="text-muted-foreground">Assign courses</span>
-                                )}
-                                  {recipe.courseIds && recipe.courseIds.length > 2 && (
-                                    <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
-                                  )}
-                              </div>
+                ) : (
+                    filteredRecipes.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
+                    <TableRow key={recipe.id}>
+                        <TableCell className="font-medium">
+                        <Link href={`/recipes/${recipe.id}`} className="hover:underline">
+                            {recipe.name}
+                        </Link>
+                        </TableCell>
+                        <TableCell>
+                            <Badge variant="secondary">{recipe.category.name}</Badge>
+                        </TableCell>
+                        <TableCell>
+                            <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
+                                <div className="flex gap-1 flex-wrap items-center">
+                                    {recipe.courseIds && recipe.courseIds.length > 0 ? (
+                                    recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{initialCourseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                    ) : (
+                                    <span className="text-muted-foreground">Assign courses</span>
+                                    )}
+                                    {recipe.courseIds && recipe.courseIds.length > 2 && (
+                                        <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
+                                    )}
+                                </div>
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[300px] p-0" align="start">
+                                <Command>
+                                <CommandInput placeholder="Search courses..." />
+                                <CommandList>
+                                    <CommandEmpty>No results found.</CommandEmpty>
+                                    <CommandGroup>
+                                    {initialCourseList.map((courseItem) => (
+                                        <CommandItem
+                                        key={courseItem.id}
+                                        onSelect={() => {
+                                            const currentIds = recipe.courseIds || [];
+                                            const newIds = currentIds.includes(courseItem.id)
+                                            ? currentIds.filter((id) => id !== courseItem.id)
+                                            : [...currentIds, courseItem.id];
+                                            handleCourseChange(recipe.id, newIds);
+                                        }}
+                                        >
+                                        <Checkbox
+                                            checked={recipe.courseIds?.includes(courseItem.id)}
+                                            className="mr-2"
+                                        />
+                                        <span>{courseItem.name}</span>
+                                        </CommandItem>
+                                    ))}
+                                    </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                            </Popover>
+                        </TableCell>
+                        <TableCell className="text-right">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                                <span className="sr-only">More actions</span>
                             </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[300px] p-0" align="start">
-                            <Command>
-                              <CommandInput placeholder="Search courses..." />
-                              <CommandList>
-                                <CommandEmpty>No results found.</CommandEmpty>
-                                <CommandGroup>
-                                  {initialCourseList.map((courseItem) => (
-                                    <CommandItem
-                                      key={courseItem.id}
-                                      onSelect={() => {
-                                        const currentIds = recipe.courseIds || [];
-                                        const newIds = currentIds.includes(courseItem.id)
-                                          ? currentIds.filter((id) => id !== courseItem.id)
-                                          : [...currentIds, courseItem.id];
-                                        handleCourseChange(recipe.id, newIds);
-                                      }}
-                                    >
-                                      <Checkbox
-                                        checked={recipe.courseIds?.includes(courseItem.id)}
-                                        className="mr-2"
-                                      />
-                                      <span>{courseItem.name}</span>
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="h-4 w-4" />
-                            <span className="sr-only">More actions</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link href={`/recipes/${recipe.id}`}>View Details</Link>
-                          </DropdownMenuItem>
-                          <RecipeDialog 
-                            recipe={recipe} 
-                            onSave={handleSave}
-                            masterIngredients={masterIngredients}
-                            setMasterIngredients={setMasterIngredients}
-                            recipeList={recipeList}
-                            courseList={initialCourseList}
-                            recipeCategoryList={initialRecipeCategoryList}
-                            uomList={initialUomList}
-                            ingredientCategoryList={initialIngredientCategoryList}
-                          >
-                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                              Edit Recipe
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                                <Link href={`/recipes/${recipe.id}`}>View Details</Link>
                             </DropdownMenuItem>
-                          </RecipeDialog>
-                          <DropdownMenuItem onClick={() => handleDelete(recipe.id)} className="text-destructive">
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                            <RecipeDialog 
+                                recipe={recipe} 
+                                onSave={handleSave}
+                                masterIngredients={masterIngredients}
+                                setMasterIngredients={setMasterIngredients}
+                                recipeList={recipeList}
+                                courseList={initialCourseList}
+                                recipeCategoryList={initialRecipeCategoryList}
+                                uomList={initialUomList}
+                                ingredientCategoryList={initialIngredientCategoryList}
+                            >
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                Edit Recipe
+                                </DropdownMenuItem>
+                            </RecipeDialog>
+                            <DropdownMenuItem onClick={() => handleDelete(recipe.id)} className="text-destructive">
+                                Delete
+                            </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        </TableCell>
+                    </TableRow>
+                    ))
+                )}
               </TableBody>
             </Table>
           </CardContent>
