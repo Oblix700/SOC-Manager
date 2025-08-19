@@ -41,6 +41,14 @@ const allRecipeCategories: RecipeCategory[] = [
     { id: 'cat-23', name: 'Side Dish' },
     { id: 'cat-24', name: 'Bakery' },
     { id: 'cat-25', name: 'Sauce' },
+    { id: 'cat-26', name: 'Starch' },
+    { id: 'cat-27', name: 'Meat Dishes' },
+    { id: 'cat-28', name: 'Fish Dishes' },
+    { id: 'cat-29', name: 'Dressings' },
+    { id: 'cat-30', name: 'Dough' },
+    { id: 'cat-31', name: 'Cakes and Biscuits' },
+    { id: 'cat-32', name: 'Hot and Cold Presentation' },
+    { id: 'cat-33', name: 'Milk and Dairy' },
 ];
 
 
@@ -48,7 +56,7 @@ export async function getRecipeCategories(): Promise<RecipeCategory[]> {
   // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
   return new Promise((resolve) => {
     setTimeout(() => {
-      resolve(allRecipeCategories);
+      resolve(allRecipeCategories.sort((a,b) => a.name.localeCompare(b.name)));
     }, 100);
   });
   /*

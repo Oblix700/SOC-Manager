@@ -18,25 +18,21 @@ import { getCourses } from './courses';
 // MOCK DATA
 let allRecipes: Recipe[] = [];
 let allRecipeCategories: RecipeCategory[] = [];
-let chefCourseId = 'course-1'; // Professional Culinary Arts
+let chefCourseId = 'course-1'; 
+let kitchenHandCourseId = 'course-2';
 
 const initializeData = async () => {
     if (allRecipes.length > 0) return;
 
     allRecipeCategories = await getRecipeCategories();
-    const courses = await getCourses();
-    const profArtsCourse = courses.find(c => c.name === 'Professional Culinary Arts');
-    if (profArtsCourse) {
-        chefCourseId = profArtsCourse.id;
-    }
-
-
+    
     const getCategory = (name: string): RecipeCategory => {
         const category = allRecipeCategories.find(c => c.name === name);
         return category || { id: 'cat-uncategorized', name: 'Uncategorized' };
     };
 
     allRecipes = [
+        // Chef Course Recipes
         {
             id: 'recipe-1',
             name: 'Cold Cucumber Soup',
@@ -498,7 +494,7 @@ const initializeData = async () => {
             category: getCategory('Pasta'),
             description: 'A classic baked pasta dish.',
             ingredients: [
-                { type: 'ingredient', id: 'ing-cannelloni-tubes', quantity: 1, uom: 'box' },
+                { type: 'ingredient', id: 'ing-cannelloni-tubes', quantity: 1, uom: 'bag' },
                 { type: 'ingredient', id: 'ing-pork-mince', quantity: 200, uom: 'g' },
                 { type: 'ingredient', id: 'ing-veal-mince', quantity: 200, uom: 'g' },
                 { type: 'ingredient', id: 'ing-butter', quantity: 25, uom: 'g' },
@@ -1055,7 +1051,7 @@ const initializeData = async () => {
                 { type: 'ingredient', id: 'ing-butter', quantity: 1, uom: 'tbsp' },
                 { type: 'ingredient', id: 'ing-chilli-powder', quantity: 1, uom: 'tsp' },
                 { type: 'ingredient', id: 'ing-coriander', quantity: 1, uom: 'tbsp' },
-                { type: 'ingredient', id: 'ing-samoosa-pastry', quantity: 1, uom: 'packet' },
+                { type: 'ingredient', id: 'ing-samoosa-pastry', quantity: 1, uom: 'bag' },
             ],
             courseIds: [chefCourseId],
         },
@@ -1400,6 +1396,545 @@ const initializeData = async () => {
                 { type: 'ingredient', id: 'ing-cream', quantity: 250, uom: 'ml' },
             ],
             courseIds: [chefCourseId],
+        },
+
+        // Kitchen Hand Course Recipes
+        {
+            id: 'recipe-87',
+            name: 'Boiled Jacket Potato',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Simple and versatile boiled potatoes.',
+            ingredients: [{ type: 'ingredient', id: 'ing-potato', quantity: 4, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-88',
+            name: 'Steamed Vegetables',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Healthy and crisp steamed vegetables.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-cauliflower', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-broccoli', quantity: 1, uom: 'each' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-89',
+            name: 'Stir-fry',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'A quick and flavorful vegetable stir-fry.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-carrot', quantity: 2, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-onion', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-cabbage', quantity: 0.25, uom: 'each' },
+                { type: 'ingredient', id: 'ing-cauliflower', quantity: 0.5, uom: 'each' },
+                { type: 'ingredient', id: 'ing-broccoli', quantity: 0.5, uom: 'each' },
+                { type: 'ingredient', id: 'ing-oil', quantity: 5, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-90',
+            name: 'Roast Vegetables',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Deliciously roasted and caramelized vegetables.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-red-onion', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-red-pepper', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-yellow-pepper', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-courgette', quantity: 2, uom: 'each' },
+                { type: 'ingredient', id: 'ing-aubergine', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-garlic', quantity: 2, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-olive-oil', quantity: 1, uom: 'tbsp' },
+                { type: 'ingredient', id: 'ing-balsamic-vinegar', quantity: 1, uom: 'tbsp' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-91',
+            name: 'Roast Potatoes',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Crispy and fluffy roast potatoes.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-potato', quantity: 4, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-oil', quantity: 50, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-salt', quantity: 1, uom: 'tsp' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-92',
+            name: 'Braised Cabbage',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Tender braised cabbage.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-cabbage', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-carrot', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-onion', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-veg-stock', quantity: 250, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-demi-glace', quantity: 125, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-93',
+            name: 'Pears in Red Wine',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Elegant pears poached in spiced red wine.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-pear', quantity: 4, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-red-wine', quantity: 125, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-cinnamon-stick', quantity: 1, uom: 'pcs' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-94',
+            name: 'Sauté Onions, Mushrooms and Tomato',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'A simple and flavorful vegetable sauté.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-olive-oil', quantity: 2, uom: 'tbsp' },
+                { type: 'ingredient', id: 'ing-onion', quantity: 2, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-mushrooms', quantity: 227, uom: 'g' },
+                { type: 'ingredient', id: 'ing-tomato', quantity: 4, uom: 'pcs' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-95',
+            name: 'Fruit Salad (Seasonal)',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'A refreshing salad with seasonal fruits.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-seasonal-fruit', quantity: 500, uom: 'g' },
+                { type: 'ingredient', id: 'ing-lemon-juice', quantity: 1, uom: 'tbsp' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-96',
+            name: 'Stewed Apple and Pear',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Warm and comforting stewed fruit.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-apple', quantity: 3, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-pear', quantity: 3, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-apple-juice', quantity: 200, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 1, uom: 'tbsp' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-97',
+            name: 'Vegetable Briyani',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Aromatic and flavorful vegetable rice dish.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-basmati-rice', quantity: 400, uom: 'g' },
+                { type: 'ingredient', id: 'ing-oil', quantity: 2, uom: 'tbsp' },
+                { type: 'ingredient', id: 'ing-mixed-vegetables', quantity: 600, uom: 'g' },
+                { type: 'ingredient', id: 'ing-tomato', quantity: 400, uom: 'g' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-98',
+            name: 'Grilled Vegetables',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Simple and delicious grilled vegetables.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-courgette', quantity: 2, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-aubergine', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-red-pepper', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-yellow-pepper', quantity: 1, uom: 'each' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-99',
+            name: 'Cauliflower Au Gratin',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'Creamy cauliflower baked with cheese.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-cauliflower', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-mornay-sauce', quantity: 250, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-cheese', quantity: 50, uom: 'g' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-100',
+            name: 'Red Cabbage Cole Slaw',
+            category: getCategory('Fruit and Vegetable Dishes'),
+            description: 'A vibrant and tangy coleslaw.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-red-cabbage', quantity: 0.5, uom: 'each' },
+                { type: 'ingredient', id: 'ing-red-wine-vinegar', quantity: 50, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 25, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-101',
+            name: 'Fried Egg',
+            category: getCategory('Milk and Dairy'),
+            description: 'A classic fried egg.',
+            ingredients: [{ type: 'ingredient', id: 'ing-egg', quantity: 1, uom: 'each' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-102',
+            name: 'Poached Egg',
+            category: getCategory('Milk and Dairy'),
+            description: 'A perfectly poached egg.',
+            ingredients: [{ type: 'ingredient', id: 'ing-egg', quantity: 1, uom: 'each' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-103',
+            name: 'Omelette',
+            category: getCategory('Milk and Dairy'),
+            description: 'A fluffy and delicious omelette.',
+            ingredients: [{ type: 'ingredient', id: 'ing-egg', quantity: 2, uom: 'each' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-104',
+            name: '‘Krummel’ Pap (Putu Pap)',
+            category: getCategory('Starch'),
+            description: 'A traditional South African crumbly maize porridge.',
+            ingredients: [{ type: 'ingredient', id: 'ing-maize-meal', quantity: 2, uom: 'cup' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-105',
+            name: 'Pap',
+            category: getCategory('Starch'),
+            description: 'A traditional South African maize porridge.',
+            ingredients: [{ type: 'ingredient', id: 'ing-maize-meal', quantity: 2, uom: 'cup' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-106',
+            name: 'Macaroni and Cheese',
+            category: getCategory('Starch'),
+            description: 'Classic baked macaroni and cheese.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-macaroni', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-cheese', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-bechamel-sauce', quantity: 500, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-107',
+            name: 'Indian Style Yellow Rice',
+            category: getCategory('Starch'),
+            description: 'Flavorful and aromatic yellow rice.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-rice', quantity: 2, uom: 'cup' },
+                { type: 'ingredient', id: 'ing-turmeric', quantity: 1, uom: 'tsp' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-108',
+            name: 'South African Yellow Rice',
+            category: getCategory('Starch'),
+            description: 'Sweet and fragrant South African yellow rice.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-rice', quantity: 2, uom: 'cup' },
+                { type: 'ingredient', id: 'ing-turmeric', quantity: 1, uom: 'tsp' },
+                { type: 'ingredient', id: 'ing-raisins', quantity: 0.5, uom: 'cup' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-109',
+            name: 'Cottage Pie',
+            category: getCategory('Starch'),
+            description: 'A classic British dish of minced meat topped with mashed potato.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-potato', quantity: 600, uom: 'g' },
+                { type: 'ingredient', id: 'ing-beef-mince', quantity: 450, uom: 'g' },
+                { type: 'ingredient', id: 'ing-onion', quantity: 1, uom: 'each' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-110',
+            name: 'Three Bean Salad',
+            category: getCategory('Starch'),
+            description: 'A classic and easy three bean salad.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-butter-beans', quantity: 1, uom: 'can' },
+                { type: 'ingredient', id: 'ing-beans-in-tomato-sauce', quantity: 1, uom: 'can' },
+                { type: 'ingredient', id: 'ing-green-beans', quantity: 1, uom: 'can' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-111',
+            name: 'Grilled Chicken Quarter',
+            category: getCategory('Meat Dishes'),
+            description: 'Perfectly grilled chicken quarter.',
+            ingredients: [{ type: 'ingredient', id: 'ing-chicken-quarter', quantity: 4, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-112',
+            name: 'Grilled Steak',
+            category: getCategory('Meat Dishes'),
+            description: 'A juicy and flavorful grilled steak.',
+            ingredients: [{ type: 'ingredient', id: 'ing-steak', quantity: 4, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-113',
+            name: 'Roast Chicken',
+            category: getCategory('Meat Dishes'),
+            description: 'A classic roast chicken.',
+            ingredients: [{ type: 'ingredient', id: 'ing-whole-chicken', quantity: 1, uom: 'each' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-114',
+            name: 'Brown Stew',
+            category: getCategory('Meat Dishes'),
+            description: 'A rich and hearty brown stew.',
+            ingredients: [{ type: 'ingredient', id: 'ing-stewing-meat', quantity: 680, uom: 'g' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-115',
+            name: 'Braai Boerewors',
+            category: getCategory('Meat Dishes'),
+            description: 'Traditional South African grilled sausage.',
+            ingredients: [{ type: 'ingredient', id: 'ing-boerewors', quantity: 500, uom: 'g' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-116',
+            name: 'Lemon Steamed Fish (or Battered Fish)',
+            category: getCategory('Fish Dishes'),
+            description: 'A light and healthy steamed fish with lemon.',
+            ingredients: [{ type: 'ingredient', id: 'ing-fish-fillet', quantity: 6, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-117',
+            name: 'Poached Fish',
+            category: getCategory('Fish Dishes'),
+            description: 'Delicate poached fish.',
+            ingredients: [{ type: 'ingredient', id: 'ing-fish-fillet', quantity: 4, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-118',
+            name: 'Parsley Butter',
+            category: getCategory('Stock, Sauce, and Soup'),
+            description: 'A simple and flavorful parsley butter.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-butter', quantity: 8, uom: 'tbsp' },
+                { type: 'ingredient', id: 'ing-parsley', quantity: 0.25, uom: 'cup' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-119',
+            name: 'Roasted Butternut Squash Soup',
+            category: getCategory('Stock, Sauce, and Soup'),
+            description: 'A creamy and delicious roasted butternut squash soup.',
+            ingredients: [{ type: 'ingredient', id: 'ing-butternut', quantity: 600, uom: 'g' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-120',
+            name: 'Béchamel',
+            category: getCategory('Stock, Sauce, and Soup'),
+            description: 'A classic white sauce.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-butter', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-flour', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-milk', quantity: 1, uom: 'l' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-121',
+            name: 'Brown Stock',
+            category: getCategory('Stock, Sauce, and Soup'),
+            description: 'A fundamental stock in French cuisine.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-beef-bones', quantity: 1, uom: 'kg' },
+                { type: 'ingredient', id: 'ing-water', quantity: 5, uom: 'l' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-122',
+            name: 'Blonde Stock',
+            category: getCategory('Stock, Sauce, and Soup'),
+            description: 'A light-colored stock.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-veal-bones', quantity: 1, uom: 'kg' },
+                { type: 'ingredient', id: 'ing-water', quantity: 5, uom: 'l' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-123',
+            name: 'Vinaigrette',
+            category: getCategory('Dressings'),
+            description: 'A classic vinaigrette dressing.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-olive-oil', quantity: 72, uom: 'ml' },
+                { type: 'ingredient', id: 'ing-vinegar', quantity: 12, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-124',
+            name: 'Tomato and Cucumber Salsa',
+            category: getCategory('Dressings'),
+            description: 'A fresh and vibrant salsa.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-tomato', quantity: 400, uom: 'g' },
+                { type: 'ingredient', id: 'ing-cucumber', quantity: 0.25, uom: 'cup' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-125',
+            name: 'Plain White Bread',
+            category: getCategory('Dough'),
+            description: 'A classic white bread recipe.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-flour', quantity: 5, uom: 'cup' },
+                { type: 'ingredient', id: 'ing-yeast', quantity: 2, uom: 'bag' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-126',
+            name: 'Basic Bread Recipe',
+            category: getCategory('Dough'),
+            description: 'A versatile basic bread recipe.',
+            ingredients: [{ type: 'ingredient', id: 'ing-flour', quantity: 1, uom: 'kg' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-127',
+            name: 'Baked Scones',
+            category: getCategory('Dough'),
+            description: 'Classic baked scones.',
+            ingredients: [{ type: 'ingredient', id: 'ing-flour', quantity: 240, uom: 'g' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-128',
+            name: 'Vetkoek',
+            category: getCategory('Bread'),
+            description: 'Traditional South African fried dough bread.',
+            ingredients: [{ type: 'ingredient', id: 'ing-flour', quantity: 1, uom: 'kg' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-129',
+            name: 'Baked Swiss Roll',
+            category: getCategory('Cakes and Biscuits'),
+            description: 'A classic baked swiss roll.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-egg', quantity: 4, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 100, uom: 'g' },
+                { type: 'ingredient', id: 'ing-flour', quantity: 100, uom: 'g' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-130',
+            name: 'Basic Butter Cake',
+            category: getCategory('Cakes and Biscuits'),
+            description: 'A simple and delicious butter cake.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-butter', quantity: 250, uom: 'g' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 250, uom: 'g' },
+                { type: 'ingredient', id: 'ing-egg', quantity: 5, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-flour', quantity: 250, uom: 'g' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-131',
+            name: 'Genoese Sponge',
+            category: getCategory('Cakes and Biscuits'),
+            description: 'A light and airy sponge cake.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-egg', quantity: 8, uom: 'pcs' },
+                { type: 'ingredient', id: 'ing-sugar', quantity: 200, uom: 'g' },
+                { type: 'ingredient', id: 'ing-flour', quantity: 200, uom: 'g' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-132',
+            name: 'Toasted Sandwiches',
+            category: getCategory('Hot and Cold Presentation'),
+            description: 'Classic toasted sandwiches.',
+            ingredients: [{ type: 'ingredient', id: 'ing-bread', quantity: 2, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-133',
+            name: 'Open Sandwiches',
+            category: getCategory('Hot and Cold Presentation'),
+            description: 'Creative open-faced sandwiches.',
+            ingredients: [{ type: 'ingredient', id: 'ing-bread', quantity: 1, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-134',
+            name: 'Trifle',
+            category: getCategory('Dessert'),
+            description: 'A classic layered English dessert.',
+            ingredients: [
+                { type: 'recipe', id: 'recipe-129', quantity: 1, uom: 'each' },
+                { type: 'ingredient', id: 'ing-jelly', quantity: 2, uom: 'bag' },
+                { type: 'ingredient', id: 'ing-custard', quantity: 500, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-135',
+            name: 'Baked Apple',
+            category: getCategory('Dessert'),
+            description: 'Simple and delicious baked apples.',
+            ingredients: [{ type: 'ingredient', id: 'ing-apple', quantity: 4, uom: 'pcs' }],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-136',
+            name: 'Milk Dumplings (Melkkos)',
+            category: getCategory('Dessert'),
+            description: 'A traditional South African milk-based dessert.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-milk', quantity: 2, uom: 'l' },
+                { type: 'ingredient', id: 'ing-flour', quantity: 300, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
+        },
+        {
+            id: 'recipe-137',
+            name: 'Sago Pudding with Butterscotch Sauce',
+            category: getCategory('Dessert'),
+            description: 'A classic sago pudding with a delicious butterscotch sauce.',
+            ingredients: [
+                { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
+                { type: 'ingredient', id: 'ing-milk', quantity: 500, uom: 'ml' },
+            ],
+            courseIds: [kitchenHandCourseId],
         },
     ];
 }
