@@ -16,9 +16,11 @@ const courseTypesCollection = collection(db, 'course-types');
 
 // MOCK DATA
 const allCourseTypes: CourseType[] = [
-    { id: 'ct-1', name: 'Full-Time Diploma', description: 'Comprehensive multi-month culinary program.' },
-    { id: 'ct-2', name: 'Short Course', description: 'A focused course lasting a few days or weeks.' },
-    { id: 'ct-3', name: 'Workshop', description: 'A single-day intensive class on a specific skill.' },
+    { id: 'ct-1', name: 'Kitchen Hand Course', description: 'Basic skills for kitchen assistants.' },
+    { id: 'ct-2', name: 'Cook Course', description: 'Intermediate culinary skills course.' },
+    { id: 'ct-3', name: 'Chef Course', description: 'Advanced culinary arts program for professional chefs.' },
+    { id: 'ct-4', name: 'Hospitality Manager Course', description: 'Management skills for the hospitality industry.' },
+    { id: 'ct-5', name: 'Ration Course', description: 'Specialized course on ration planning and preparation.' },
 ];
 
 export async function getCourseTypes(): Promise<CourseType[]> {
