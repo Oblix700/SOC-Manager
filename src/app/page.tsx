@@ -35,12 +35,12 @@ import type { Recipe, StockItem } from '@/lib/types';
 import { allRecipes, lowStockItems } from '@/lib/data';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
   const [recentRecipes, setRecentRecipes] = React.useState<Recipe[]>([]);
+  const [currentLowStockItems, setCurrentLowStockItems] = React.useState<StockItem[]>(lowStockItems);
 
   React.useEffect(() => {
     // We are using the mock data for demonstration
-    setRecipeList(allRecipes);
     setRecentRecipes(allRecipes.slice(0, 2)); // Show first 2 as "recent"
   }, []);
 
@@ -71,7 +71,7 @@ export default function Dashboard() {
               <AlertTriangle className="h-4 w-4 text-destructive" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline text-destructive">{lowStockItems.length}</div>
+              <div className="text-2xl font-bold font-headline text-destructive">{currentLowStockItems.length}</div>
               <p className="text-xs text-muted-foreground">
                 Check inventory now
               </p>
@@ -158,14 +158,14 @@ export default function Dashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {lowStockItems.length === 0 ? (
+                  {currentLowStockItems.length === 0 ? (
                     <TableRow>
                         <TableCell colSpan={2} className="text-center h-24 text-muted-foreground">
                             All items are well-stocked.
                         </TableCell>
                     </TableRow>
                   ) : (
-                    lowStockItems.map((item) => (
+                    currentLowStockItems.map((item) => (
                         <TableRow key={item.id}>
                         <TableCell className="font-medium">{item.name}</TableCell>
                         <TableCell className="text-right">

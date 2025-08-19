@@ -25,7 +25,8 @@ import { ArrowLeft, ChefHat, Leaf, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { allRecipes, allIngredients } from '@/lib/data';
+import { getRecipe } from '@/lib/firebase/recipes';
+import { allIngredients, allRecipes } from '@/lib/data';
 
 export default function RecipePage() {
   const params = useParams();
@@ -38,15 +39,20 @@ export default function RecipePage() {
   React.useEffect(() => {
     if (!id) return;
     
-    setIsLoading(true);
-    // Simulating a fetch from the mock data
-    const currentRecipe = allRecipes.find(r => r.id === id);
-    if (currentRecipe) {
-        setRecipe(currentRecipe);
+    const fetchRecipe = async () => {
+        setIsLoading(true);
+        try {
+            const currentRecipe = await getRecipe(id);
+            setRecipe(currentRecipe);
+        } catch(e) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch recipe.' });
+        } finally {
+            setIsLoading(false);
+        }
     }
-    setIsLoading(false);
+    fetchRecipe();
 
-  }, [id]);
+  }, [id, toast]);
 
   if (isLoading) {
     return <MainLayout>
@@ -83,7 +89,7 @@ export default function RecipePage() {
     if (type === 'ingredient') {
       return allIngredients.find(i => i.id === ingredientId)?.name;
     }
-    // For now, we are not fetching all recipes for sub-recipe name lookup
+    // This is not efficient for production, but fine for this app's scale
     return allRecipes.find(r => r.id === ingredientId)?.name || 'Unknown Sub-Recipe';
   };
 
@@ -144,5 +150,3 @@ export default function RecipePage() {
     </MainLayout>
   );
 }
-
-    

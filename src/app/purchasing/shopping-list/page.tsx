@@ -13,9 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { getIngredients } from '@/lib/firebase/ingredients';
-import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { allIngredients, allIngredientCategories, allRecipes } from '@/lib/data';
 import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -46,31 +44,12 @@ interface ShoppingListItem {
 
 export default function ShoppingListPage() {
     const { toast } = useToast();
-    const [recipes, setRecipes] = React.useState<Recipe[]>([]);
-    const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
-    const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
+    const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
+    const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>(allIngredients);
+    const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>(allIngredientCategories);
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
-    const [isLoading, setIsLoading] = React.useState(true);
+    const [isLoading, setIsLoading] = React.useState(false);
     
-    React.useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [fetchedIngredients, fetchedCategories, fetchedRecipes] = await Promise.all([
-                    getIngredients(),
-                    getIngredientCategories(),
-                    getRecipes(),
-                ]);
-                setIngredients(fetchedIngredients);
-                setIngredientCategories(fetchedCategories);
-                setRecipes(fetchedRecipes);
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchData();
-    }, []);
 
     const form = useForm<ShoppingListFormValues>({
         resolver: zodResolver(shoppingListSchema),

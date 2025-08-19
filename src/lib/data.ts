@@ -246,11 +246,13 @@ const sampleRecipes: Omit<Recipe, 'id' | 'category'|'courseIds'>[] = [
   }
 ];
 
-// Generate a large list of recipes using the sample data
 const generatedRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
-  const sample = sampleRecipes[i % sampleRecipes.length];
+  const sampleIndex = i % sampleRecipes.length;
+  const sample = sampleRecipes[sampleIndex];
   const categoryIndex = i % allRecipeCategories.length;
-  const isChefCourseRecipe = i < sampleRecipes.length; // Assign the first batch of unique recipes to the chef course
+  
+  // The first 12 recipes are unique and assigned to the main chef course
+  const isChefCourseRecipe = i < sampleRecipes.length;
   
   return {
     ...sample,
@@ -263,9 +265,6 @@ const generatedRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
 
 export const allRecipes: Recipe[] = [...generatedRecipes];
 
-
 export const lowStockItems: StockItem[] = [];
 
 export const allScheduledRecipes: ScheduledRecipe[] = [];
-
-    

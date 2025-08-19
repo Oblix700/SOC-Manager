@@ -45,12 +45,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { allIngredients, allUOMs } from '@/lib/data';
+import { getIngredients, updateIngredient } from '@/lib/firebase/ingredients';
+import { getUoms } from '@/lib/firebase/uoms';
 import type { IngredientAdmin, PackSize, UnitOfMeasure } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Settings, Trash2 } from 'lucide-react';
+import { PlusCircle, Settings, Trash2, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast";
 
@@ -96,8 +97,9 @@ function PackagingDialog({
 
   const onSubmit = async (data: PackagingFormValues) => {
     try {
+      await updateIngredient(data.ingredientId, { packSizes: data.packSizes });
       onSave(data.ingredientId, data.packSizes);
-      toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated (demo).` });
+      toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated.` });
       setIsOpen(false);
     } catch (error) {
       console.error("Failed to save packaging:", error);
@@ -165,9 +167,26 @@ function PackagingDialog({
 
 
 export default function PackagingPage() {
-  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>(allIngredients);
-  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>(allUOMs);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [ingredientList, setIngredientList] = React.useState<IngredientAdmin[]>([]);
+  const [uomList, setUomList] = React.useState<UnitOfMeasure[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
+
+  React.useEffect(() => {
+    const fetchInitialData = async () => {
+        try {
+            const [ingredientsData, uomsData] = await Promise.all([getIngredients(), getUoms()]);
+            setIngredientList(ingredientsData);
+            setUomList(uomsData);
+        } catch (error) {
+            console.error("Failed to fetch initial data:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to load initial data." });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    fetchInitialData();
+  }, [toast]);
 
   const handleSave = (ingredientId: string, packSizes: PackSize[]) => {
     setIngredientList(prevList => {
@@ -180,7 +199,11 @@ export default function PackagingPage() {
   };
   
   if (isLoading) {
-    return <MainLayout><div>Loading...</div></MainLayout>;
+    return <MainLayout>
+        <div className="flex items-center justify-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    </MainLayout>;
   }
 
   return (

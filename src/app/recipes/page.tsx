@@ -63,6 +63,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
 import { useToast } from '@/hooks/use-toast';
+import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -124,14 +125,14 @@ function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomLi
   }, [ingredientName, form]);
 
   const onSubmit = async (data: NewIngredientFormValues) => {
-    // This is a mock implementation for demonstration
-    const newIngredient = {
-        id: `ing-${Date.now()}`,
-        ...data,
-    };
-    onSave(newIngredient);
-    toast({ title: "Success", description: "New ingredient added to master list (demo)." });
-    onOpenChange(false);
+    try {
+        const newIngredient = await addIngredient(data);
+        onSave(newIngredient);
+        toast({ title: "Success", description: "New ingredient added to master list." });
+        onOpenChange(false);
+    } catch(e) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to add ingredient." });
+    }
   };
 
   return (
@@ -253,14 +254,13 @@ function RecipeDialog({
     try {
         const recipeData = { ...data, category, courseIds: data.courseIds || [] };
         if (recipe?.id) {
-            // Mock update
+            await updateRecipe(recipe.id, recipeData);
             onSave({ ...recipe, ...recipeData });
-            toast({ title: "Success", description: "Recipe updated successfully (demo)." });
+            toast({ title: "Success", description: "Recipe updated successfully." });
         } else {
-            // Mock add
-            const newRecipe = { ...recipeData, id: `recipe-${Date.now()}`};
+            const newRecipe = await addRecipe(recipeData);
             onSave(newRecipe);
-            toast({ title: "Success", description: "Recipe added successfully (demo)." });
+            toast({ title: "Success", description: "Recipe added successfully." });
         }
         setIsOpen(false);
         form.reset();
@@ -537,21 +537,30 @@ export default function RecipesPage() {
   };
   
   const handleCourseChange = async (recipeId: string, newCourseIds: string[]) => {
-    // This is a mock update for the demo
-    const updatedRecipe = recipeList.find(r => r.id === recipeId);
-    if(updatedRecipe) {
-       handleSave({ ...updatedRecipe, courseIds: newCourseIds });
-       toast({ title: "Success", description: "Recipe courses updated (demo)." })
+    const recipeToUpdate = recipeList.find(r => r.id === recipeId);
+    if(recipeToUpdate) {
+        try {
+            const updatedData = { ...recipeToUpdate, courseIds: newCourseIds };
+            await updateRecipe(recipeId, updatedData);
+            handleSave(updatedData);
+            toast({ title: "Success", description: "Recipe courses updated." })
+        } catch(e) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update courses." })
+        }
     }
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this recipe?')) {
-       // This is a mock delete for the demo
       const recipeToDelete = recipeList.find(r => r.id === id);
-      setRecipeList(prevList => prevList.filter(r => r.id !== id));
-      if (recipeToDelete) {
-        toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted (demo).` });
+      try {
+          await deleteRecipe(id);
+          setRecipeList(prevList => prevList.filter(r => r.id !== id));
+          if (recipeToDelete) {
+            toast({ title: "Success", description: `Recipe "${recipeToDelete.name}" deleted.` });
+          }
+      } catch(e) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to delete recipe." });
       }
     }
   };
@@ -700,5 +709,3 @@ export default function RecipesPage() {
     </MainLayout>
   );
 }
-
-    

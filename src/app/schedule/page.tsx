@@ -15,7 +15,7 @@ import type { Recipe, ScheduledRecipe } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { allRecipes } from '@/lib/data';
 
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
@@ -25,25 +25,10 @@ export default function SchedulePage() {
   const [currentDate, setCurrentDate] = React.useState(new Date());
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(false);
 
-  const [recipes, setRecipes] = React.useState<Recipe[]>([]);
+  const [recipes, setRecipes] = React.useState<Recipe[]>(allRecipes);
   const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>([]);
-
-  React.useEffect(() => {
-    const fetchInitialData = async () => {
-        try {
-            // In a real app, you would also fetch scheduledRecipes from Firestore
-            const recipesData = await getRecipes();
-            setRecipes(recipesData);
-        } catch (error) {
-            console.error("Failed to fetch initial data:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-    fetchInitialData();
-  }, []);
 
   const handleDateSelect = (date: Date | undefined) => {
     if (date) {
@@ -76,7 +61,7 @@ export default function SchedulePage() {
 
     toast({
         title: "Schedule Updated",
-        description: `Recipes for ${format(selectedDate, 'PPP')} have been saved.`,
+        description: `Recipes for ${format(selectedDate, 'PPP')} have been saved (demo).`,
     });
     setIsDialogOpen(false);
   };
