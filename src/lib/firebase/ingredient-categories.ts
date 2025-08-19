@@ -8,45 +8,15 @@ import {
   deleteDoc,
   query,
   orderBy,
-  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { IngredientCategory } from '../types';
 
 const ingredientCategoriesCollection = collection(db, 'ingredient-categories');
 
-// MOCK DATA FOR SEEDING
-const allIngredientCategories: Omit<IngredientCategory, 'id'>[] = [
-    { name: 'Produce' },
-    { name: 'Meat & Poultry' },
-    { name: 'Seafood' },
-    { name: 'Dairy & Eggs' },
-    { name: 'Bakery & Grains' },
-    { name: 'Pantry' },
-    { name: 'Spices & Seasonings' },
-];
-
-async function seedIngredientCategories() {
-    console.log('Seeding ingredient categories...');
-    const batch = writeBatch(db);
-    allIngredientCategories.forEach((category) => {
-        const docRef = doc(ingredientCategoriesCollection);
-        batch.set(docRef, category);
-    });
-    await batch.commit();
-    console.log('Ingredient categories seeded.');
-}
-
 export async function getIngredientCategories(): Promise<IngredientCategory[]> {
   const q = query(ingredientCategoriesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
-  
-  if (snapshot.empty) {
-      await seedIngredientCategories();
-      const newSnapshot = await getDocs(q);
-      return newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as IngredientCategory));
-  }
-  
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as IngredientCategory));
 }
 
