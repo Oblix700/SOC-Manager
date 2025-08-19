@@ -14,10 +14,25 @@ import type { Course } from '../types';
 
 const coursesCollection = collection(db, 'courses');
 
+// MOCK DATA
+const allCourses: Course[] = [
+    { id: 'course-1', name: 'Professional Culinary Arts', courseTypeId: 'ct-1', programManagerId: 'user-1', facilitatorIds: ['user-2'], enrollmentIds: ['enroll-1'] },
+    { id: 'course-2', name: 'Artisan Bread Making', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-3'], enrollmentIds: ['enroll-2'] },
+    { id: 'course-3', name: 'Introduction to Pastry', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-2', 'user-3'], enrollmentIds: [] },
+];
+
 export async function getCourses(): Promise<Course[]> {
+  // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(allCourses);
+    }, 500);
+  });
+  /*
   const q = query(coursesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+  */
 }
 
 export async function addCourse(course: Omit<Course, 'id' | 'enrollmentIds'>): Promise<Course> {
@@ -35,5 +50,3 @@ export async function deleteCourse(id: string): Promise<void> {
   const courseDoc = doc(db, 'courses', id);
   await deleteDoc(courseDoc);
 }
-
-    

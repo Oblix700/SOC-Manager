@@ -14,10 +14,25 @@ import type { CourseType } from '../types';
 
 const courseTypesCollection = collection(db, 'course-types');
 
+// MOCK DATA
+const allCourseTypes: CourseType[] = [
+    { id: 'ct-1', name: 'Full-Time Diploma', description: 'Comprehensive multi-month culinary program.' },
+    { id: 'ct-2', name: 'Short Course', description: 'A focused course lasting a few days or weeks.' },
+    { id: 'ct-3', name: 'Workshop', description: 'A single-day intensive class on a specific skill.' },
+];
+
 export async function getCourseTypes(): Promise<CourseType[]> {
+  // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(allCourseTypes);
+    }, 500);
+  });
+  /*
   const q = query(courseTypesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CourseType));
+  */
 }
 
 export async function addCourseType(courseType: Omit<CourseType, 'id'>): Promise<CourseType> {

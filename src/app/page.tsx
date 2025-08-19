@@ -32,17 +32,49 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Recipe, StockItem } from '@/lib/types';
-import { allRecipes, lowStockItems } from '@/lib/data';
+import { getRecipes } from '@/lib/firebase/recipes';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 export default function Dashboard() {
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(allRecipes);
+  const { toast } = useToast();
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
   const [recentRecipes, setRecentRecipes] = React.useState<Recipe[]>([]);
-  const [currentLowStockItems, setCurrentLowStockItems] = React.useState<StockItem[]>(lowStockItems);
+  const [lowStockItems, setLowStockItems] = React.useState<StockItem[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    // We are using the mock data for demonstration
-    setRecentRecipes(allRecipes.slice(0, 2)); // Show first 2 as "recent"
-  }, []);
+    const fetchDashboardData = async () => {
+      try {
+        setIsLoading(true);
+        const recipes = await getRecipes();
+        setRecipeList(recipes);
+        setRecentRecipes(recipes.slice(0, 2));
+        // In a real app, low stock items would be fetched from a service
+        setLowStockItems([]); 
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not load dashboard data.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchDashboardData();
+  }, [toast]);
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center h-full">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </MainLayout>
+    );
+  }
 
 
   return (
@@ -71,7 +103,7 @@ export default function Dashboard() {
               <AlertTriangle className="h-4 w-4 text-destructive" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline text-destructive">{currentLowStockItems.length}</div>
+              <div className="text-2xl font-bold font-headline text-destructive">{lowStockItems.length}</div>
               <p className="text-xs text-muted-foreground">
                 Check inventory now
               </p>
@@ -158,14 +190,14 @@ export default function Dashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {currentLowStockItems.length === 0 ? (
+                  {lowStockItems.length === 0 ? (
                     <TableRow>
                         <TableCell colSpan={2} className="text-center h-24 text-muted-foreground">
                             All items are well-stocked.
                         </TableCell>
                     </TableRow>
                   ) : (
-                    currentLowStockItems.map((item) => (
+                    lowStockItems.map((item) => (
                         <TableRow key={item.id}>
                         <TableCell className="font-medium">{item.name}</TableCell>
                         <TableCell className="text-right">

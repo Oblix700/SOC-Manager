@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { MainLayout } from '@/components/main-layout';
 import type { Recipe, IngredientAdmin } from '@/lib/types';
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -25,13 +25,15 @@ import { ArrowLeft, ChefHat, Leaf, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { getRecipe } from '@/lib/firebase/recipes';
-import { allIngredients, allRecipes } from '@/lib/data';
+import { getRecipe, getRecipes } from '@/lib/firebase/recipes';
+import { getIngredients } from '@/lib/firebase/ingredients';
 
 export default function RecipePage() {
   const params = useParams();
   const { toast } = useToast();
   const [recipe, setRecipe] = React.useState<Recipe | null>(null);
+  const [allIngredients, setAllIngredients] = React.useState<IngredientAdmin[]>([]);
+  const [allRecipes, setAllRecipes] = React.useState<Recipe[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
   const id = params.id as string;
@@ -39,18 +41,24 @@ export default function RecipePage() {
   React.useEffect(() => {
     if (!id) return;
     
-    const fetchRecipe = async () => {
+    const fetchRecipeData = async () => {
         setIsLoading(true);
         try {
-            const currentRecipe = await getRecipe(id);
+            const [currentRecipe, ingredients, recipes] = await Promise.all([
+                getRecipe(id),
+                getIngredients(),
+                getRecipes()
+            ]);
             setRecipe(currentRecipe);
+            setAllIngredients(ingredients);
+            setAllRecipes(recipes);
         } catch(e) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch recipe.' });
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch recipe data.' });
         } finally {
             setIsLoading(false);
         }
     }
-    fetchRecipe();
+    fetchRecipeData();
 
   }, [id, toast]);
 
@@ -89,7 +97,6 @@ export default function RecipePage() {
     if (type === 'ingredient') {
       return allIngredients.find(i => i.id === ingredientId)?.name;
     }
-    // This is not efficient for production, but fine for this app's scale
     return allRecipes.find(r => r.id === ingredientId)?.name || 'Unknown Sub-Recipe';
   };
 

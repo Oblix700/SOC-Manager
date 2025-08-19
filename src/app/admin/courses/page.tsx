@@ -46,9 +46,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getCourses, addCourse, updateCourse, deleteCourse } from '@/lib/firebase/courses';
-import { getPersonnel } from '@/lib/firebase/personnel';
+import { getPersonnel, getEnrollments } from '@/lib/firebase/personnel';
 import { getCourseTypes } from '@/lib/firebase/course-types';
-import { allEnrollments } from '@/lib/data';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -350,39 +349,25 @@ export default function CoursesPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   
   React.useEffect(() => {
-    const fetchCourses = async () => {
-        try {
-            const data = await getCourses();
-            setCourseList(data);
-        } catch (error) {
-            console.error("Failed to fetch courses:", error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to fetch courses." });
-        }
-    }
-    const fetchPersonnel = async () => {
-        try {
-            const data = await getPersonnel();
-            setPersonnelList(data);
-        } catch (error) {
-            console.error("Failed to fetch personnel:", error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to fetch personnel." });
-        }
-    }
-    const fetchCourseTypes = async () => {
-        try {
-            const data = await getCourseTypes();
-            setCourseTypeList(data);
-        } catch (error) {
-            console.error("Failed to fetch course types:", error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to fetch course types." });
-        }
-    }
-
     const loadAllData = async () => {
         setIsLoading(true);
-        await Promise.all([fetchCourses(), fetchPersonnel(), fetchCourseTypes()]);
-        setEnrollmentList(allEnrollments); // Using mock data for now
-        setIsLoading(false);
+        try {
+            const [coursesData, personnelData, courseTypesData, enrollmentsData] = await Promise.all([
+                getCourses(),
+                getPersonnel(),
+                getCourseTypes(),
+                getEnrollments()
+            ]);
+            setCourseList(coursesData);
+            setPersonnelList(personnelData);
+            setCourseTypeList(courseTypesData);
+            setEnrollmentList(enrollmentsData);
+        } catch (error) {
+            console.error("Failed to load course data:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to load course data." });
+        } finally {
+            setIsLoading(false);
+        }
     }
     loadAllData();
   }, [toast]);

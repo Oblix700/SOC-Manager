@@ -38,12 +38,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { allIngredientCategories } from '@/lib/data';
+import { getIngredientCategories, addIngredientCategory, updateIngredientCategory, deleteIngredientCategory } from '@/lib/firebase/ingredient-categories';
 import type { IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const categorySchema = z.object({
@@ -75,12 +75,13 @@ function CategoryDialog({
   const onSubmit = async (data: CategoryFormValues) => {
     try {
         if (category?.id) {
+            await updateIngredientCategory(category.id, data);
             onSave({ ...data, id: category.id });
-            toast({ title: "Success", description: "Category updated successfully (demo)." });
+            toast({ title: "Success", description: "Category updated successfully." });
         } else {
-            const newCategory = { ...data, id: `ing-cat-${Date.now()}` };
+            const newCategory = await addIngredientCategory(data);
             onSave(newCategory);
-            toast({ title: "Success", description: "Category added successfully (demo)." });
+            toast({ title: "Success", description: "Category added successfully." });
         }
         setIsOpen(false);
         form.reset();
@@ -137,9 +138,26 @@ function CategoryDialog({
 
 
 export default function IngredientCategoriesPage() {
-  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>(allIngredientCategories);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [categoryList, setCategoryList] = React.useState<IngredientCategory[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setIsLoading(true);
+        const categories = await getIngredientCategories();
+        setCategoryList(categories);
+      } catch (error) {
+        console.error("Failed to fetch ingredient categories:", error);
+        toast({ variant: "destructive", title: "Error", description: "Could not fetch ingredient categories." });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCategories();
+  }, [toast]);
+
 
   const handleSave = (savedCategory: IngredientCategory) => {
     const isEditing = categoryList.some(c => c.id === savedCategory.id);
@@ -153,8 +171,9 @@ export default function IngredientCategoriesPage() {
   const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this category?')) {
       try {
+        await deleteIngredientCategory(id);
         setCategoryList(categoryList.filter(c => c.id !== id));
-        toast({ title: "Success", description: "Category deleted successfully (demo)." });
+        toast({ title: "Success", description: "Category deleted successfully." });
       } catch (error) {
         console.error("Failed to delete category:", error);
         toast({ variant: "destructive", title: "Error", description: "Failed to delete category." });
@@ -163,7 +182,7 @@ export default function IngredientCategoriesPage() {
   }
 
   if (isLoading) {
-    return <MainLayout><div>Loading ingredient categories...</div></MainLayout>;
+    return <MainLayout><div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div></MainLayout>;
   }
 
   return (

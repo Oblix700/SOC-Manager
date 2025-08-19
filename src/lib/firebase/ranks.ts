@@ -14,10 +14,28 @@ import type { Rank } from '../types';
 
 const ranksCollection = collection(db, 'ranks');
 
+// MOCK DATA
+const allRanks: Rank[] = [
+    { id: 'rank-1', name: 'Mr' },
+    { id: 'rank-2', name: 'Mrs' },
+    { id: 'rank-3', name: 'Ms' },
+    { id: 'rank-4', name: 'Dr' },
+    { id: 'rank-5', name: 'Prof' },
+    { id: 'rank-6', name: 'Chef' },
+];
+
 export async function getRanks(): Promise<Rank[]> {
+  // Simulating firestore fetch. In a real app, you'd remove the mock data and use the commented code.
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(allRanks);
+    }, 500);
+  });
+  /*
   const q = query(ranksCollection, orderBy('name'));
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
+  */
 }
 
 export async function addRank(rank: Omit<Rank, 'id'>): Promise<Rank> {
