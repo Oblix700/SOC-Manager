@@ -112,7 +112,7 @@ export const allEnrollments: Enrollment[] = [
     { id: 'enroll-2', studentId: 'user-5', courseId: 'course-2', studentCourseNumber: 'ABM-2024-001', results: [] },
 ];
 
-const sampleRecipes: Omit<Recipe, 'id' | 'category' | 'courseIds'>[] = [
+const sampleRecipes: Omit<Recipe, 'id' | 'category'|'courseIds'>[] = [
   {
     name: 'Classic Beef Stew',
     description: 'A hearty and warming beef stew with root vegetables, perfect for a cold day. Slow-cooked to bring out the rich flavors.',
@@ -247,17 +247,21 @@ const sampleRecipes: Omit<Recipe, 'id' | 'category' | 'courseIds'>[] = [
 ];
 
 // Generate a large list of recipes using the sample data
-export const allRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
+const generatedRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
   const sample = sampleRecipes[i % sampleRecipes.length];
   const categoryIndex = i % allRecipeCategories.length;
+  const isChefCourseRecipe = i < sampleRecipes.length; // Assign the first batch of unique recipes to the chef course
+  
   return {
     ...sample,
     id: `recipe-${i + 1}`,
     name: i < sampleRecipes.length ? sample.name : `${sample.name} Variation #${Math.floor(i / sampleRecipes.length)}`,
     category: allRecipeCategories[categoryIndex],
-    courseIds: [],
+    courseIds: isChefCourseRecipe ? ['course-1'] : [],
   };
 });
+
+export const allRecipes: Recipe[] = [...generatedRecipes];
 
 
 export const lowStockItems: StockItem[] = [];

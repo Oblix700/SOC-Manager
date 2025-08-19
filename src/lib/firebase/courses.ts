@@ -35,3 +35,5 @@ export async function deleteCourse(id: string): Promise<void> {
   const courseDoc = doc(db, 'courses', id);
   await deleteDoc(courseDoc);
 }
+
+    

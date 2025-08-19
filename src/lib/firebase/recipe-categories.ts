@@ -34,3 +34,5 @@ export async function deleteRecipeCategory(id: string): Promise<void> {
   const categoryDoc = doc(db, 'recipe-categories', id);
   await deleteDoc(categoryDoc);
 }
+
+    
