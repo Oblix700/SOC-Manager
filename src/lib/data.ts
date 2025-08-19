@@ -250,13 +250,12 @@ const sampleRecipes: Omit<Recipe, 'id' | 'category' | 'courseIds'>[] = [
 export const allRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
   const sample = sampleRecipes[i % sampleRecipes.length];
   const categoryIndex = i % allRecipeCategories.length;
-  const courseIndex = i % allCourses.length;
   return {
     ...sample,
     id: `recipe-${i + 1}`,
     name: i < sampleRecipes.length ? sample.name : `${sample.name} Variation #${Math.floor(i / sampleRecipes.length)}`,
     category: allRecipeCategories[categoryIndex],
-    courseIds: [allCourses[courseIndex].id],
+    courseIds: [],
   };
 });
 
@@ -264,3 +263,5 @@ export const allRecipes: Recipe[] = Array.from({ length: 86 }).map((_, i) => {
 export const lowStockItems: StockItem[] = [];
 
 export const allScheduledRecipes: ScheduledRecipe[] = [];
+
+    
