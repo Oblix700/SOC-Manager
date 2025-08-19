@@ -20,11 +20,11 @@ const recipesCollection = collection(db, 'recipes');
 const allRecipesData: Omit<Recipe, 'id'>[] = [
     {
         name: 'Banana Fritters',
-        category: { id: 'some-id', name: 'Fruit and Vegetables' },
+        category: { id: 'dessert-cat', name: 'Hot Desserts' },
         description: 'Crispy fried banana fritters served with a warm apricot sauce.',
         ingredients: [
             { type: 'ingredient', id: 'ing-banana', quantity: 4, uom: 'pcs' },
-            { type: 'recipe', id: 'recipe-cook-40', quantity: 150, uom: 'g' },
+            { type: 'recipe', id: 'recipe-frying-batter', quantity: 150, uom: 'g' },
             { type: 'ingredient', id: 'ing-apricot-sauce', quantity: 125, uom: 'ml' },
         ],
         courseIds: ['cook-course-id'],
@@ -41,7 +41,7 @@ const allRecipesData: Omit<Recipe, 'id'>[] = [
     },
     {
         name: 'Cherry Flan (Using Fresh Cherries)',
-        category: { id: 'some-id', name: 'Fruit and Vegetables' },
+        category: { id: 'bakery-cat', name: 'Bakery Products (Flans, Tarts, Tartlets, Pies, Crumbles, Cobblers)' },
         description: 'A delightful flan with fresh cherries and a sweet glaze.',
         ingredients: [
             { type: 'ingredient', id: 'ing-sugar-paste', quantity: 100, uom: 'g' },
@@ -61,7 +61,7 @@ const allRecipesData: Omit<Recipe, 'id'>[] = [
     },
     {
         name: 'Ratatouille',
-        category: { id: 'some-id', name: 'Fruit and Vegetables' },
+        category: { id: 'veg-cat', name: 'Fruit and Vegetable Dishes' },
         description: 'A classic French Provençal stewed vegetable dish.',
         ingredients: [
             { type: 'ingredient', id: 'ing-baby-marrow', quantity: 200, uom: 'g' },
@@ -94,7 +94,7 @@ const allRecipesData: Omit<Recipe, 'id'>[] = [
     },
     {
         name: 'Sago Pudding with Butterscotch Sauce',
-        category: { id: 'some-id', name: 'Dessert' },
+        category: { id: 'dessert-cat', name: 'Cold Desserts' },
         description: 'A classic sago pudding with a delicious butterscotch sauce.',
         ingredients: [
             { type: 'ingredient', id: 'ing-sago', quantity: 1, uom: 'cup' },
@@ -104,13 +104,36 @@ const allRecipesData: Omit<Recipe, 'id'>[] = [
         method: ["Soak sago in water for 30 minutes.", "Boil milk and add soaked sago.", "Cook until translucent, stirring continuously.", "Serve warm with butterscotch sauce."],
         notes: ["Can be served chilled as well."]
     },
+    {
+        name: "Frying Batter",
+        id: "recipe-frying-batter",
+        description: "A simple, all-purpose batter for deep frying.",
+        category: { id: "dough-cat", name: "Dough" },
+        ingredients: [
+          { type: 'ingredient', id: 'ing-flour', quantity: 100, uom: 'g' },
+          { type: 'ingredient', id: 'ing-salt', quantity: 1, uom: 'pinch' },
+          { type: 'ingredient', id: 'ing-oil', quantity: 1, uom: 'tbsp' },
+          { type: 'ingredient', id: 'ing-water', quantity: 150, uom: 'ml' },
+          { type: 'ingredient', id: 'ing-egg-white', quantity: 1, uom: 'each' },
+        ],
+        courseIds: ["cook-course-id"],
+        method: [
+            "Sieve the flour and salt.",
+            "Make a well, add oil and sufficient water to make a thick coating batter.",
+            "Beat well and allow to stand for 30 minutes.",
+            "Whisk the egg white until stiff but not dry.",
+            "Fold into the batter just before use."
+        ],
+        notes: ["The consistency of the batter should be thick enough to coat the back of a spoon."]
+    }
 ];
 
 async function seedRecipes() {
     console.log('Seeding recipes...');
     const batch = writeBatch(db);
     allRecipesData.forEach(recipe => {
-        const docRef = doc(recipesCollection);
+        // Use a predefined ID if it exists, otherwise let Firestore generate one
+        const docRef = recipe.id ? doc(recipesCollection, recipe.id) : doc(recipesCollection);
         batch.set(docRef, recipe);
     });
     await batch.commit();
