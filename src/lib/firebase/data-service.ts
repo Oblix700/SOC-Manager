@@ -1,0 +1,45 @@
+
+import { getRecipes } from './recipes';
+import { getIngredients } from './ingredients';
+import { getCourses } from './courses';
+import { getRecipeCategories } from './recipe-categories';
+import { getUoms } from './uoms';
+import { getIngredientCategories } from './ingredient-categories';
+import { getPersonnel, getEnrollments } from './personnel';
+import { getRanks } from './ranks';
+
+export async function getRecipePageData(recipeId: string) {
+    const [recipe, ingredients, recipes] = await Promise.all([
+        getRecipes().then(all => all.find(r => r.id === recipeId) || null),
+        getIngredients(),
+        getRecipes()
+    ]);
+    return { recipe, ingredients, recipes };
+}
+
+export async function getRecipesPageData() {
+    const [
+      recipesData,
+      ingredientsData,
+      coursesData,
+      recipeCategoriesData,
+      uomsData,
+      ingredientCategoriesData
+    ] = await Promise.all([
+      getRecipes(),
+      getIngredients(),
+      getCourses(),
+      getRecipeCategories(),
+      getUoms(),
+      getIngredientCategories()
+    ]);
+
+    return {
+        recipes: recipesData,
+        masterIngredients: ingredientsData,
+        courseList: coursesData,
+        recipeCategoryList: recipeCategoriesData,
+        uomList: uomsData,
+        ingredientCategoryList: ingredientCategoriesData
+    };
+}

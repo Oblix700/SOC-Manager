@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { getRecipe, getRecipes } from '@/lib/firebase/recipes';
 import { getIngredients } from '@/lib/firebase/ingredients';
+import { getRecipePageData } from '@/lib/firebase/data-service';
 
 export default function RecipePage() {
   const params = useParams();
@@ -44,12 +45,8 @@ export default function RecipePage() {
     const fetchRecipeData = async () => {
         setIsLoading(true);
         try {
-            const [currentRecipe, ingredients, recipes] = await Promise.all([
-                getRecipe(id),
-                getIngredients(),
-                getRecipes()
-            ]);
-            setRecipe(currentRecipe);
+            const { recipe, ingredients, recipes } = await getRecipePageData(id);
+            setRecipe(recipe);
             setAllIngredients(ingredients);
             setAllRecipes(recipes);
         } catch(e) {
