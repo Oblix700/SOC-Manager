@@ -152,49 +152,39 @@ export default function SchedulePage() {
     const daySchedule = scheduledRecipes.find(s => s.date === dateKey);
     const dayRecipes = daySchedule ? recipes.filter(r => daySchedule.recipeIds.includes(r.id)) : [];
 
-    const popoverContent = dayRecipes.length > 0 && (
-      <PopoverContent className="w-64 p-2 z-10" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <div className="space-y-1">
-          <p className="font-semibold text-sm mb-2">Recipes for {format(date, 'MMM d')}:</p>
-          {dayRecipes.map(r => (
-            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
-              {r.name}
-            </Badge>
-          ))}
-        </div>
-      </PopoverContent>
+    return (
+        <Popover>
+            <PopoverTrigger asChild disabled={dayRecipes.length === 0}>
+                <div className="h-full w-full flex flex-col">
+                    <span className="self-start">{format(date, 'd')}</span>
+                    <div className="flex-grow w-full mt-1 overflow-hidden">
+                        {dayRecipes.slice(0, 3).map(r => (
+                            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
+                                {r.name}
+                            </Badge>
+                        ))}
+                        {dayRecipes.length > 3 && (
+                            <Badge variant="outline" className="w-full text-left block truncate mt-1">
+                                +{dayRecipes.length - 3} more
+                            </Badge>
+                        )}
+                    </div>
+                </div>
+            </PopoverTrigger>
+            {dayRecipes.length > 0 && (
+                 <PopoverContent className="w-64 p-2 z-10" onOpenAutoFocus={(e) => e.preventDefault()}>
+                    <div className="space-y-1">
+                        <p className="font-semibold text-sm mb-2">Recipes for {format(date, 'MMM d')}:</p>
+                        {dayRecipes.map(r => (
+                            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
+                            {r.name}
+                            </Badge>
+                        ))}
+                    </div>
+                </PopoverContent>
+            )}
+        </Popover>
     );
-
-    const dayDisplay = (
-      <>
-        <span className="self-start">{format(date, 'd')}</span>
-        <div className="flex-grow w-full mt-1 overflow-hidden">
-          {dayRecipes.slice(0, 3).map(r => (
-            <Badge key={r.id} variant="secondary" className="w-full text-left block truncate mb-1">
-              {r.name}
-            </Badge>
-          ))}
-          {dayRecipes.length > 3 && (
-            <Badge variant="outline" className="w-full text-left block truncate mt-1">
-              +{dayRecipes.length - 3} more
-            </Badge>
-          )}
-        </div>
-      </>
-    );
-
-    if (dayRecipes.length > 0) {
-        return (
-            <Popover>
-                <PopoverTrigger asChild>
-                    <div className="h-full w-full flex flex-col">{dayDisplay}</div>
-                </PopoverTrigger>
-                {popoverContent}
-            </Popover>
-        )
-    }
-
-    return <div className="h-full w-full flex flex-col">{dayDisplay}</div>;
   });
   DayContent.displayName = 'DayContent';
 
