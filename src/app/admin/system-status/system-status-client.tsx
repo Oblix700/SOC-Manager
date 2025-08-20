@@ -13,29 +13,28 @@ import {
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, CheckCircle, XCircle, Play, ShieldQuestion, FileKey, Database, BrainCircuit } from 'lucide-react';
-import { performSystemChecks, type CheckResult } from './actions';
+import { performSystemCheck, type CheckResult, type CheckId } from './actions';
 
 type Status = 'idle' | 'running' | 'success' | 'error';
 
 interface CheckState {
-  id: string;
+  id: CheckId;
   label: string;
   status: Status;
   message: string | null;
-  run: () => Promise<CheckResult>;
 }
 
-const initialChecks: Omit<CheckState, 'run'>[] = [
-  { id: 'firebaseConfig', label: 'Firebase Environment Config', status: 'idle', message: null },
-  { id: 'firestoreWrite', label: 'Firestore Write Access', status: 'idle', message: null },
-  { id: 'firestoreRead', label: 'Firestore Read Access', status: 'idle', message: null },
-  { id: 'aiModel', label: 'Generative AI Model Access', status: 'idle', message: null },
+const initialChecks: Omit<CheckState, 'status' | 'message'>[] = [
+  { id: 'firebaseConfig', label: 'Firebase Environment Config' },
+  { id: 'firestoreWrite', label: 'Firestore Write Access' },
+  { id: 'firestoreRead', label: 'Firestore Read Access' },
+  { id: 'aiModel', label: 'Generative AI Model Access' },
 ];
 
 
 export function SystemStatusClient() {
   const [checks, setChecks] = React.useState<CheckState[]>(() =>
-    initialChecks.map(check => ({ ...check, run: () => performSystemChecks(check.id as keyof typeof initialChecks) }))
+    initialChecks.map(check => ({ ...check, status: 'idle', message: null }))
   );
   const [isRunninngAll, setIsRunningAll] = React.useState(false);
   const [overallStatus, setOverallStatus] = React.useState<Status>('idle');
@@ -48,14 +47,10 @@ export function SystemStatusClient() {
     // Reset all statuses to idle before running
     setChecks(prev => prev.map(c => ({ ...c, status: 'idle', message: null })));
     
-    // Create a map of check functions to call
-    const checkFunctions = await performSystemChecks();
-
     for (const check of initialChecks) {
         setChecks(prev => prev.map(c => c.id === check.id ? { ...c, status: 'running' } : c));
         
-        // @ts-ignore
-        const result = await checkFunctions[check.id]();
+        const result = await performSystemCheck(check.id);
 
         setChecks(prev => prev.map(c => c.id === check.id ? { ...c, status: result.success ? 'success' : 'error', message: result.message } : c));
         

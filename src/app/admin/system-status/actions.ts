@@ -74,14 +74,22 @@ const checkAiModel = async (): Promise<CheckResult> => {
     }
 };
 
-const checkFunctions = {
+const checkFunctions: Record<string, () => Promise<CheckResult>> = {
   firebaseConfig: checkFirebaseConfig,
   firestoreWrite: checkFirestoreWrite,
   firestoreRead: checkFirestoreRead,
   aiModel: checkAiModel,
 };
 
-export async function performSystemChecks() {
-    'use server';
-    return checkFunctions;
+export type CheckId = keyof typeof checkFunctions;
+
+export async function performSystemCheck(checkId: CheckId): Promise<CheckResult> {
+    const checkToRun = checkFunctions[checkId];
+    if (checkToRun) {
+        return await checkToRun();
+    }
+    return {
+        success: false,
+        message: `Unknown check ID: ${checkId}`
+    };
 }
