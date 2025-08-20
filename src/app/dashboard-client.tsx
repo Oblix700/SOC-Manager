@@ -60,14 +60,14 @@ export function DashboardClient({ allRecipes, lowStockItems }: DashboardClientPr
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Items Low on Stock
+                Low Stock Items
               </CardTitle>
               <AlertTriangle className="h-4 w-4 text-destructive" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold font-headline text-destructive">{lowStockItems.length}</div>
               <p className="text-xs text-muted-foreground">
-                Check inventory levels now.
+                Check inventory levels.
               </p>
             </CardContent>
           </Card>
