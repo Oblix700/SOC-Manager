@@ -24,6 +24,7 @@ import {
   Archive,
   BookType,
   CloudCog,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -82,6 +83,7 @@ const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
     { href: '/admin/test-sync', icon: CloudCog, label: 'Sync Test' },
+    { href: '/admin/system-status', icon: ShieldCheck, label: 'System Status' },
 ]
 
 export function MainLayoutContent({ children }: { children: React.ReactNode }) {
