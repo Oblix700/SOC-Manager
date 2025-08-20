@@ -8,6 +8,11 @@ const courseTypesToAdd = [
     { name: 'Cook Course', description: 'Intermediate culinary training for cooks.' },
 ];
 
+/**
+ * This function demonstrates how to safely import data.
+ * It first fetches existing data to avoid creating duplicates.
+ * You can adapt this pattern for your own data import needs.
+ */
 async function seedCourseTypes() {
     const courseTypesCollection = collection(db, 'course-types');
     const snapshot = await getDocs(courseTypesCollection);
