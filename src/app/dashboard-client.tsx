@@ -67,7 +67,7 @@ export function DashboardClient({ allRecipes, lowStockItems }: DashboardClientPr
             <CardContent>
               <div className="text-2xl font-bold font-headline text-destructive">{lowStockItems.length}</div>
               <p className="text-xs text-muted-foreground">
-                Check inventory levels.
+                Items below their reorder level.
               </p>
             </CardContent>
           </Card>

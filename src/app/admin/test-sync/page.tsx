@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, CheckCircle, XCircle, Loader2, Database, Send, FileText } from "lucide-react";
 import { checkFirebaseConnection, writeTestDocument } from '@/lib/firebase/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 type Status = 'idle' | 'checking' | 'writing' | 'success' | 'error';
 
@@ -21,6 +22,7 @@ export default function TestSyncPage() {
     const [status, setStatus] = React.useState<Status>('idle');
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
     const [readData, setReadData] = React.useState<string | null>(null);
+    const { toast } = useToast();
 
     const handleTestConnection = async () => {
         setStatus('checking');
@@ -84,7 +86,7 @@ export default function TestSyncPage() {
                            <pre className="mt-2 w-full rounded-md bg-destructive/20 p-4 text-sm">
                                 {errorMessage || "An unknown error occurred."}
                            </pre>
-                           <p className="mt-2">Please check your project's `.env` file and your Firebase project's security rules.</p>
+                           <p className="mt-2">Please check your project's `.env.local` file and your Firebase project's security rules.</p>
                         </AlertDescription>
                     </Alert>
                 );

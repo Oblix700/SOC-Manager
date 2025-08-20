@@ -28,7 +28,10 @@ const handleFirebaseError = (e: any) => {
         errorMessage = "Authentication failed. Check your API key and auth domain.";
     } else if (e.message.includes('Failed to fetch')) {
         errorMessage = "Network error or invalid project ID.";
-    } else {
+    } else if (!firebaseConfig.projectId) {
+        errorMessage = "Firebase config is not set. Check your .env.local file and ensure it is loaded correctly.";
+    }
+    else {
         errorMessage = e.message;
     }
     return { success: false, error: errorMessage };
@@ -64,7 +67,7 @@ export async function readTestDocument() {
 
 export async function checkFirebaseConnection() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    return { success: false, error: 'Firebase config is not set in .env file.', data: null };
+    return { success: false, error: 'Firebase config is not set in .env.local file.', data: null };
   }
   return readTestDocument();
 }
