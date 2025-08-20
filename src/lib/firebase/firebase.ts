@@ -1,7 +1,7 @@
 
 // Import the functions you need from the SDKs you need
 import {initializeApp, getApp, getApps} from 'firebase/app';
-import {getFirestore, collection, getDocs, limit, query} from 'firebase/firestore';
+import {getFirestore, collection, getDocs, limit, query, doc, setDoc, getDoc} from 'firebase/firestore';
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -19,18 +19,8 @@ const firebaseConfig = {
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-export async function checkFirebaseConnection() {
-  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    return { success: false, error: 'Firebase config is not set in .env file.' };
-  }
-  try {
-    // Attempt to read a single document from a collection (e.g., 'ranks') to verify the connection and permissions.
-    // We use a collection that should be public or readable by authenticated users.
-    const q = query(collection(db, 'ranks'), limit(1));
-    await getDocs(q);
-    return { success: true, error: null };
-  } catch (e: any) {
-    console.error("Firebase connection check failed:", e);
+const handleFirebaseError = (e: any) => {
+    console.error("Firebase operation failed:", e);
     let errorMessage = "An unknown error occurred.";
     if (e.code === 'permission-denied') {
         errorMessage = "Permission denied. Check your Firestore security rules.";
@@ -42,7 +32,41 @@ export async function checkFirebaseConnection() {
         errorMessage = e.message;
     }
     return { success: false, error: errorMessage };
+}
+
+export async function writeTestDocument() {
+    try {
+        const testDocRef = doc(db, 'test', 'sync-test');
+        await setDoc(testDocRef, { 
+            message: 'Hello, Firestore!',
+            timestamp: new Date().toISOString()
+        });
+        return { success: true, error: null };
+    } catch (e) {
+        return handleFirebaseError(e);
+    }
+}
+
+export async function readTestDocument() {
+    try {
+        const testDocRef = doc(db, 'test', 'sync-test');
+        const docSnap = await getDoc(testDocRef);
+        if (docSnap.exists()) {
+            return { success: true, error: null, data: JSON.stringify(docSnap.data(), null, 2) };
+        } else {
+            return { success: false, error: "Test document not found. Please write data first.", data: null };
+        }
+    } catch (e) {
+        return handleFirebaseError(e);
+    }
+}
+
+
+export async function checkFirebaseConnection() {
+  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
+    return { success: false, error: 'Firebase config is not set in .env file.', data: null };
   }
+  return readTestDocument();
 }
 
 export {db};

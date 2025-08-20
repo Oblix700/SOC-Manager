@@ -12,36 +12,65 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal, CheckCircle, XCircle, Loader2 } from "lucide-react";
-import { checkFirebaseConnection } from '@/lib/firebase/firebase';
+import { Terminal, CheckCircle, XCircle, Loader2, Database, Send, FileText } from "lucide-react";
+import { checkFirebaseConnection, writeTestDocument } from '@/lib/firebase/firebase';
 
-type Status = 'idle' | 'checking' | 'success' | 'error';
+type Status = 'idle' | 'checking' | 'writing' | 'success' | 'error';
 
 export default function TestSyncPage() {
     const [status, setStatus] = React.useState<Status>('idle');
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+    const [readData, setReadData] = React.useState<string | null>(null);
 
     const handleTestConnection = async () => {
         setStatus('checking');
         setErrorMessage(null);
-        const { success, error } = await checkFirebaseConnection();
+        setReadData(null);
+        const { success, error, data } = await checkFirebaseConnection();
         if (success) {
             setStatus('success');
+            setReadData(data);
         } else {
             setStatus('error');
             setErrorMessage(error);
         }
     };
+    
+    const handleWriteData = async () => {
+        setStatus('writing');
+        setErrorMessage(null);
+        setReadData(null);
+        const { success, error } = await writeTestDocument();
+        if (success) {
+            setStatus('success');
+            toast({
+                title: "Write Successful",
+                description: "Test data written to Firestore. Now try reading it back.",
+            });
+        } else {
+            setStatus('error');
+            setErrorMessage(error);
+        }
+    }
 
     const StatusAlert = () => {
         switch (status) {
             case 'success':
                 return (
-                    <Alert>
+                    <Alert variant="default" className="border-green-500/50 text-green-700 dark:text-green-400">
                         <CheckCircle className="h-4 w-4 text-green-500" />
-                        <AlertTitle className="text-green-600">Connection Successful!</AlertTitle>
+                        <AlertTitle className="text-green-600 dark:text-green-500">Operation Successful!</AlertTitle>
                         <AlertDescription>
-                            Your app is successfully connected to the Firestore database.
+                            {readData ? (
+                                <>
+                                    <p>Successfully read data from Firestore:</p>
+                                    <pre className="mt-2 w-full rounded-md bg-green-500/10 p-4 text-sm">
+                                        {readData}
+                                    </pre>
+                                </>
+                            ) : (
+                                "The operation completed successfully."
+                            )}
                         </AlertDescription>
                     </Alert>
                 );
@@ -49,9 +78,9 @@ export default function TestSyncPage() {
                 return (
                     <Alert variant="destructive">
                         <XCircle className="h-4 w-4" />
-                        <AlertTitle>Connection Failed</AlertTitle>
+                        <AlertTitle>Operation Failed</AlertTitle>
                         <AlertDescription>
-                           <p>The application could not connect to the Firestore database. See details below:</p>
+                           <p>The application could not complete the operation. See details below:</p>
                            <pre className="mt-2 w-full rounded-md bg-destructive/20 p-4 text-sm">
                                 {errorMessage || "An unknown error occurred."}
                            </pre>
@@ -65,7 +94,7 @@ export default function TestSyncPage() {
                         <Terminal className="h-4 w-4" />
                         <AlertTitle>Ready to Test</AlertTitle>
                         <AlertDescription>
-                           Click the button below to verify the connection to your Firebase project.
+                           Use the buttons below to write and read data from your Firestore database to verify the connection.
                         </AlertDescription>
                     </Alert>
                 );
@@ -73,9 +102,19 @@ export default function TestSyncPage() {
                  return (
                     <Alert>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <AlertTitle>Checking Connection...</AlertTitle>
+                        <AlertTitle>Reading Data...</AlertTitle>
                         <AlertDescription>
-                           Attempting to connect to Firestore. Please wait.
+                           Attempting to read the test document from Firestore. Please wait.
+                        </AlertDescription>
+                    </Alert>
+                );
+             case 'writing':
+                 return (
+                    <Alert>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <AlertTitle>Writing Data...</AlertTitle>
+                        <AlertDescription>
+                           Attempting to write a test document to Firestore. Please wait.
                         </AlertDescription>
                     </Alert>
                 );
@@ -90,16 +129,20 @@ export default function TestSyncPage() {
             <CardHeader>
                 <CardTitle>Firebase Sync Test</CardTitle>
                 <CardDescription>
-                    Use this tool to verify that your application is correctly configured and can communicate with your Firestore database.
+                    Use this tool to verify that your application is correctly configured and can communicate with your Firestore database by performing a real write and read operation.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <StatusAlert />
             </CardContent>
-            <CardFooter className="flex justify-end">
-                <Button onClick={handleTestConnection} disabled={status === 'checking'}>
-                    {status === 'checking' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    {status === 'checking' ? 'Testing...' : 'Test Connection'}
+            <CardFooter className="flex justify-end gap-2">
+                 <Button onClick={handleWriteData} disabled={status === 'checking' || status === 'writing'} variant="outline">
+                    {status === 'writing' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                    {status === 'writing' ? 'Writing...' : '1. Write Test Data'}
+                </Button>
+                <Button onClick={handleTestConnection} disabled={status === 'checking' || status === 'writing'}>
+                    {status === 'checking' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
+                    {status === 'checking' ? 'Reading...' : '2. Read Test Data'}
                 </Button>
             </CardFooter>
         </Card>
