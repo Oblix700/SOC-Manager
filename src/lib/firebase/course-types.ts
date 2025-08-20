@@ -14,6 +14,10 @@ import type { CourseType } from '../types';
 
 const courseTypesCollection = collection(db, 'course-types');
 
+/**
+ * Fetches all course types from Firestore, ordered by name.
+ * @returns A promise that resolves to an array of course types.
+ */
 export async function getCourseTypes(): Promise<CourseType[]> {
   const q = query(courseTypesCollection, orderBy('name'));
   const snapshot = await getDocs(q);
