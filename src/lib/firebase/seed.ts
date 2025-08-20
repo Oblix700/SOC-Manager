@@ -1,5 +1,5 @@
 
-import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, where, getCountFromServer } from 'firebase/firestore';
 import { db } from './firebase';
 
 const courseTypesToAdd = [
@@ -9,57 +9,79 @@ const courseTypesToAdd = [
 ];
 
 const recipeCategoriesToAdd = [
+    // From previous list
     { name: "Pastry, Tarts & Pies" },
-    { name: "Doughs" },
     { name: "Pastries" },
-    { name: "Sauces" },
     { name: "Cakes & Biscuits" },
-    { name: "Desserts" },
-    { name: "Cold Dishes" },
-    { name: "Cold Presentations" },
-    { name: "Egg Dishes" },
-    { name_s: "Farinaceous" },
-    { name: "Fish" },
     { name: "Vegetable Garnishes" },
-    { name: "Meat Dishes" },
-    { name: "Poultry" },
     { name: "Preservation" },
-    { name: "Stocks & Sauces" },
+    // From image
+    { name: "Bakery" },
+    { name: "Breads" },
+    { name: "Biscuits" },
+    { name: "Cakes" },
+    { name: "Cold Desserts" },
+    { name: "Cold Dishes" },
+    { name: "Cold Presentation" },
+    { name: "Desserts" },
+    { name: "Dough" },
+    { name: "Dressings" },
+    { name: "Egg Dishes" },
+    { name: "Farinaceous" },
+    { name: "Fish" },
+    { name: "Fish Dishes" },
+    { name: "Fruit" },
+    { name: "Hot and Cold Desserts" },
+    { name: "Hot Desserts" },
+    { name: "Meat Dishes" },
+    { name: "Meat, Poultry" },
+    { name: "Milk and Egg Dishes" },
+    { name: "Non-thom" },
+    { name: "Pasta and Rice" },
+    { name: "Pastry Dishes" },
+    { name: "Pastry Prep" },
     { name: "Potato Dishes" },
+    { name: "Poultry" },
+    { name: "Poultry and Game" },
+    { name: "Preserves" },
+    { name: "Pulse, Grains" },
+    { name: "Sauces" },
+    { name: "Shellfish" },
     { name: "Soups" },
+    { name: "Starch" },
+    { name: "Stocks and Soups" },
 ];
+
 
 const recipesToAdd = [
   { name: "Custard Pie", categoryName: "Pastry, Tarts & Pies" },
   { name: "Lemon Pie", categoryName: "Pastry, Tarts & Pies" },
   { name: "Pumpkin Pie", categoryName: "Pastry, Tarts & Pies" },
-  { name_s: "Lemon Meringue", categoryName: "Pastry, Tarts & Pies" },
+  { name: "Lemon Meringue", categoryName: "Pastry, Tarts & Pies" },
   { name: "Pineapple Meringue I", categoryName: "Pastry, Tarts & Pies" },
-  { name: "Pineapple Meringue II", categoryName: "Pastry, Tarts_& Pies" },
-  { name: "Meat Samoosas", categoryName: "Doughs" },
-  { name: "Pizza", categoryName: "Doughs" },
+  { name: "Pineapple Meringue II", categoryName: "Pastry, Tarts & Pies" },
+  { name: "Meat Samoosas", categoryName: "Pastry Prep" },
+  { name: "Pizza", categoryName: "Dough" },
   { name: "Puff Pastry", categoryName: "Pastries" },
-  { name: "Scones", categoryName: "Doughs" },
-  { name: "Short Crust", categoryName: "Doughs" },
-  { name: "Puri Bread", categoryName: "Doughs" },
-  { name: "Indian Thread Bread", categoryName: "Doughs" },
-  { name: "Puri", categoryName: "Doughs" },
-  { name: "Muffins", categoryName: "Doughs" },
-  { name: "Vetkoek", categoryName: "Doughs" },
-  { name: "Pizza", categoryName: "Doughs" },
+  { name: "Scones", categoryName: "Dough" },
+  { name: "Short Crust", categoryName: "Dough" },
+  { name: "Puri Bread", categoryName: "Breads" },
+  { name: "Indian Thread Bread", categoryName: "Breads" },
+  { name: "Puri", categoryName: "Breads" },
+  { name: "Muffins", categoryName: "Cakes & Biscuits" },
+  { name: "Vetkoek", categoryName: "Dough" },
   { name: "Chocolate Raspberry and Hazelnut Roulade", categoryName: "Desserts" },
   { name: "Chocolate Nut - Fruit Cake", categoryName: "Cakes & Biscuits" },
   { name: "Madeiras", categoryName: "Cakes & Biscuits" },
   { name: "Mosbolletjies", categoryName: "Cakes & Biscuits" },
   { name: "Rusks", categoryName: "Cakes & Biscuits" },
-  { name: "Scones", categoryName: "Cakes & Biscuits" },
   { name: "Chocolate Cake", categoryName: "Cakes & Biscuits" },
   { name: "Chocolate Mousse", categoryName: "Desserts" },
   { name: "Red Velvet Cake", categoryName: "Cakes & Biscuits" },
   { name: "Spiced Bread Biscuits", categoryName: "Cakes & Biscuits" },
   { name: "Strawberry Torte", categoryName: "Desserts" },
   { name: "Sugar Syrup", categoryName: "Sauces" },
-  { name: "Swedish Tea Ring", categoryName_s: "Cakes & Biscuits" },
+  { name: "Swedish Tea Ring", categoryName: "Cakes & Biscuits" },
   { name: "Basic Lemon Icing", categoryName: "Sauces" },
   { name: "Kiwi Coffee Cake", categoryName: "Cakes & Biscuits" },
   { name: "Kiwi Tart", categoryName: "Desserts" },
@@ -102,19 +124,22 @@ async function seedRecipeCategories() {
 
     console.log('Seeding recipe categories...');
     for (const category of recipeCategoriesToAdd) {
-        if (!existingCategories.includes(category.name.toLowerCase())) {
+        const categoryName = (category.name || (category as any).name_s).trim();
+        if (!existingCategories.includes(categoryName.toLowerCase())) {
             try {
-                await addDoc(recipeCategoriesCollection, category);
-                console.log(`Added recipe category: "${category.name}"`);
+                await addDoc(recipeCategoriesCollection, { name: categoryName });
+                console.log(`Added recipe category: "${categoryName}"`);
+                existingCategories.push(categoryName.toLowerCase()); // Add to list to prevent re-adding in same run
             } catch (error) {
-                console.error(`Error adding recipe category "${category.name}":`, error);
+                console.error(`Error adding recipe category "${categoryName}":`, error);
             }
         } else {
-            console.log(`Recipe category "${category.name}" already exists. Skipping.`);
+            console.log(`Recipe category "${categoryName}" already exists. Skipping.`);
         }
     }
     console.log('Recipe category seeding complete.');
 }
+
 
 async function seedRecipes() {
     const recipesCollection = collection(db, 'recipes');
@@ -123,13 +148,16 @@ async function seedRecipes() {
     console.log('Seeding recipes...');
 
     for (const recipe of recipesToAdd) {
+        const recipeName = (recipe.name || (recipe as any).name_s).trim();
+        const categoryName = (recipe.categoryName || (recipe as any).categoryName_s || '').trim().replace(/_/g, ' ');
+
         // Check if recipe already exists
-        const recipeQuery = query(recipesCollection, where('name', '==', recipe.name));
+        const recipeQuery = query(recipesCollection, where('name', '==', recipeName));
         const recipeSnapshot = await getDocs(recipeQuery);
 
         if (recipeSnapshot.empty) {
             // Find the category to link
-            const categoryQuery = query(categoriesCollection, where('name', '==', recipe.categoryName));
+            const categoryQuery = query(categoriesCollection, where('name', '==', categoryName));
             const categorySnapshot = await getDocs(categoryQuery);
 
             if (!categorySnapshot.empty) {
@@ -137,8 +165,8 @@ async function seedRecipes() {
                 const categoryData = { id: categoryDoc.id, name: categoryDoc.data().name };
 
                 const newRecipe = {
-                    name: recipe.name,
-                    description: `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
+                    name: recipeName,
+                    description: `A delicious recipe for ${recipeName}. Method and other details to follow.`,
                     category: categoryData,
                     ingredients: [],
                     courseIds: [],
@@ -148,15 +176,15 @@ async function seedRecipes() {
 
                 try {
                     await addDoc(recipesCollection, newRecipe);
-                    console.log(`Added recipe: "${recipe.name}"`);
+                    console.log(`Added recipe: "${recipeName}"`);
                 } catch (error) {
-                    console.error(`Error adding recipe "${recipe.name}":`, error);
+                    console.error(`Error adding recipe "${recipeName}":`, error);
                 }
             } else {
-                console.log(`Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
+                console.log(`Category "${categoryName}" not found for recipe "${recipeName}". Skipping.`);
             }
         } else {
-            console.log(`Recipe "${recipe.name}" already exists. Skipping.`);
+            console.log(`Recipe "${recipeName}" already exists. Skipping.`);
         }
     }
     console.log('Recipe seeding complete.');
