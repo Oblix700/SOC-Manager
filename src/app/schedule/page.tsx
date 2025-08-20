@@ -19,6 +19,62 @@ import { getRecipes } from '@/lib/firebase/recipes';
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
 
+function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeIds, onSave }: {
+    isOpen: boolean;
+    onOpenChange: (open: boolean) => void;
+    date: Date | undefined;
+    recipes: Recipe[];
+    scheduledRecipeIds: string[];
+    onSave: (recipeIds: string[]) => void;
+}) {
+    const [selectedRecipes, setSelectedRecipes] = React.useState<string[]>(scheduledRecipeIds);
+
+    React.useEffect(() => {
+        if (isOpen) {
+            setSelectedRecipes(scheduledRecipeIds);
+        }
+    }, [scheduledRecipeIds, isOpen]);
+
+    const handleSave = () => {
+        onSave(selectedRecipes);
+    }
+    
+    if (!date) return null;
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Schedule Recipes for {format(date, 'PPP')}</DialogTitle>
+                    <DialogDescription>Select the recipes to be prepared on this day.</DialogDescription>
+                </DialogHeader>
+                <div className="max-h-[60vh] overflow-y-auto space-y-2 p-1">
+                    {recipes.map(recipe => (
+                        <div key={recipe.id} className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent">
+                            <Checkbox 
+                                id={`recipe-${recipe.id}`}
+                                checked={selectedRecipes.includes(recipe.id)}
+                                onCheckedChange={(checked) => {
+                                    setSelectedRecipes(prev => checked ? [...prev, recipe.id] : prev.filter(id => id !== recipe.id));
+                                }}
+                            />
+                            <label htmlFor={`recipe-${recipe.id}`} className="flex-1 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                {recipe.name}
+                            </label>
+                        </div>
+                    ))}
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button type="button" onClick={handleSave}>Save Schedule</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function SchedulePage() {
   const { toast } = useToast();
   const [currentDate, setCurrentDate] = React.useState(new Date());
@@ -149,6 +205,7 @@ export default function SchedulePage() {
   }
 
   return (
+    <>
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -219,59 +276,6 @@ export default function SchedulePage() {
         scheduledRecipeIds={recipesForSelectedDate}
         onSave={handleSaveSchedule}
         />
+    </>
   );
-}
-
-function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeIds, onSave }: {
-    isOpen: boolean;
-    onOpenChange: (open: boolean) => void;
-    date: Date | undefined;
-    recipes: Recipe[];
-    scheduledRecipeIds: string[];
-    onSave: (recipeIds: string[]) => void;
-}) {
-    const [selectedRecipes, setSelectedRecipes] = React.useState<string[]>(scheduledRecipeIds);
-
-    React.useEffect(() => {
-        setSelectedRecipes(scheduledRecipeIds);
-    }, [scheduledRecipeIds, isOpen]);
-
-    const handleSave = () => {
-        onSave(selectedRecipes);
-    }
-    
-    if (!date) return null;
-
-    return (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Schedule Recipes for {format(date, 'PPP')}</DialogTitle>
-                    <DialogDescription>Select the recipes to be prepared on this day.</DialogDescription>
-                </DialogHeader>
-                <div className="max-h-[60vh] overflow-y-auto space-y-2 p-1">
-                    {recipes.map(recipe => (
-                        <div key={recipe.id} className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent">
-                            <Checkbox 
-                                id={`recipe-${recipe.id}`}
-                                checked={selectedRecipes.includes(recipe.id)}
-                                onCheckedChange={(checked) => {
-                                    setSelectedRecipes(prev => checked ? [...prev, recipe.id] : prev.filter(id => id !== recipe.id));
-                                }}
-                            />
-                            <label htmlFor={`recipe-${recipe.id}`} className="flex-1 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                                {recipe.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button type="button" onClick={handleSave}>Save Schedule</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
 }

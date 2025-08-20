@@ -47,6 +47,7 @@ export type PersonnelRole = 'Developer' | 'Main Admin' | 'Principal' | 'Facilita
 export interface Rank {
     id: string;
     name: string;
+    order: number;
 }
 
 export interface Personnel {

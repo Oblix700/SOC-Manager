@@ -37,12 +37,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { addRank, updateRank, deleteRank } from '@/lib/firebase/ranks';
+import { addRank, updateRank, deleteRank, batchUpdateRankOrder } from '@/lib/firebase/ranks';
 import type { Rank } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const rankSchema = z.object({
@@ -75,7 +75,7 @@ function RankDialog({
     try {
         if (rank?.id) {
             await updateRank(rank.id, data);
-            onSave({ ...data, id: rank.id });
+            onSave({ ...data, id: rank.id, order: rank.order });
              toast({ title: "Success", description: "Rank updated successfully." });
         } else {
             const newRank = await addRank(data);
@@ -145,15 +145,30 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
     if (isEditing) {
       setRankList(rankList.map(r => (r.id === savedRank.id ? savedRank : r)));
     } else {
-      setRankList([...rankList, savedRank].sort((a, b) => a.name.localeCompare(b.name)));
+      setRankList([...rankList, savedRank]);
     }
+  }
+  
+  const reorderRanks = async (list: Rank[]) => {
+      const ranksToUpdate = list.map((rank, index) => ({ id: rank.id, order: index }));
+      try {
+          await batchUpdateRankOrder(ranksToUpdate);
+          toast({ title: "Success", description: "Rank order saved." });
+      } catch (error) {
+          console.error("Failed to reorder ranks:", error);
+          toast({ variant: "destructive", title: "Error", description: "Failed to save new rank order." });
+          // Optionally revert optimistic UI update
+          setRankList(initialRanks);
+      }
   }
 
   const handleDelete = async (id: string) => {
     if(window.confirm('Are you sure you want to delete this rank?')) {
         try {
             await deleteRank(id);
-            setRankList(rankList.filter(r => r.id !== id));
+            const updatedList = rankList.filter(r => r.id !== id);
+            setRankList(updatedList);
+            await reorderRanks(updatedList); // Re-order after deletion
             toast({ title: "Success", description: "Rank deleted successfully." });
         } catch (error) {
             console.error("Failed to delete rank:", error);
@@ -161,6 +176,25 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
         }
     }
   }
+  
+  const handleMove = (index: number, direction: 'up' | 'down') => {
+      const newRankList = [...rankList];
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+
+      if (targetIndex < 0 || targetIndex >= newRankList.length) {
+          return;
+      }
+      
+      // Swap items
+      [newRankList[index], newRankList[targetIndex]] = [newRankList[targetIndex], newRankList[index]];
+
+      // Update local state for immediate UI feedback (optimistic update)
+      setRankList(newRankList);
+
+      // Persist the new order to the database
+      reorderRanks(newRankList);
+  };
+
 
   return (
       <Card>
@@ -168,7 +202,7 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
           <div>
             <CardTitle>Rank Management</CardTitle>
             <CardDescription>
-              Add, edit, or delete ranks used for personnel.
+              Add, edit, or delete ranks used for personnel. Use the arrows to change the order.
             </CardDescription>
           </div>
           <RankDialog onSave={handleSave}>
@@ -182,13 +216,34 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Order</TableHead>
                 <TableHead>Rank Name</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rankList.map((rank) => (
+              {rankList.map((rank, index) => (
                 <TableRow key={rank.id}>
+                   <TableCell className="w-[120px]">
+                      <div className="flex items-center gap-2">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleMove(index, 'up')}
+                            disabled={index === 0}
+                        >
+                            <ArrowUp className="h-4 w-4" />
+                        </Button>
+                         <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleMove(index, 'down')}
+                            disabled={index === rankList.length - 1}
+                        >
+                            <ArrowDown className="h-4 w-4" />
+                        </Button>
+                      </div>
+                  </TableCell>
                   <TableCell className="font-medium">{rank.name}</TableCell>
                   <TableCell className="text-right">
                     <RankDialog rank={rank} onSave={handleSave}>
