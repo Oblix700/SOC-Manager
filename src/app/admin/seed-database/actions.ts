@@ -1,14 +1,35 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, addDoc, getDocs, query, where, writeBatch, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
-import { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } from '@/lib/firebase/seed-data.js';
+import { promises as fs } from 'fs';
+import path from 'path';
+
+// Helper function to read the JSON data file
+async function getSeedData() {
+    const filePath = path.join(process.cwd(), 'src/lib/firebase/seed-data.json');
+    const jsonData = await fs.readFile(filePath, 'utf-8');
+    return JSON.parse(jsonData);
+}
+
 
 async function seedData(log: (message: string) => void) {
+    const { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } = await getSeedData();
+
     const courseTypesCollection = collection(db, 'course-types');
     const recipeCategoriesCollection = collection(db, 'recipe-categories');
     const recipesCollection = collection(db, 'recipes');
+    
+    // Clear existing recipes to ensure a fresh start as requested
+    log('Clearing existing recipes...');
+    const existingRecipesSnapshot = await getDocs(recipesCollection);
+    if (!existingRecipesSnapshot.empty) {
+        const deleteBatch = writeBatch(db);
+        existingRecipesSnapshot.docs.forEach(doc => deleteBatch.delete(doc.ref));
+        await deleteBatch.commit();
+        log(`  Deleted ${existingRecipesSnapshot.size} old recipes.`);
+    }
 
     // Seed Course Types
     log('Seeding course types...');
@@ -72,7 +93,7 @@ async function seedData(log: (message: string) => void) {
             }
         }
     }
-    log('Seeding complete.');
+    log('All seeding complete.');
 }
 
 
