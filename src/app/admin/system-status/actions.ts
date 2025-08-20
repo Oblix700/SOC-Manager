@@ -65,10 +65,10 @@ const checkAiModel = async (): Promise<CheckResult> => {
                 temperature: 0,
             }
         });
-        if (text().trim().toLowerCase() === 'yes') {
+        if (text.trim().toLowerCase() === 'yes') {
             return { success: true, message: 'Successfully received a valid response from the AI model.' };
         }
-        return { success: false, message: `Received an unexpected response from the AI model: ${text()}` };
+        return { success: false, message: `Received an unexpected response from the AI model: ${text}` };
     } catch (e: any) {
         return { success: false, message: `Failed to communicate with the AI model. Reason: ${e.message}` };
     }
