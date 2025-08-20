@@ -11,6 +11,7 @@ export interface RecipeIngredient {
 
 export interface Recipe {
   id: string;
+  recipeNumber: number;
   name: string;
   description: string;
   category: RecipeCategory;
