@@ -7,6 +7,7 @@ import { getUoms } from './uoms';
 import { getIngredientCategories } from './ingredient-categories';
 import { getPersonnel, getEnrollments, getRanks } from './personnel';
 
+// This function fetches data for the main dashboard.
 export async function getDashboardData() {
     const [recipes] = await Promise.all([
         getRecipes(),

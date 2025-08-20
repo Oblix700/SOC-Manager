@@ -1,13 +1,26 @@
 
 
+
 import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } from '../course-data';
+import type { Course } from '../types';
 
 /**
- * This function demonstrates how to safely import data.
- * It first fetches existing data to avoid creating duplicates.
- * You can adapt this pattern for your own data import needs.
+ * This script contains functions to seed the Firestore database with initial data.
+ * It's designed to be run from the command line and checks for existing data
+ * to avoid creating duplicates.
+ */
+
+const allCourses: Course[] = [
+    { id: 'course-1', name: 'Professional Culinary Arts', courseTypeId: 'ct-1', programManagerId: 'user-1', facilitatorIds: ['user-2'], enrollmentIds: ['enroll-1'] },
+    { id: 'course-2', name: 'Artisan Bread Making', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-3'], enrollmentIds: ['enroll-2'] },
+    { id: 'course-3', name: 'Introduction to Pastry', courseTypeId: 'ct-2', programManagerId: 'user-1', facilitatorIds: ['user-2', 'user-3'], enrollmentIds: [] },
+];
+
+/**
+ * Seeds course types into the 'course-types' collection.
+ * It checks for existing course types by name (case-insensitive) to prevent duplicates.
  */
 async function seedCourseTypes() {
     const courseTypesCollection = collection(db, 'course-types');
@@ -31,6 +44,10 @@ async function seedCourseTypes() {
     console.log('Course type seeding complete.');
 }
 
+/**
+ * Seeds recipe categories into the 'recipe-categories' collection.
+ * It checks for existing categories by name (case-insensitive) to prevent duplicates.
+ */
 async function seedRecipeCategories() {
     const recipeCategoriesCollection = collection(db, 'recipe-categories');
     const snapshot = await getDocs(recipeCategoriesCollection);
@@ -54,7 +71,11 @@ async function seedRecipeCategories() {
     console.log('Recipe category seeding complete.');
 }
 
-
+/**
+ * Seeds recipes into the 'recipes' collection.
+ * It checks for existing recipes by recipe number to prevent duplicates and links
+ * them to the appropriate category.
+ */
 async function seedRecipes() {
     const recipesCollection = collection(db, 'recipes');
     const categoriesCollection = collection(db, 'recipe-categories');
@@ -106,7 +127,9 @@ async function seedRecipes() {
     console.log('Recipe seeding complete.');
 }
 
-
+/**
+ * Main function to run all seeding operations in sequence.
+ */
 async function seedAll() {
     await seedCourseTypes();
     await seedRecipeCategories();
