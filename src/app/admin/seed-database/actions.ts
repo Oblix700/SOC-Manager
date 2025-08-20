@@ -1,14 +1,8 @@
 
-import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
-import { db } from './firebase';
+'use server';
 
-/**
- * This script contains functions to seed the Firestore database with initial data.
- * It's designed to be run from the command line and checks for existing data
- * to avoid creating duplicates.
- *
- * To run, execute `npm run db:seed` in your terminal.
- */
+import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase/firebase';
 
 const courseTypesToAdd = [
     { name: 'Kitchen Hand Course', description: 'Basic culinary skills for kitchen assistants.' },
@@ -17,37 +11,7 @@ const courseTypesToAdd = [
 ];
 
 const recipeCategoriesToAdd = [
-    { name: "Bakery Products (Flans, Tarts, Tartlets, Pies, Crumbles, Cobblers)" },
-    { name: "Biscuit Dough" },
-    { name: "Bread" },
-    { name: "Breads" },
-    { name: "Cakes" },
-    { name: "Cakes and Biscuits" },
-    { name: "Cold Desserts" },
-    { name: "Cold Dishes" },
-    { name: "Cold Presentation" },
-    { name: "Dessert" },
-    { name: "Dough" },
-    { name: "Dressings" },
-    { name: "Egg Dishes" },
-    { name: "Fish (Round and Flat) and Shellfish (Crustaceans, Cephalopods, Molluscs) Dishes" },
-    { name: "Fish Dishes" },
-    { name: "Fruit and Vegetable Dishes" },
-    { name: "Fruit and Vegetables" },
-    { name: "Hot and Cold Desserts" },
-    { name: "Hot and Cold Presentation" },
-    { name: "Hot Desserts" },
-    { name: "Meat Dishes" },
-    { name: "Meat, Poultry, Game and Offal Dishes" },
-    { name: "Milk and Dairy" },
-    { name: "Non-thermal Methods" },
-    { name: "Pasta and Other Fabricated Farinaceous Starch Dishes" },
-    { name: "Pastry Dishes" },
-    { name: "Pastry Products" },
-    { name: "Potato Dishes" },
-    { name: "Pulse, Grain (including Rice) and Vegetable Protein Dishes" },
-    { name: "Starch" },
-    { name: "Stocks, Sauces and Soups" },
+    { name: "Bakery Products (Flans, Tarts, Tartlets, Pies, Crumbles, Cobblers)" }, { name: "Biscuit Dough" }, { name: "Bread" }, { name: "Breads" }, { name: "Cakes" }, { name: "Cakes and Biscuits" }, { name: "Cold Desserts" }, { name: "Cold Dishes" }, { name: "Cold Presentation" }, { name: "Dessert" }, { name: "Dough" }, { name: "Dressings" }, { name: "Egg Dishes" }, { name: "Fish (Round and Flat) and Shellfish (Crustaceans, Cephalopods, Molluscs) Dishes" }, { name: "Fish Dishes" }, { name: "Fruit and Vegetable Dishes" }, { name: "Fruit and Vegetables" }, { name: "Hot and Cold Desserts" }, { name: "Hot and Cold Presentation" }, { name: "Hot Desserts" }, { name: "Meat Dishes" }, { name: "Meat, Poultry, Game and Offal Dishes" }, { name: "Milk and Dairy" }, { name: "Non-thermal Methods" }, { name: "Pasta and Other Fabricated Farinaceous Starch Dishes" }, { name: "Pastry Dishes" }, { name: "Pastry Products" }, { name: "Potato Dishes" }, { name: "Pulse, Grain (including Rice) and Vegetable Protein Dishes" }, { name: "Starch" }, { name: "Stocks, Sauces and Soups" },
 ];
 
 const recipesToAdd = [
@@ -293,129 +257,83 @@ const recipesToAdd = [
   { recipeNumber: 240, name: "Roasted Butternut Squash Soup", categoryName: "Stocks, Sauces and Soups" },
 ];
 
-
-/**
- * Seeds course types into the 'course-types' collection.
- * It checks for existing course types by name (case-insensitive) to prevent duplicates.
- */
-async function seedCourseTypes() {
+async function seedData(log: (message: string) => void) {
     const courseTypesCollection = collection(db, 'course-types');
-    const snapshot = await getDocs(courseTypesCollection);
-    const existingCourseTypes = snapshot.docs.map(doc => doc.data().name.toLowerCase());
+    const recipeCategoriesCollection = collection(db, 'recipe-categories');
+    const recipesCollection = collection(db, 'recipes');
 
-    console.log('Seeding course types...');
-
+    // Seed Course Types
+    log('Seeding course types...');
+    const existingCourseTypes = (await getDocs(courseTypesCollection)).docs.map(doc => doc.data().name.toLowerCase());
     for (const courseType of courseTypesToAdd) {
         if (!existingCourseTypes.includes(courseType.name.toLowerCase())) {
-            try {
-                await addDoc(courseTypesCollection, courseType);
-                console.log(`Added course type: "${courseType.name}"`);
-            } catch (error) {
-                console.error(`Error adding course type "${courseType.name}":`, error);
-            }
-        } else {
-            console.log(`Course type "${courseType.name}" already exists. Skipping.`);
+            await addDoc(courseTypesCollection, courseType);
+            log(`  Added course type: "${courseType.name}"`);
         }
     }
-    console.log('Course type seeding complete.');
-}
 
-/**
- * Seeds recipe categories into the 'recipe-categories' collection.
- * It checks for existing categories by name (case-insensitive) to prevent duplicates.
- */
-async function seedRecipeCategories() {
-    const recipeCategoriesCollection = collection(db, 'recipe-categories');
-    const snapshot = await getDocs(recipeCategoriesCollection);
-    const existingCategories = snapshot.docs.map(doc => doc.data().name.toLowerCase());
-
-    console.log('Seeding recipe categories...');
+    // Seed Recipe Categories
+    log('Seeding recipe categories...');
+    const existingRecipeCategories = (await getDocs(recipeCategoriesCollection)).docs.map(doc => doc.data().name.toLowerCase());
     for (const category of recipeCategoriesToAdd) {
         const categoryName = category.name.trim();
-        if (!existingCategories.includes(categoryName.toLowerCase())) {
-            try {
-                await addDoc(recipeCategoriesCollection, { name: categoryName });
-                console.log(`Added recipe category: "${categoryName}"`);
-                existingCategories.push(categoryName.toLowerCase()); // Add to list to prevent re-adding in same run
-            } catch (error) {
-                console.error(`Error adding recipe category "${categoryName}":`, error);
-            }
-        } else {
-            console.log(`Recipe category "${categoryName}" already exists. Skipping.`);
+        if (!existingRecipeCategories.includes(categoryName.toLowerCase())) {
+            await addDoc(recipeCategoriesCollection, { name: categoryName });
+            log(`  Added recipe category: "${categoryName}"`);
         }
     }
-    console.log('Recipe category seeding complete.');
-}
-
-/**
- * Seeds recipes into the 'recipes' collection.
- * It checks for existing recipes by recipe number to prevent duplicates and links
- * them to the appropriate category.
- */
-async function seedRecipes() {
-    const recipesCollection = collection(db, 'recipes');
-    const categoriesCollection = collection(db, 'recipe-categories');
-
-    console.log('Seeding recipes...');
+    
+    // Seed Recipes
+    log('Seeding recipes...');
+    const allCategoriesSnapshot = await getDocs(recipeCategoriesCollection);
+    const categoryMap = new Map(allCategoriesSnapshot.docs.map(doc => [doc.data().name, doc.id]));
 
     for (const recipe of recipesToAdd) {
-        const recipeName = recipe.name.trim();
-        const recipeNumber = recipe.recipeNumber;
-        const categoryName = recipe.categoryName.trim();
-
-        // Check if recipe already exists by number
-        const recipeQuery = query(recipesCollection, where('recipeNumber', '==', recipeNumber));
+        const recipeQuery = query(recipesCollection, where('recipeNumber', '==', recipe.recipeNumber));
         const recipeSnapshot = await getDocs(recipeQuery);
 
         if (recipeSnapshot.empty) {
-            // Find the category to link
-            const categoryQuery = query(categoriesCollection, where('name', '==', categoryName));
-            const categorySnapshot = await getDocs(categoryQuery);
-
-            if (!categorySnapshot.empty) {
-                const categoryDoc = categorySnapshot.docs[0];
-                const categoryData = { id: categoryDoc.id, name: categoryDoc.data().name };
-
+            const categoryId = categoryMap.get(recipe.categoryName);
+            if (categoryId) {
+                const categoryData = { id: categoryId, name: recipe.categoryName };
                 const newRecipe = {
-                    recipeNumber: recipeNumber,
-                    name: recipeName,
-                    description: `A delicious recipe for ${recipeName}. Method and other details to follow.`,
+                    recipeNumber: recipe.recipeNumber,
+                    name: recipe.name,
+                    description: `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
                     category: categoryData,
                     ingredients: [],
                     courseIds: [],
                     method: [],
                     notes: []
                 };
-
-                try {
-                    await addDoc(recipesCollection, newRecipe);
-                    console.log(`Added recipe #${recipeNumber}: "${recipeName}"`);
-                } catch (error) {
-                    console.error(`Error adding recipe "${recipeName}":`, error);
-                }
+                await addDoc(recipesCollection, newRecipe);
+                log(`  Added recipe #${recipe.recipeNumber}: "${recipe.name}"`);
             } else {
-                console.log(`Category "${categoryName}" not found for recipe "${recipeName}". Skipping.`);
+                log(`  [Warning] Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
             }
-        } else {
-            console.log(`Recipe #${recipeNumber} "${recipeName}" already exists. Skipping.`);
         }
     }
-    console.log('Recipe seeding complete.');
+    log('Seeding complete.');
 }
 
-/**
- * Main function to run all seeding operations in sequence.
- */
-async function seedAll() {
-    await seedCourseTypes();
-    await seedRecipeCategories();
-    await seedRecipes();
-}
 
-seedAll().then(() => {
-    console.log('All seeding complete. You can now start the application.');
-    process.exit(0);
-}).catch(error => {
-    console.error('An error occurred during seeding:', error);
-    process.exit(1);
-});
+export async function runSeed() {
+  const stream = new ReadableStream({
+    async start(controller) {
+      const log = (message: string) => {
+        controller.enqueue(new TextEncoder().encode(message + '\n'));
+      };
+
+      try {
+        await seedData(log);
+      } catch (e: any) {
+        log(`SEEDING FAILED: ${e.message}`);
+        console.error(e);
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return stream;
+}
