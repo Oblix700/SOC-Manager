@@ -83,7 +83,6 @@ const courseManagementMenuItems = [
 const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
-    { href: '/admin/seed-database', icon: Database, label: 'Seed Database' },
     { href: '/admin/system-status', icon: ShieldCheck, label: 'System Status' },
 ]
 
