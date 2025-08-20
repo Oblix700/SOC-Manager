@@ -230,65 +230,83 @@ export function PersonnelClient({ initialPersonnel, initialRanks }: { initialPer
     return { staff, students };
   }, [personnelList]);
 
-  const renderTable = (title: string, people: Personnel[]) => (
-    <div key={title}>
-      <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">{title} <Badge variant="outline">{people.length}</Badge></h3>
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Force/Student No.</TableHead>
-              <TableHead>Full Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {people.sort((a,b) => a.surname.localeCompare(b.surname)).map((person) => (
-              <TableRow key={person.id}>
-                <TableCell>{person.forceNumber}</TableCell>
-                <TableCell className="font-medium">{`${person.rank} ${person.initials} ${person.surname}`}</TableCell>
-                <TableCell>{person.email}</TableCell>
-                <TableCell><Badge variant="secondary">{person.role}</Badge></TableCell>
-                <TableCell className="text-right">
-                  <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
-                    <Button variant="ghost" size="icon">
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </PersonnelDialog>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
-                    <Trash2 className="h-4 w-4" />
+  const renderTable = (people: Personnel[]) => (
+    <div className="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Force/Student No.</TableHead>
+            <TableHead>Full Name</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {people.sort((a,b) => a.surname.localeCompare(b.surname)).map((person) => (
+            <TableRow key={person.id}>
+              <TableCell>{person.forceNumber}</TableCell>
+              <TableCell className="font-medium">{`${person.rank} ${person.initials} ${person.surname}`}</TableCell>
+              <TableCell>{person.email}</TableCell>
+              <TableCell><Badge variant="secondary">{person.role}</Badge></TableCell>
+              <TableCell className="text-right">
+                <PersonnelDialog person={person} onSave={handleSave} ranks={rankList}>
+                  <Button variant="ghost" size="icon">
+                    <Edit className="h-4 w-4" />
                   </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                </PersonnelDialog>
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(person.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 
   return (
+    <div className="space-y-8">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Personnel & Student Management</CardTitle>
+            <CardTitle>Personnel Management</CardTitle>
             <CardDescription>
-              Manage all users in the system, including staff and students.
+              Manage all staff members, including facilitators and administrators.
             </CardDescription>
           </div>
           <PersonnelDialog onSave={handleSave} ranks={rankList}>
             <Button>
               <PlusCircle className="mr-2" />
-              Add User
+              Add Staff
             </Button>
           </PersonnelDialog>
         </CardHeader>
-        <CardContent className="space-y-8">
-            {renderTable("Personnel", staff)}
-            {renderTable("Students", students)}
+        <CardContent>
+          {renderTable(staff)}
         </CardContent>
       </Card>
+      
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Student Management</CardTitle>
+            <CardDescription>
+              Manage all students enrolled in the system.
+            </CardDescription>
+          </div>
+           <PersonnelDialog onSave={handleSave} ranks={rankList}>
+            <Button>
+              <PlusCircle className="mr-2" />
+              Add Student
+            </Button>
+          </PersonnelDialog>
+        </CardHeader>
+        <CardContent>
+          {renderTable(students)}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
