@@ -50,7 +50,7 @@ import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, In
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School, Search } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School, Search, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -59,7 +59,6 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
 
@@ -101,6 +100,20 @@ const getIngredientName = (id: string, type: 'ingredient' | 'recipe', ingredient
   }
   return recipes.find(r => r.id === id)?.name || 'Unknown Recipe';
 }
+
+async function categorizeRecipe(input: {name: string, description: string, categories: RecipeCategory[]}) {
+  const res = await fetch(`/api/ai/categorizeRecipeFlow`, {
+    method: 'POST',
+    body: JSON.stringify(input)
+  });
+  if (!res.ok) {
+    const errorBody = await res.text();
+    throw new Error(`AI categorization failed: ${errorBody}`);
+  }
+  const result = await res.json();
+  return result;
+}
+
 
 function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: IngredientCategory[] }) {
   const { toast } = useToast();
@@ -373,7 +386,10 @@ function RecipeDialog({
                           <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
                           <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                         </Select>
-                        {isCategorizing && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+                        <Button type="button" size="icon" variant="outline" onClick={handleAutoCategorize} disabled={isCategorizing}>
+                          {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin"/> : <Sparkles className="h-4 w-4" />}
+                          <span className="sr-only">Auto-categorize</span>
+                        </Button>
                     </div>
                     <FormMessage />
                   </FormItem>

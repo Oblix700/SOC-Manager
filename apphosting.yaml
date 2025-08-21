@@ -5,3 +5,91 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+backend:
+  # The location of your application's code.
+  # This is the directory that will be uploaded to App Hosting.
+  codebase:
+    # We want to deploy the entire repository.
+    # This is necessary because we have a separate function in the `functions` directory.
+    repository: .
+    # We want to ignore the default directories that are not needed for the build.
+    # We also ignore the `functions` directory because it will be deployed separately.
+    ignore:
+      - .firebase
+      - .git
+      - node_modules
+  # The command to build your application.
+  # This command is run in the root of your repository.
+  # The output of this command is stored in the `.apphosting` directory.
+  # For Next.js applications, this is the default command.
+  # We don't need to specify it.
+  # build: npm run build
+# We can also deploy server-side functions that are separate from our main application.
+# These are called "services" in App Hosting.
+# In this case, we have a Genkit flow that we want to deploy as a separate service.
+# This is useful for running background tasks or for code that has different dependencies
+# than our main application.
+services:
+  # The name of the service.
+  # This will be part of the URL that we use to call the service.
+  # For example, if our app is at `https://myapp.com`, this service will be at `https://ai-myapp.com`.
+  # If we don't specify a custom domain, it will be at `https://ai--myapp.web.app`.
+  ai:
+    # The location of the service's code.
+    # This is relative to the root of the repository.
+    codebase: functions
+    # The command to build the service.
+    # For Genkit flows, we don't need to build anything.
+    # We just need to run the `genkit start` command.
+    # The `genkit` CLI will handle the rest.
+    # We specify the port and address so that it can be reached by the App Hosting proxy.
+    run:
+      # The command to start the service.
+      # This command is run in the `functions` directory.
+      command: npm run start
+      # The environment variables to set for the service.
+      # We can use secrets from Google Secret Manager here.
+      # We can also set plain text environment variables.
+      # In this case, we need to set the `GCLOUD_PROJECT` environment variable
+      # so that Genkit knows which project to use.
+      # We can get this from the `X-Firebase-Project-Id` header that is automatically
+      # added by App Hosting.
+      # We also set the `GENKIT_ENV` to `production` so that Genkit uses the correct
+      # settings for logging and error reporting.
+      # We set `GENKIT_API_PORT` so that Genkit listens on the correct port.
+      env:
+        - variable: GCLOUD_PROJECT
+          value: ${X-Firebase-Project-Id}
+        - variable: GENKIT_ENV
+          value: production
+        - variable: GENKIT_API_PORT
+          value: ${PORT}
+# The main application that will be served by App Hosting.
+# In this case, it's our Next.js application.
+# The `id` of this service is `default`.
+# We don't need to specify it.
+# We can add redirects, rewrites, and headers here.
+# In this case, we want to rewrite all requests to `/api/ai/*` to our `ai` service.
+# This allows us to call our Genkit flow from our Next.js application
+# without having to deal with CORS or authentication.
+# For example, a request to `/api/ai/categorizeRecipeFlow` will be forwarded to our `ai` service.
+# The path will be preserved, so the `ai` service will receive a request to `/categorizeRecipeFlow`.
+headers: []
+rewrites:
+  - source: /api/ai/**
+    serviceId: ai
+# We can also add redirects.
+# For example, we could redirect `/old-path` to `/new-path`.
+# In this case, we don't have any redirects.
+redirects: []
+# We can also set custom environment variables for our Next.js application.
+# In this case, we need to set the `NEXT_PUBLIC_AI_API_URL` environment variable
+# so that our Next.js application knows where to send requests to our `ai` service.
+# The `${LOCATION}` and `${PROJECT_ID}` variables are automatically replaced
+# by App Hosting with the correct values.
+env:
+  - variable: NEXT_PUBLIC_AI_API_URL
+    value: https://ai-us-central1-1752390537963.web.app
+    availability:
+      - BUILD
+      - RUNTIME

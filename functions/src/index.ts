@@ -1,15 +1,10 @@
-
-'use server';
 /**
  * @fileOverview A recipe categorization AI agent.
  *
- * - categorizeRecipe - A function that suggests a category for a recipe.
- * - CategorizeRecipeInput - The input type for the categorizeRecipe function.
- * - CategorizeRecipeOutput - The return type for the categorizeRecipe function.
+ * This file exports a Genkit flow that suggests a category for a recipe.
+ * - `categorizeRecipeFlow` - The Genkit flow that handles the categorization.
  */
-
-import { ai } from '@/ai/genkit';
-import type { RecipeCategory } from '@/lib/types';
+import { ai } from './genkit';
 import { z } from 'zod';
 
 const CategorizeRecipeInputSchema = z.object({
@@ -20,16 +15,10 @@ const CategorizeRecipeInputSchema = z.object({
     name: z.string(),
   })).describe('The available recipe categories.'),
 });
-export type CategorizeRecipeInput = z.infer<typeof CategorizeRecipeInputSchema>;
 
 const CategorizeRecipeOutputSchema = z.object({
   categoryId: z.string().describe("The ID of the most appropriate recipe category. It must be one of the IDs from the input categories list."),
 });
-export type CategorizeRecipeOutput = z.infer<typeof CategorizeRecipeOutputSchema>;
-
-export async function categorizeRecipe(input: CategorizeRecipeInput): Promise<CategorizeRecipeOutput> {
-  return categorizeRecipeFlow(input);
-}
 
 const prompt = ai.definePrompt({
   name: 'categorizeRecipePrompt',
@@ -50,7 +39,7 @@ Based on the information, determine the single best category for this recipe and
 `,
 });
 
-const categorizeRecipeFlow = ai.defineFlow(
+export const categorizeRecipeFlow = ai.defineFlow(
   {
     name: 'categorizeRecipeFlow',
     inputSchema: CategorizeRecipeInputSchema,
