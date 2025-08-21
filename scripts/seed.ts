@@ -255,7 +255,6 @@ const recipesToAdd = [
     { "recipeNumber": 240, "name": "Roasted Butternut Squash Soup", "categoryName": "Stocks, Sauces and Soups", "courseName": "Kitchen Hand Course" }
 ];
 
-
 async function seedDatabase() {
     console.log('Starting database seed process...');
 
@@ -345,5 +344,3 @@ seedDatabase().catch(e => {
   console.error("Seeding failed:", e);
   process.exit(1);
 });
-
-    
