@@ -21,6 +21,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    // Exclude the scripts directory from webpack's file watching
+    config.watchOptions = {
+      ...config.watchOptions,
+      ignored: [
+        ...(config.watchOptions.ignored as string[] || []),
+        '**/scripts/**',
+      ],
+    };
+    return config;
+  },
 };
 
 export default nextConfig;
