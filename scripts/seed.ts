@@ -8,7 +8,7 @@ async function seedDatabase() {
     console.log('Starting database seed process...');
 
     // Read data from JSON file
-    const filePath = path.join(process.cwd(), 'scripts', 'seed-data.json');
+    const filePath = path.join(process.cwd(), 'seed-data.json');
     const jsonData = await fs.readFile(filePath, 'utf-8');
     const { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } = JSON.parse(jsonData);
 
