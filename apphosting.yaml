@@ -1,10 +1,15 @@
 # Settings to manage and configure a Firebase App Hosting backend.
 # https://firebase.google.com/docs/app-hosting/configure
 
-runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
-  maxInstances: 1
+# A list of services that make up the backend.
+services:
+  # A service for our Next.js application.
+  - id: default
+    # The directory that contains the source code of the service.
+    dir: .
+  # A service for our AI function.
+  - id: ai
+    dir: ai-service
 # We can set environment variables for our Next.js application.
 # The `${LOCATION}` and `${PROJECT_ID}` variables are automatically replaced
 # by App Hosting with the correct values.
@@ -14,3 +19,12 @@ env:
     availability:
       - BUILD
       - RUNTIME
+# Rewrites are used to direct incoming requests to the correct service.
+# We're redirecting any request to /api/ai... to our "ai" service.
+rewrites:
+  - source: /api/ai/**
+    serviceId: ai
+runConfig:
+  # Increase this value if you'd like to automatically spin up
+  # more instances in response to increased traffic.
+  maxInstances: 1

@@ -1,6 +1,9 @@
-import {NextRequest, NextResponse} from 'next/server';
-import {genkit, z} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
+const express = require('express');
+const {genkit, z} = require('genkit');
+const {googleAI} = require('@genkit-ai/googleai');
+
+const app = express();
+app.use(express.json());
 
 const ai = genkit({
   plugins: [googleAI()],
@@ -55,12 +58,21 @@ const categorizeRecipeFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output;
   }
 );
 
-export async function POST(req: NextRequest) {
-  const input = await req.json();
-  const result = await categorizeRecipeFlow(input);
-  return NextResponse.json(result);
-}
+app.post('/api/ai/categorizeRecipeFlow', async (req, res) => {
+  try {
+    const result = await categorizeRecipeFlow(req.body);
+    res.json(result);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Failed to process AI request' });
+  }
+});
+
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+  console.log(`AI service listening on port ${port}`);
+});
