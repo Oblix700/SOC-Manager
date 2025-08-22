@@ -27,6 +27,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
 import { ChefHat, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { Separator } from '@/components/ui/separator';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address.'),
@@ -36,7 +37,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, continueAsGuest } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -65,6 +66,11 @@ export default function LoginPage() {
       });
       setIsLoading(false);
     }
+  };
+
+  const handleGuestLogin = () => {
+    continueAsGuest();
+    router.push('/');
   };
 
   return (
@@ -107,11 +113,17 @@ export default function LoginPage() {
                 )}
               />
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col gap-4">
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
+               <div className="relative w-full">
+                  <Separator />
+                  <span className="absolute left-1/2 -translate-x-1/2 -top-2.5 bg-background px-2 text-xs text-muted-foreground">OR</span>
+               </div>
+                <Button type="button" variant="secondary" className="w-full" onClick={() => toast({ title: "Coming Soon", description: "The registration feature is not yet available."})}>Register</Button>
+                <Button type="button" variant="outline" className="w-full" onClick={handleGuestLogin}>Continue as Guest</Button>
             </CardFooter>
           </form>
         </Form>

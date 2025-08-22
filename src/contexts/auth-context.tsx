@@ -14,6 +14,7 @@ interface AuthContextType {
   ranks: Rank[];
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  continueAsGuest: () => void;
   logout: () => Promise<void>;
 }
 
@@ -29,6 +30,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const unsubscribe = onAuthUserChanged(async (authUser, userClaims) => {
+        // If we have a guest session, don't process the Firebase auth state
+        if (sessionStorage.getItem('isGuest') === 'true') {
+            setLoading(false);
+            return;
+        }
+
         if (authUser) {
             try {
                 // Fetch all personnel and ranks once
@@ -60,11 +67,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
     });
 
+    // Check for guest session on initial load
+    if (sessionStorage.getItem('isGuest') === 'true') {
+        continueAsGuest();
+    }
+
+
     return () => unsubscribe();
   }, []);
 
   React.useEffect(() => {
-    if (!loading && !user && pathname !== '/login') {
+    const isGuest = sessionStorage.getItem('isGuest') === 'true';
+    if (!loading && !user && !isGuest && pathname !== '/login') {
       router.push('/login');
     }
   }, [loading, user, pathname, router]);
@@ -74,15 +88,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signIn(email, password);
     // The onAuthUserChanged listener will handle setting user state
   };
+  
+  const continueAsGuest = () => {
+    const guestUser: AuthUser = { uid: 'guest', email: 'guest@example.com', displayName: 'Guest User' };
+    const guestPersonnel: Personnel = {
+      id: 'guest',
+      forceNumber: '0000',
+      rank: 'Guest',
+      initials: 'G',
+      surname: 'User',
+      email: 'guest@example.com',
+      role: 'Student',
+    };
+    setUser(guestUser);
+    setPersonnel(guestPersonnel);
+    sessionStorage.setItem('isGuest', 'true');
+    setLoading(false);
+  };
+
 
   const logout = async () => {
-    await signOut();
+    if (sessionStorage.getItem('isGuest') === 'true') {
+        sessionStorage.removeItem('isGuest');
+    } else {
+        await signOut();
+    }
     setUser(null);
     setPersonnel(null);
     router.push('/login');
   };
 
-  const value = { user, personnel, ranks, loading, login, logout };
+  const value = { user, personnel, ranks, loading, login, continueAsGuest, logout };
   
   if (loading && pathname !== '/login') {
       return (
@@ -92,11 +128,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       )
   }
   
-  if (!user && pathname !== '/login') {
+  const isGuest = sessionStorage.getItem('isGuest') === 'true';
+  if (!user && !isGuest && pathname !== '/login') {
       return null;
   }
   
-  if (user && pathname === '/login') {
+  if ((user || isGuest) && pathname === '/login') {
       router.push('/');
       return null;
   }
