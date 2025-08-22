@@ -45,11 +45,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addCourse, updateCourse, deleteCourse } from '@/lib/firebase/courses';
+import { getEnrollments } from '@/lib/firebase/personnel';
 import type { Course, Personnel, Enrollment, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Edit, Trash2, Users } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Users, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
@@ -271,11 +272,25 @@ function CourseDialog({
   );
 }
 
-function ViewStudentsDialog({ course, students, enrollments, children }: { course: Course, students: Personnel[], enrollments: Enrollment[], children: React.ReactNode }) {
+function ViewStudentsDialog({ course, students, children }: { course: Course, students: Personnel[], children: React.ReactNode }) {
     const [isOpen, setIsOpen] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [enrollments, setEnrollments] = React.useState<Enrollment[]>([]);
+    
+    React.useEffect(() => {
+        if (isOpen) {
+            const fetchEnrollments = async () => {
+                setIsLoading(true);
+                const allEnrollments = await getEnrollments();
+                const courseEnrollments = allEnrollments.filter(e => e.courseId === course.id);
+                setEnrollments(courseEnrollments);
+                setIsLoading(false);
+            };
+            fetchEnrollments();
+        }
+    }, [isOpen, course.id]);
 
-    const courseEnrollments = enrollments.filter(e => e.courseId === course.id);
-    const courseStudents = courseEnrollments.map(e => {
+    const courseStudents = enrollments.map(e => {
         const student = students.find(s => s.id === e.studentId);
         return {
             id: student?.id,
@@ -296,36 +311,42 @@ function ViewStudentsDialog({ course, students, enrollments, children }: { cours
                     </DialogDescription>
                 </DialogHeader>
                 <div className="max-h-[60vh] overflow-y-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Course #</TableHead>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Results</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {courseStudents.length > 0 ? courseStudents.map(student => (
-                                <TableRow key={student.id}>
-                                    <TableCell>{student.studentCourseNumber}</TableCell>
-                                    <TableCell>{student.name}</TableCell>
-                                    <TableCell>
-                                        <div className="flex flex-col gap-1">
-                                            {student.results?.length > 0 ? student.results?.map((r, i) => (
-                                                <Badge key={i} variant="outline" className="w-fit">
-                                                    {r.examName}: <span className="font-semibold ml-1">{r.score}%</span>
-                                                </Badge>
-                                            )) : <span className="text-muted-foreground text-xs">No results recorded</span>}
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            )) : (
+                    {isLoading ? (
+                        <div className="flex justify-center items-center h-24">
+                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                    ) : (
+                        <Table>
+                            <TableHeader>
                                 <TableRow>
-                                    <TableCell colSpan={3} className="text-center h-24">No students enrolled in this course.</TableCell>
+                                    <TableHead>Course #</TableHead>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Results</TableHead>
                                 </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {courseStudents.length > 0 ? courseStudents.map(student => (
+                                    <TableRow key={student.id}>
+                                        <TableCell>{student.studentCourseNumber}</TableCell>
+                                        <TableCell>{student.name}</TableCell>
+                                        <TableCell>
+                                            <div className="flex flex-col gap-1">
+                                                {student.results?.length > 0 ? student.results?.map((r, i) => (
+                                                    <Badge key={i} variant="outline" className="w-fit">
+                                                        {r.examName}: <span className="font-semibold ml-1">{r.score}%</span>
+                                                    </Badge>
+                                                )) : <span className="text-muted-foreground text-xs">No results recorded</span>}
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center h-24">No students enrolled in this course.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    )}
                 </div>
                  <DialogFooter>
                     <DialogClose asChild>
@@ -341,14 +362,12 @@ interface CoursesClientProps {
   initialCourses: Course[];
   initialPersonnel: Personnel[];
   initialCourseTypes: CourseType[];
-  initialEnrollments: Enrollment[];
 }
 
-export function CoursesClient({ initialCourses, initialPersonnel, initialCourseTypes, initialEnrollments }: CoursesClientProps) {
+export function CoursesClient({ initialCourses, initialPersonnel, initialCourseTypes }: CoursesClientProps) {
   const { toast } = useToast();
   const [courseList, setCourseList] = React.useState<Course[]>(initialCourses);
   const [personnelList, setPersonnelList] = React.useState<Personnel[]>(initialPersonnel);
-  const [enrollmentList, setEnrollmentList] = React.useState<Enrollment[]>(initialEnrollments);
   const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(initialCourseTypes);
   
   const handleSave = (savedCourse: Course) => {
@@ -421,7 +440,7 @@ export function CoursesClient({ initialCourses, initialPersonnel, initialCourseT
                         {getPersonnelName(course.programManagerId, personnelList)}
                     </TableCell>
                     <TableCell>
-                        <ViewStudentsDialog course={course} students={students} enrollments={enrollmentList}>
+                        <ViewStudentsDialog course={course} students={students}>
                             <Button variant="outline" size="sm">
                                 <Users className="mr-2 h-4 w-4" />
                                 View {course.enrollmentIds?.length || 0}
