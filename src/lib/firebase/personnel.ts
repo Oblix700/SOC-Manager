@@ -8,9 +8,12 @@ import {
   deleteDoc,
   query,
   orderBy,
+  where,
+  limit,
 } from 'firebase/firestore';
-import { db } from './firebase';
+import { db, auth } from './firebase';
 import type { Enrollment, Personnel, Rank } from '../types';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const personnelCollection = collection(db, 'personnel');
 const enrollmentsCollection = collection(db, 'enrollments');
@@ -36,16 +39,44 @@ export async function getEnrollments(): Promise<Enrollment[]> {
 
 
 export async function addPersonnel(person: Omit<Personnel, 'id'>): Promise<Personnel> {
-  const docRef = await addDoc(personnelCollection, person);
-  return { id: docRef.id, ...person };
+  // Check if email already exists in Firestore
+  const q = query(personnelCollection, where("email", "==", person.email), limit(1));
+  const existing = await getDocs(q);
+  if (!existing.empty) {
+    throw new Error("A personnel with this email address already exists.");
+  }
+  
+  if (!person.password) {
+    throw new Error("A password is required to create a new user.");
+  }
+
+  // Create user in Firebase Auth
+  const userCredential = await createUserWithEmailAndPassword(auth, person.email, person.password);
+  const user = userCredential.user;
+  
+  await updateProfile(user, {
+      displayName: `${person.rank} ${person.initials} ${person.surname}`
+  });
+
+  // Now, save the personnel data to Firestore, but without the password
+  const { password, ...personnelData } = person;
+  const docRef = await addDoc(personnelCollection, personnelData);
+  
+  return { id: docRef.id, ...personnelData };
 }
 
 export async function updatePersonnel(id: string, person: Partial<Personnel>): Promise<void> {
   const personDoc = doc(db, 'personnel', id);
-  await updateDoc(personDoc, person);
+  // Never update the password in Firestore
+  const { password, ...updateData } = person;
+  await updateDoc(personDoc, updateData);
+  // Note: Updating email/password in Firebase Auth would require a separate, more complex flow.
 }
 
 export async function deletePersonnel(id: string): Promise<void> {
   const personDoc = doc(db, 'personnel', id);
+  // Note: This only deletes the Firestore record. For a full implementation,
+  // you would also need to delete the user from Firebase Authentication,
+  // which is a privileged operation typically handled by a backend function.
   await deleteDoc(personDoc);
 }

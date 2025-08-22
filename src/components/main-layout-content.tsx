@@ -26,6 +26,7 @@ import {
   CloudCog,
   ShieldCheck,
   Database,
+  LogIn,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -45,6 +46,7 @@ import { Header } from '@/components/header';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import { FirebaseStatus } from '@/components/firebase-status';
+import { useAuth } from '@/contexts/auth-context';
 
 const mainMenuItems = [
   { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -89,6 +91,11 @@ const adminMenuItems = [
 export function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state } = useSidebar();
+  const { user } = useAuth();
+  
+  if (pathname === '/login') {
+    return <>{children}</>;
+  }
 
   const isRecipeAdminActive = recipeAdminMenuItems.some(item => pathname.startsWith(item.href));
   const isPurchasingActive = purchasingMenuItems.some(item => pathname.startsWith(item.href));

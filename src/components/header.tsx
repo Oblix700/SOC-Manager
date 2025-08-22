@@ -1,4 +1,7 @@
-import { Home, PanelLeft, Search } from 'lucide-react';
+
+"use client";
+
+import { Home, PanelLeft, Search, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import {
   Breadcrumb,
@@ -21,13 +24,18 @@ import { Input } from '@/components/ui/input';
 import { useSidebar } from '@/components/ui/sidebar';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { useAuth } from '@/contexts/auth-context';
+import { Badge } from './ui/badge';
 
 
 export function Header() {
   const { toggleSidebar } = useSidebar();
+  const { personnel, logout } = useAuth();
+  
+  const userInitials = personnel ? `${personnel.initials}${personnel.surname.charAt(0)}` : 'U';
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
       <Button
         size="icon"
         variant="outline"
@@ -48,11 +56,15 @@ export function Header() {
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
-            <Avatar>
-              <AvatarImage src="https://placehold.co/32x32.png" alt="User avatar"/>
-              <AvatarFallback>CI</AvatarFallback>
+          <Button variant="outline" className="flex items-center gap-3 h-12 px-3">
+             <Avatar className="h-9 w-9">
+              <AvatarImage src={`https://placehold.co/36x36.png?text=${userInitials}`} alt="User avatar" data-ai-hint="user avatar"/>
+              <AvatarFallback>{userInitials}</AvatarFallback>
             </Avatar>
+            <div className="hidden md:flex flex-col items-start">
+              <span className="text-sm font-medium">{personnel ? `${personnel.rank} ${personnel.initials} ${personnel.surname}` : 'Loading...'}</span>
+              <Badge variant="secondary" className="text-xs -ml-0.5">{personnel?.role}</Badge>
+            </div>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -61,7 +73,10 @@ export function Header() {
           <DropdownMenuItem>Settings</DropdownMenuItem>
           <DropdownMenuItem>Support</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Logout</DropdownMenuItem>
+          <DropdownMenuItem onClick={logout} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Logout</span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
