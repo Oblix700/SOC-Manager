@@ -64,7 +64,7 @@ const handleFirebaseError = (e: any) => {
                  if (e.message) errorMessage = e.message;
                  break;
         }
-    } else if (e.message.includes('Failed to fetch')) {
+    } else if (e.message?.includes('Failed to fetch')) {
         errorMessage = "Network error or invalid project ID.";
     } else if (!firebaseConfig.projectId) {
         errorMessage = "Firebase config is not set. Check your .env file.";
@@ -77,7 +77,7 @@ export async function signIn(email: string, password: string): Promise<AuthUser>
     try {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         const { uid, displayName } = userCredential.user;
-        return { uid, email, displayName };
+        return { uid, email: userCredential.user.email, displayName };
     } catch (e) {
         const { error } = handleFirebaseError(e);
         throw new Error(error);
@@ -135,7 +135,7 @@ export async function readTestDocument() {
 
 export async function checkFirebaseConnection() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    return { success: false, error: 'Firebase config is not set in .env.local file.', data: null };
+    return { success: false, error: 'Firebase config is not set in .env file.', data: null };
   }
   return readTestDocument();
 }
