@@ -27,7 +27,7 @@ export async function getPersonnel(): Promise<Personnel[]> {
 }
 
 export async function getRanks(): Promise<Rank[]> {
-    const q = query(ranksCollection, orderBy('name'));
+    const q = query(ranksCollection, orderBy('order'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
 }
