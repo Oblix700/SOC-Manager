@@ -9,13 +9,17 @@ export interface RecipeIngredient {
   uom: UOM | (string & {});
 }
 
+export interface TextIngredient {
+    text: string;
+}
+
 export interface Recipe {
   id: string;
   recipeNumber: number;
   name: string;
   description: string;
   category: RecipeCategory;
-  ingredients: RecipeIngredient[];
+  ingredients: RecipeIngredient[] | TextIngredient[];
   courseIds: string[];
   method?: string[];
   notes?: string[];
@@ -126,3 +130,5 @@ export interface ScheduledRecipe {
   date: string; // "yyyy-MM-dd"
   recipeIds: string[];
 }
+
+    

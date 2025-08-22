@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, ChefHat, Leaf, NotebookText, Star } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import type { Recipe, IngredientAdmin } from '@/lib/types';
+import type { Recipe, IngredientAdmin, RecipeIngredient, TextIngredient } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -31,6 +31,15 @@ interface RecipeDetailClientProps {
   allIngredients: IngredientAdmin[];
   allRecipes: Recipe[];
 }
+
+function isRecipeIngredient(ingredient: any): ingredient is RecipeIngredient {
+    return ingredient && typeof ingredient.id === 'string' && typeof ingredient.type === 'string';
+}
+
+function isTextIngredient(ingredient: any): ingredient is TextIngredient {
+    return ingredient && typeof ingredient.text === 'string';
+}
+
 
 export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: RecipeDetailClientProps) {
   
@@ -84,21 +93,33 @@ export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: Recip
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {recipe.ingredients.map((ingredient, index) => (
-                        <TableRow key={index}>
-                        <TableCell>
-                            <Badge variant={ingredient.type === 'recipe' ? 'default' : 'secondary'} className="gap-1">
-                            {ingredient.type === 'recipe' ? <ChefHat className="h-3.5 w-3.5"/> : <Leaf className="h-3.5 w-3.5" />}
-                            {ingredient.type.charAt(0).toUpperCase() + ingredient.type.slice(1)}
-                            </Badge>
-                        </TableCell>
-                        <TableCell className="font-medium">
-                            {getIngredientName(ingredient.id, ingredient.type) || 'Unknown'}
-                        </TableCell>
-                        <TableCell>{ingredient.quantity}</TableCell>
-                        <TableCell>{ingredient.uom}</TableCell>
-                        </TableRow>
-                    ))}
+                    {recipe.ingredients.map((ingredient, index) => {
+                       if (isTextIngredient(ingredient)) {
+                           return (
+                               <TableRow key={index}>
+                                   <TableCell colSpan={4}>{ingredient.text}</TableCell>
+                               </TableRow>
+                           );
+                       }
+                       if (isRecipeIngredient(ingredient)) {
+                           return (
+                                <TableRow key={index}>
+                                <TableCell>
+                                    <Badge variant={ingredient.type === 'recipe' ? 'default' : 'secondary'} className="gap-1">
+                                    {ingredient.type === 'recipe' ? <ChefHat className="h-3.5 w-3.5"/> : <Leaf className="h-3.5 w-3.5" />}
+                                    {ingredient.type.charAt(0).toUpperCase() + ingredient.type.slice(1)}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="font-medium">
+                                    {getIngredientName(ingredient.id, ingredient.type) || 'Unknown'}
+                                </TableCell>
+                                <TableCell>{ingredient.quantity}</TableCell>
+                                <TableCell>{ingredient.uom}</TableCell>
+                                </TableRow>
+                           );
+                       }
+                       return null;
+                    })}
                     </TableBody>
                 </Table>
             </div>
@@ -144,3 +165,5 @@ export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: Recip
     </div>
   );
 }
+
+    
