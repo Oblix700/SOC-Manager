@@ -17,9 +17,9 @@ export async function getDashboardData() {
     return { recipes, lowStockItems };
 }
 
-export async function getRecipePageData(recipeId: string) {
+export async function getRecipePageData(id: string) {
     const [recipe, allIngredients, allRecipes] = await Promise.all([
-        getRecipes().then(all => all.find(r => r.id === recipeId) || null),
+        getRecipes().then(all => all.find(r => r.id === id) || null),
         getIngredients(),
         getRecipes()
     ]);
