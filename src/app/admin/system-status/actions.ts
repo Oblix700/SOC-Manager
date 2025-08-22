@@ -3,8 +3,6 @@
 
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
-import { ai } from '@/ai/genkit';
-import { generate } from 'genkit';
 
 export interface CheckResult {
   success: boolean;
@@ -56,29 +54,45 @@ const checkFirestoreRead = async (): Promise<CheckResult> => {
     }
 };
 
-const checkAiModel = async (): Promise<CheckResult> => {
+const checkAiService = async (): Promise<CheckResult> => {
+    const aiApiUrl = process.env.NEXT_PUBLIC_AI_API_URL;
+    if (!aiApiUrl) {
+        return { success: false, message: "The NEXT_PUBLIC_AI_API_URL environment variable is not set. Cannot test the AI service." };
+    }
+    const testEndpoint = `${aiApiUrl}/api/ai/categorizeRecipeFlow`;
+    
     try {
-        const { text } = await generate({
-            model: ai.model,
-            prompt: 'Is the API working? Respond with only the word "Yes".',
-            config: {
-                temperature: 0,
-            }
+        const response = await fetch(testEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: "Test Recipe",
+                description: "A test to check AI connectivity.",
+                categories: [{id: "1", name: "Test Category"}]
+            }),
         });
-        if (text.trim().toLowerCase() === 'yes') {
-            return { success: true, message: 'Successfully received a valid response from the AI model.' };
+
+        if (response.ok) {
+            const result = await response.json();
+             if (result && result.categoryId) {
+                return { success: true, message: 'Successfully received a valid response from the AI service endpoint.' };
+             }
+             return { success: false, message: `Received an unexpected but successful response from the AI service: ${JSON.stringify(result)}` };
+        } else {
+            const errorBody = await response.text();
+            return { success: false, message: `AI service returned an error. Status: ${response.status}. Body: ${errorBody}` };
         }
-        return { success: false, message: `Received an unexpected response from the AI model: ${text}` };
     } catch (e: any) {
-        return { success: false, message: `Failed to communicate with the AI model. Reason: ${e.message}` };
+        return { success: false, message: `Failed to communicate with the AI service endpoint at ${testEndpoint}. Reason: ${e.message}` };
     }
 };
+
 
 const checkFunctions: Record<string, () => Promise<CheckResult>> = {
   firebaseConfig: checkFirebaseConfig,
   firestoreWrite: checkFirestoreWrite,
   firestoreRead: checkFirestoreRead,
-  aiModel: checkAiModel,
+  aiModel: checkAiService,
 };
 
 export type CheckId = keyof typeof checkFunctions;
