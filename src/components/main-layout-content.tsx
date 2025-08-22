@@ -23,10 +23,7 @@ import {
   ShoppingCart,
   Archive,
   BookType,
-  CloudCog,
   ShieldCheck,
-  Database,
-  LogIn,
 } from 'lucide-react';
 import {
   Sidebar,
