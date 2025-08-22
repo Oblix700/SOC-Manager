@@ -61,6 +61,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -553,24 +554,36 @@ export function RecipesClient({
   initialIngredientCategoryList
 }: RecipesClientProps) {
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [categoryFilter, setCategoryFilter] = React.useState('all');
-  const [courseFilter, setCourseFilter] = React.useState('all');
+  
+  const categoryFilter = searchParams.get('category') || 'all';
+  const courseFilter = searchParams.get('course') || 'all';
+
+  React.useEffect(() => {
+    setRecipeList(initialRecipes);
+  }, [initialRecipes]);
+
+  const handleFilterChange = (key: 'category' | 'course', value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (value === 'all') {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+    router.push(`/recipes?${params.toString()}`);
+  };
 
   const filteredRecipes = React.useMemo(() => {
     return recipeList
       .filter(recipe =>
         recipe.name.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-      .filter(recipe =>
-        categoryFilter === 'all' || recipe.category.id === categoryFilter
-      )
-      .filter(recipe =>
-        courseFilter === 'all' || (recipe.courseIds && recipe.courseIds.includes(courseFilter))
       );
-  }, [recipeList, searchTerm, categoryFilter, courseFilter]);
+  }, [recipeList, searchTerm]);
 
   const handleSave = (savedRecipe: Recipe) => {
     setRecipeList(prevList => {
@@ -649,7 +662,7 @@ export function RecipesClient({
                     onChange={e => setSearchTerm(e.target.value)}
                 />
                 </div>
-                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <Select value={categoryFilter} onValueChange={(value) => handleFilterChange('category', value)}>
                     <SelectTrigger className="sm:w-[240px]">
                         <SelectValue placeholder="Filter by category" />
                     </SelectTrigger>
@@ -660,7 +673,7 @@ export function RecipesClient({
                         ))}
                     </SelectContent>
                 </Select>
-                 <Select value={courseFilter} onValueChange={setCourseFilter}>
+                 <Select value={courseFilter} onValueChange={(value) => handleFilterChange('course', value)}>
                     <SelectTrigger className="sm:w-[240px]">
                         <SelectValue placeholder="Filter by course" />
                     </SelectTrigger>

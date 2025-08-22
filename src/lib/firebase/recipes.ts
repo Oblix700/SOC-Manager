@@ -9,16 +9,26 @@ import {
   deleteDoc,
   query,
   orderBy,
+  where,
   writeBatch,
   getDocFromServer,
+  QueryConstraint,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Recipe, RecipeIngredient } from '../types';
 
 const recipesCollection = collection(db, 'recipes');
 
-export async function getRecipes(): Promise<Recipe[]> {
-    const q = query(recipesCollection, orderBy('name'));
+export async function getRecipes(filters?: { categoryId?: string; courseId?: string }): Promise<Recipe[]> {
+    const constraints: QueryConstraint[] = [orderBy('name')];
+    if (filters?.categoryId && filters.categoryId !== 'all') {
+        constraints.push(where('category.id', '==', filters.categoryId));
+    }
+    if (filters?.courseId && filters.courseId !== 'all') {
+        constraints.push(where('courseIds', 'array-contains', filters.courseId));
+    }
+
+    const q = query(recipesCollection, ...constraints);
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Recipe));
 }
