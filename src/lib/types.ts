@@ -64,8 +64,6 @@ export interface Personnel {
     email: string;
     password?: string;
     role: PersonnelRole;
-    // When role is 'Student', this will contain their enrollments
-    enrollmentIds?: string[]; 
 }
 
 export interface ExamResult {
