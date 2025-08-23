@@ -1,8 +1,11 @@
+
 const express = require('express');
 const {genkit, z} = require('genkit');
 const {googleAI} = require('@genkit-ai/googleai');
+const cors = require('cors');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 const ai = genkit({
