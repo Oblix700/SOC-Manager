@@ -141,12 +141,17 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
   const { toast } = useToast();
 
   const handleSave = (savedRank: Rank) => {
-    const isEditing = rankList.some(r => r.id === savedRank.id);
-    if (isEditing) {
-      setRankList(rankList.map(r => (r.id === savedRank.id ? savedRank : r)));
-    } else {
-      setRankList([...rankList, savedRank]);
-    }
+    setRankList(currentList => {
+        const isEditing = currentList.some(r => r.id === savedRank.id);
+        let newList;
+        if (isEditing) {
+            newList = currentList.map(r => (r.id === savedRank.id ? savedRank : r));
+        } else {
+            newList = [...currentList, savedRank];
+        }
+        newList.sort((a,b) => a.order - b.order);
+        return newList;
+    });
   }
   
   const reorderRanks = async (list: Rank[]) => {
@@ -216,7 +221,7 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order</TableHead>
+                <TableHead className="w-[120px]">Order</TableHead>
                 <TableHead>Rank Name</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -224,7 +229,7 @@ export function RanksClient({ initialRanks }: { initialRanks: Rank[] }) {
             <TableBody>
               {rankList.map((rank, index) => (
                 <TableRow key={rank.id}>
-                   <TableCell className="w-[120px]">
+                   <TableCell>
                       <div className="flex items-center gap-2">
                         <Button
                             variant="ghost"

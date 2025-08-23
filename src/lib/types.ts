@@ -99,6 +99,7 @@ export interface CourseType {
     id: string;
     name: string;
     description: string;
+    order: number;
 }
 
 export interface Course {
