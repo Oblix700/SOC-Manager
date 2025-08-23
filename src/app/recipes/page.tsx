@@ -6,12 +6,12 @@ import { getRecipes } from '@/lib/firebase/recipes';
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: { [key:string]: string | string[] | undefined };
 }) {
   const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
   const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
 
-  const { 
+  const {
     masterIngredients,
     courseList,
     recipeCategoryList,
@@ -19,6 +19,7 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
+  // The recipes are now fetched based on the search params passed to the function.
   const recipes = await getRecipes({ categoryId, courseId });
 
   return (
@@ -29,6 +30,8 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
+        // Pass the searchParams to the client for it to determine the initial filter state
+        searchParams={searchParams}
       />
   );
 }

@@ -543,6 +543,7 @@ interface RecipesClientProps {
   initialRecipeCategoryList: RecipeCategory[];
   initialUomList: UnitOfMeasure[];
   initialIngredientCategoryList: IngredientCategory[];
+  searchParams: { [key: string]: string | string[] | undefined };
 }
 
 export function RecipesClient({
@@ -551,25 +552,26 @@ export function RecipesClient({
   initialCourseList,
   initialRecipeCategoryList,
   initialUomList,
-  initialIngredientCategoryList
+  initialIngredientCategoryList,
+  searchParams,
 }: RecipesClientProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const currentSearchParams = useSearchParams();
 
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
   
-  const categoryFilter = searchParams.get('category') || 'all';
-  const courseFilter = searchParams.get('course') || 'all';
+  const categoryFilter = searchParams.category || 'all';
+  const courseFilter = searchParams.course || 'all';
 
   React.useEffect(() => {
     setRecipeList(initialRecipes);
   }, [initialRecipes]);
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(currentSearchParams.toString());
     if (value === 'all') {
       params.delete(key);
     } else {
