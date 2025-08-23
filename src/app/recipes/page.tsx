@@ -30,8 +30,9 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        // Pass the searchParams to the client for it to determine the initial filter state
-        searchParams={searchParams}
+        categoryFilter={categoryId || 'all'}
+        courseFilter={courseId || 'all'}
       />
   );
 }
+
