@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/accordion";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 const checklistItems = {
     "Course and Student Management": [
@@ -29,12 +30,12 @@ const checklistItems = {
         { id: "cs-7", label: "Record Exam Results (up to 20 per course)", checked: true },
         { id: "cs-8", label: "Support various assessment types (Written, Practical, etc.)", checked: true },
         { id: "cs-9", label: "Support exam rewrites", checked: false },
-        { id_:"cs-10", label: "Calculate and store exam score, max score, and percentage", checked: true },
+        { id: "cs-10", label: "Calculate and store exam score, max score, and percentage", checked: true },
         { id: "cs-11", label: "Manage Personnel Records (CRUD)", checked: true },
     ],
     "Recipe and Stock Management": [
         { id: "rs-1", label: "Link Recipes to Courses", checked: true },
-        { id:- "rs-2", label: "Recipe includes Category and Ingredients", checked: true },
+        { id: "rs-2", label: "Recipe includes Category and Ingredients", checked: true },
         { id: "rs-3", label: "Generate Shopping List from Selected Recipes", checked: true },
         { id: "rs-4", label: "Select/Deselect Recipes for Shopping List", checked: true },
         { id: "rs-5", label: "Calculate ingredient quantities based on recipes and packaging", checked: true },
