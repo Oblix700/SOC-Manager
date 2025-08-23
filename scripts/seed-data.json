@@ -5,6 +5,38 @@
     { "name": "Chef Course", "description": "Advanced culinary training for aspiring chefs." },
     { "name": "Cook Course", "description": "Intermediate culinary training for cooks." }
   ],
+  "assessmentsToAdd": [
+      { "courseName": "Chef Course", "name": "Kitchen Safety Theory", "type": "Written", "maxScore": 50 },
+      { "courseName": "Chef Course", "name": "Knife Skills Practical", "type": "Practical", "maxScore": 100 },
+      { "courseName": "Chef Course", "name": "Clean Station Task", "type": "Formative", "maxScore": 10 },
+      { "courseName": "Chef Course", "name": "Pasta Making Practical", "type": "Practical", "maxScore": 100 },
+      { "courseName": "Chef Course", "name": "Ingredient ID Task", "type": "Formative", "maxScore": 25 },
+      { "courseName": "Chef Course", "name": "Culinary Terms Theory", "type": "Written", "maxScore": 50 },
+      { "courseName": "Chef Course", "name": "Bread Baking Practical", "type": "Practical", "maxScore": 100 },
+      { "courseName": "Chef Course", "name": "Group Challenge Task", "type": "Summative", "maxScore": 150 },
+      { "courseName": "Chef Course", "name": "Plating Portfolio Upload", "type": "Portfolio of Evidence", "maxScore": 30 },
+      { "courseName": "Chef Course", "name": "Final Meal Practical Assessment", "type": "Summative", "maxScore": 200 },
+      { "courseName": "Cook Course", "name": "Kitchen Safety Theory", "type": "Written", "maxScore": 50 },
+      { "courseName": "Cook Course", "name": "Basic Knife Skills", "type": "Practical", "maxScore": 50 },
+      { "courseName": "Cook Course", "name": "Clean Station Task", "type": "Formative", "maxScore": 10 },
+      { "courseName": "Cook Course", "name": "Sauce Making Practical", "type": "Practical", "maxScore": 75 },
+      { "courseName": "Cook Course", "name": "Vegetable Prep Task", "type": "Formative", "maxScore": 20 },
+      { "courseName": "Cook Course", "name": "Cooking Methods Theory", "type": "Written", "maxScore": 50 },
+      { "courseName": "Cook Course", "name": "Roasting Practical", "type": "Practical", "maxScore": 80 },
+      { "courseName": "Cook Course", "name": "Menu Planning Task", "type": "Summative", "maxScore": 100 },
+      { "courseName": "Cook Course", "name": "Food Costing Portfolio", "type": "Portfolio of Evidence", "maxScore": 40 },
+      { "courseName": "Cook Course", "name": "Final Dish Practical", "type": "Summative", "maxScore": 150 },
+      { "courseName": "Kitchen Hand Course", "name": "Hygiene & Safety Quiz", "type": "Written", "maxScore": 20 },
+      { "courseName": "Kitchen Hand Course", "name": "Basic Equipment Use", "type": "Practical", "maxScore": 30 },
+      { "courseName": "Kitchen Hand Course", "name": "Washing Up Task", "type": "Formative", "maxScore": 10 },
+      { "courseName": "Kitchen Hand Course", "name": "Vegetable Peeling Practical", "type": "Practical", "maxScore": 25 },
+      { "courseName": "Kitchen Hand Course", "name": "Stock Rotation Task", "type": "Formative", "maxScore": 15 },
+      { "courseName": "Kitchen Hand Course", "name": "Allergen Awareness Quiz", "type": "Written", "maxScore": 20 },
+      { "courseName": "Kitchen Hand Course", "name": "Making a Sandwich Practical", "type": "Practical", "maxScore": 30 },
+      { "courseName": "Kitchen Hand Course", "name": "Teamwork Evaluation", "type": "Summative", "maxScore": 50 },
+      { "courseName": "Kitchen Hand Course", "name": "Cleaning Schedule Portfolio", "type": "Portfolio of Evidence", "maxScore": 20 },
+      { "courseName": "Kitchen Hand Course", "name": "Final Kitchen Assistant Test", "type": "Summative", "maxScore": 100 }
+  ],
   "recipeCategoriesToAdd": [
     { "name": "Bakery Products (Flans, Tarts, Tartlets, Pies, Crumbles, Cobblers)" }, { "name": "Biscuit Dough" }, { "name": "Bread" }, { "name": "Breads" }, { "name": "Cakes" }, { "name": "Cakes and Biscuits" }, { "name": "Cold Desserts" }, { "name": "Cold Dishes" }, { "name": "Cold Presentation" }, { "name": "Dessert" }, { "name": "Dough" }, { "name": "Dressings" }, { "name": "Egg Dishes" }, { "name": "Fish (Round and Flat) and Shellfish (Crustaceans, Cephalopods, Molluscs) Dishes" }, { "name": "Fish Dishes" }, { "name": "Fruit and Vegetable Dishes" }, { "name": "Fruit and Vegetables" }, { "name": "Hot and Cold Desserts" }, { "name": "Hot and Cold Presentation" }, { "name": "Hot Desserts" }, { "name": "Meat Dishes" }, { "name": "Meat, Poultry, Game and Offal Dishes" }, { "name": "Milk and Dairy" }, { "name": "Non-thermal Methods" }, { "name": "Pasta and Other Fabricated Farinaceous Starch Dishes" }, { "name": "Pastry Dishes" }, { "name": "Pastry Products" }, { "name": "Potato Dishes" }, { "name": "Pulse, Grain (including Rice) and Vegetable Protein Dishes" }, { "name": "Starch" }, { "name": "Stocks, Sauces and Soups" }
   ],
@@ -251,5 +283,4 @@
     { "recipeNumber": 240, "name": "Roasted Butternut Squash Soup", "categoryName": "Stocks, Sauces and Soups", "courseName": "Kitchen Hand Course", "ingredients": [ { "text": "600 g Butternut squash, peeled and de-seeded" }, { "text": "100 g Onion" }, { "text": "2 tbsp Olive oil" }, { "text": "1 Clove garlic (optional) finely chopped" }, { "text": "4 Bacon, back rashers, in small pieces" }, { "text": "625 ml Chicken or vegetable stock" }, { "text": "Salt and pepper" }, { "text": "6 tbsp Cream or thick natural yoghurt" } ], "method": [ "Cut squash into thick pieces, place on a lightly oiled baking sheet and roast for 20 to 25 minutes in a hot oven until the flesh is soft and golden brown.", "Sweat onions and garlic without colouring, approximately 5 minutes.", "Add bacon and lightly brown.", "Add roasted squash, pour in stock, bring to boil, simmer 20 minutes.", "Allow to cool, liquidise or blend until smooth.", "Season lightly, add yogurt or cream, reheat gently and serve.", "Serves. 4." ], "notes": [ "3 to 4 saffron strands soaked in one tbsp hot water added at point four." ] }
   ]
 }
-
     

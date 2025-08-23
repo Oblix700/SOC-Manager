@@ -66,9 +66,25 @@ export interface Personnel {
     role: PersonnelRole;
 }
 
+export type AssessmentType = 'Written' | 'Practical' | 'Summative' | 'Formative' | 'Portfolio of Evidence';
+
+export interface Assessment {
+    id: string;
+    name: string;
+    type: AssessmentType;
+    maxScore: number;
+    courseId: string;
+}
+
 export interface ExamResult {
-    examName: string;
+    assessmentId: string;
+    assessmentName: string;
+    assessmentType: AssessmentType;
     score: number;
+    maxScore: number;
+    percentage: number;
+    attempt: number;
+    date: string; // ISO date string
 }
 
 export interface Enrollment {
@@ -91,8 +107,8 @@ export interface Course {
     courseTypeId: string;
     programManagerId: string;
     facilitatorIds: string[];
-    // A course will have a list of enrollment IDs
     enrollmentIds?: string[];
+    assessmentIds?: string[];
 }
 
 export interface UnitOfMeasure {

@@ -104,7 +104,7 @@ function CourseDialog({
 
   const onSubmit = async (data: CourseFormValues) => {
     try {
-        const courseData = { ...data, enrollmentIds: course?.enrollmentIds || [] };
+        const courseData = { ...data, enrollmentIds: course?.enrollmentIds || [], assessmentIds: course?.assessmentIds || [] };
         if (course?.id) {
             await updateCourse(course.id, courseData);
             onSave({ ...course, ...courseData });
@@ -303,7 +303,7 @@ function ViewStudentsDialog({ course, students, children }: { course: Course, st
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="sm:max-w-4xl">
                 <DialogHeader>
                     <DialogTitle>Student Enrollment for {course.name}</DialogTitle>
                      <DialogDescription>
@@ -320,28 +320,40 @@ function ViewStudentsDialog({ course, students, children }: { course: Course, st
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Course #</TableHead>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Results</TableHead>
+                                    <TableHead>Student Name</TableHead>
+                                    <TableHead>Assessment</TableHead>
+                                    <TableHead>Type</TableHead>
+                                    <TableHead className="text-right">Score</TableHead>
+                                    <TableHead className="text-right">Out Of</TableHead>
+                                    <TableHead className="text-right">Result %</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {courseStudents.length > 0 ? courseStudents.map(student => (
-                                    <TableRow key={student.id}>
-                                        <TableCell>{student.studentCourseNumber}</TableCell>
-                                        <TableCell>{student.name}</TableCell>
-                                        <TableCell>
-                                            <div className="flex flex-col gap-1">
-                                                {student.results?.length > 0 ? student.results?.map((r, i) => (
-                                                    <Badge key={i} variant="outline" className="w-fit">
-                                                        {r.examName}: <span className="font-semibold ml-1">{r.score}%</span>
-                                                    </Badge>
-                                                )) : <span className="text-muted-foreground text-xs">No results recorded</span>}
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )) : (
+                                {courseStudents.length > 0 ? (
+                                    courseStudents.flatMap(student => 
+                                        student.results?.length > 0 ? (
+                                            student.results.map((result, index) => (
+                                                <TableRow key={`${student.id}-${result.assessmentId}-${index}`}>
+                                                    {index === 0 && <TableCell rowSpan={student.results.length} className="font-medium align-top">{student.studentCourseNumber}</TableCell>}
+                                                    {index === 0 && <TableCell rowSpan={student.results.length} className="font-medium align-top">{student.name}</TableCell>}
+                                                    <TableCell>{result.assessmentName}</TableCell>
+                                                    <TableCell><Badge variant="outline">{result.assessmentType}</Badge></TableCell>
+                                                    <TableCell className="text-right">{result.score}</TableCell>
+                                                    <TableCell className="text-right">{result.maxScore}</TableCell>
+                                                    <TableCell className="text-right font-semibold">{result.percentage.toFixed(0)}%</TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow key={student.id}>
+                                                <TableCell className="font-medium">{student.studentCourseNumber}</TableCell>
+                                                <TableCell className="font-medium">{student.name}</TableCell>
+                                                <TableCell colSpan={5} className="text-center text-muted-foreground">No results recorded</TableCell>
+                                            </TableRow>
+                                        )
+                                    )
+                                ) : (
                                     <TableRow>
-                                        <TableCell colSpan={3} className="text-center h-24">No students enrolled in this course.</TableCell>
+                                        <TableCell colSpan={7} className="text-center h-24">No students enrolled in this course.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
