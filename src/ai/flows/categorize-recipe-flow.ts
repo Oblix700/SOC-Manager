@@ -1,17 +1,15 @@
 
-const express = require('express');
-const {genkit, z} = require('genkit');
-const {googleAI} = require('@genkit-ai/googleai');
-const cors = require('cors');
+'use server';
+/**
+ * @fileOverview A recipe categorization AI agent.
+ *
+ * - categorizeRecipe - A function that handles the recipe categorization process.
+ * - CategorizeRecipeInput - The input type for the categorizeRecipe function.
+ * - CategorizeRecipeOutput - The return type for the categorizeRecipe function.
+ */
 
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-const ai = genkit({
-  plugins: [googleAI()],
-  model: 'googleai/gemini-2.0-flash',
-});
+import { ai } from '@/ai/genkit';
+import { z } from 'zod';
 
 const CategorizeRecipeInputSchema = z.object({
   name: z.string().describe('The name of the recipe.'),
@@ -25,6 +23,7 @@ const CategorizeRecipeInputSchema = z.object({
     )
     .describe('The available recipe categories.'),
 });
+export type CategorizeRecipeInput = z.infer<typeof CategorizeRecipeInputSchema>;
 
 const CategorizeRecipeOutputSchema = z.object({
   categoryId: z
@@ -33,8 +32,10 @@ const CategorizeRecipeOutputSchema = z.object({
       "The ID of the most appropriate recipe category. It must be one of the IDs from the input categories list."
     ),
 });
+export type CategorizeRecipeOutput = z.infer<typeof CategorizeRecipeOutputSchema>;
 
-const prompt = ai.definePrompt({
+
+const categorizeRecipePrompt = ai.definePrompt({
   name: 'categorizeRecipePrompt',
   input: {schema: CategorizeRecipeInputSchema},
   output: {schema: CategorizeRecipeOutputSchema},
@@ -59,23 +60,16 @@ const categorizeRecipeFlow = ai.defineFlow(
     inputSchema: CategorizeRecipeInputSchema,
     outputSchema: CategorizeRecipeOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await categorizeRecipePrompt(input);
+    if (!output) {
+      throw new Error('The AI model did not return a valid category ID.');
+    }
     return output;
   }
 );
 
-app.post('/api/ai/categorizeRecipeFlow', async (req, res) => {
-  try {
-    const result = await categorizeRecipeFlow(req.body);
-    res.json(result);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Failed to process AI request' });
-  }
-});
 
-const port = process.env.PORT || 8080;
-app.listen(port, () => {
-  console.log(`AI service listening on port ${port}`);
-});
+export async function categorizeRecipe(input: CategorizeRecipeInput): Promise<CategorizeRecipeOutput> {
+  return categorizeRecipeFlow(input);
+}

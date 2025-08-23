@@ -62,6 +62,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -101,20 +102,6 @@ const getIngredientName = (id: string, type: 'ingredient' | 'recipe', ingredient
   }
   return recipes.find(r => r.id === id)?.name || 'Unknown Recipe';
 }
-
-async function categorizeRecipe(input: {name: string, description: string, categories: RecipeCategory[]}) {
-  const res = await fetch(`/api/ai/categorizeRecipeFlow`, {
-    method: 'POST',
-    body: JSON.stringify(input)
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`AI categorization failed: ${errorBody}`);
-  }
-  const result = await res.json();
-  return result;
-}
-
 
 function AddIngredientDialog({ open, onOpenChange, onSave, ingredientName, uomList, ingredientCategoryList }: { open: boolean, onOpenChange: (open: boolean) => void, onSave: (newIngredient: IngredientAdmin) => void, ingredientName: string, uomList: UnitOfMeasure[], ingredientCategoryList: IngredientCategory[] }) {
   const { toast } = useToast();
