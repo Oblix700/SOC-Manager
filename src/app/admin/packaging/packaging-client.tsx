@@ -95,8 +95,9 @@ function PackagingDialog({
 
   const onSubmit = async (data: PackagingFormValues) => {
     try {
-      await updateIngredient(data.ingredientId, { packSizes: data.packSizes });
-      onSave(data.ingredientId, data.packSizes);
+      const packagingData = { packSizes: data.packSizes || [] };
+      await updateIngredient(data.ingredientId, packagingData);
+      onSave(data.ingredientId, packagingData.packSizes);
       toast({ title: "Success", description: `Packaging for "${ingredient.name}" updated.` });
       setIsOpen(false);
     } catch (error) {
@@ -227,4 +228,3 @@ export function PackagingClient({ initialIngredients, initialUoms }: { initialIn
       </Card>
   );
 }
-
