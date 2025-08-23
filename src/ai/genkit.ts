@@ -1,5 +1,5 @@
 
-import { genkit, configureGenkit } from 'genkit';
+import { genkit, configureGenkit } from '@genkit-ai/core';
 import { googleAI } from '@genkit-ai/googleai';
 
 configureGenkit({
