@@ -171,14 +171,13 @@ export function CourseTypesClient({ initialCourseTypes }: { initialCourseTypes: 
   const handleSave = (savedCourseType: CourseType) => {
     setCourseTypeList(currentList => {
       const isEditing = currentList.some(c => c.id === savedCourseType.id);
-      let newList;
       if (isEditing) {
-        newList = currentList.map(c => (c.id === savedCourseType.id ? savedCourseType : c));
+        return currentList.map(c => (c.id === savedCourseType.id ? savedCourseType : c));
       } else {
-        newList = [...currentList, savedCourseType];
+        const newList = [...currentList, savedCourseType];
+        newList.sort((a, b) => a.order - b.order);
+        return newList;
       }
-      newList.sort((a, b) => a.order - b.order);
-      return newList;
     });
   }
 
