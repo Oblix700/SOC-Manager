@@ -2,8 +2,8 @@ import * as React from 'react';
 import { getRecipePageData } from '@/lib/firebase/data-service';
 import { RecipeDetailClient } from './recipe-detail-client';
 
-export default async function RecipePage({ params: { id } }: { params: { id: string } }) {
-  const { recipe, allIngredients, allRecipes } = await getRecipePageData(id);
+export default async function RecipePage({ params }: { params: { id: string } }) {
+  const { recipe, allIngredients, allRecipes } = await getRecipePageData(params.id);
 
   if (!recipe) {
     return (
