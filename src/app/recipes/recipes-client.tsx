@@ -92,6 +92,7 @@ const recipeSchema = z.object({
   categoryId: z.string().min(1, 'Category is required.'),
   ingredients: z.array(recipeIngredientSchema).min(1, 'At least one ingredient is required.'),
   courseIds: z.array(z.string()).optional(),
+  recipeNumber: z.coerce.number().optional(),
 });
 
 type RecipeFormValues = z.infer<typeof recipeSchema>;
@@ -678,26 +679,28 @@ export function RecipesClient({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Recipe Category</TableHead>
-                  <TableHead>Assigned Courses</TableHead>
+                  <TableHead className="w-[80px]">No.</TableHead>
+                  <TableHead>Recipe</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Course</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredRecipes.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center h-24">
+                    <TableCell colSpan={5} className="text-center h-24">
                       No recipes found matching your filters.
                     </TableCell>
                   </TableRow>
                 ) : (
-                    filteredRecipes.sort((a,b) => a.name.localeCompare(b.name)).map(recipe => (
+                    filteredRecipes.sort((a,b) => a.recipeNumber - b.recipeNumber).map(recipe => (
                     <TableRow key={recipe.id}>
-                        <TableCell className="font-medium">
-                        <Link href={`/recipes/${recipe.id}`} className="hover:underline">
-                            {recipe.name}
-                        </Link>
+                        <TableCell className="font-medium">{recipe.recipeNumber}</TableCell>
+                        <TableCell>
+                          <Link href={`/recipes/${recipe.id}`} className="hover:underline font-medium">
+                              {recipe.name}
+                          </Link>
                         </TableCell>
                         <TableCell>
                             <Badge variant="secondary">{recipe.category.name}</Badge>
