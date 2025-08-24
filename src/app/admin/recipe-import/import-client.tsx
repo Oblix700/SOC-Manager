@@ -88,7 +88,7 @@ export function ImportClient({ courseTypes }: { courseTypes: CourseType[] }) {
             <CardHeader>
                 <CardTitle>Recipe Importer</CardTitle>
                 <CardDescription>
-                    Select a course to import all of its associated recipes from the seed data file. This will delete any existing recipes for that course to prevent duplicates.
+                    This tool imports recipes from the project's built-in data file (`scripts/seed-data.json`). Select a course to load all of its associated recipes. This will delete any existing recipes for that course to prevent duplicates.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
