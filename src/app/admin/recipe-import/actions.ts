@@ -54,14 +54,26 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             
             pushToStream('Checking for existing recipes to prevent duplicates...');
             const recipeNumbersToImport = recipesForCourse.map((r: any) => r.recipeNumber);
-            const deleteQuery = query(recipesCollection, where('recipeNumber', 'in', recipeNumbersToImport));
-            const existingRecipesSnapshot = await getDocs(deleteQuery);
+            
+            // Batch the deletion query since 'in' operator has a limit of 30
+            const deleteBatch = writeBatch(db);
+            let recipesToDeleteCount = 0;
+            for (let i = 0; i < recipeNumbersToImport.length; i += 30) {
+                const chunk = recipeNumbersToImport.slice(i, i + 30);
+                const deleteQuery = query(recipesCollection, where('recipeNumber', 'in', chunk));
+                const existingRecipesSnapshot = await getDocs(deleteQuery);
+                
+                if (!existingRecipesSnapshot.empty) {
+                    existingRecipesSnapshot.docs.forEach(doc => {
+                        deleteBatch.delete(doc.ref);
+                        recipesToDeleteCount++;
+                    });
+                }
+            }
 
-            if (!existingRecipesSnapshot.empty) {
-                const deleteBatch = writeBatch(db);
-                existingRecipesSnapshot.docs.forEach(doc => deleteBatch.delete(doc.ref));
+            if (recipesToDeleteCount > 0) {
                 await deleteBatch.commit();
-                pushToStream(`  Deleted ${existingRecipesSnapshot.size} existing recipes to avoid duplicates.`);
+                pushToStream(`  Deleted ${recipesToDeleteCount} existing recipes to avoid duplicates.`);
             } else {
                 pushToStream('  No existing recipes found. Proceeding with fresh import.');
             }
@@ -94,6 +106,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             pushToStream(`\nSuccessfully imported ${count} recipes for "${courseName}".`);
 
         } catch (e: any) {
+            console.error(e);
             pushToStream(`\nERROR: ${e.message}`);
         } finally {
             stream.push(null); // End the stream
