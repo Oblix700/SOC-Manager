@@ -1,3 +1,4 @@
+
 'use server';
 
 import { collection, addDoc, query, where, getDocs, writeBatch } from 'firebase/firestore';
@@ -44,7 +45,6 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             const recipeCategoriesCollection = collection(db, 'recipe-categories');
             const recipesCollection = collection(db, 'recipes');
             
-            // Get all existing course types and recipe categories to map them
             const [courseTypesSnapshot, categoriesSnapshot] = await Promise.all([
                 getDocs(query(courseTypesCollection, where('name', '==', courseName))),
                 getDocs(recipeCategoriesCollection)
@@ -57,16 +57,18 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             
             const categoryMap = new Map(categoriesSnapshot.docs.map(doc => [doc.data().name, doc.id]));
             
-            pushToStream('Deleting existing recipes for this course to prevent duplicates...');
-            const deleteQuery = query(recipesCollection, where('courseIds', 'array-contains', courseTypeId));
+            pushToStream('Checking for existing recipes to prevent duplicates...');
+            const recipeNumbersToImport = recipesForCourse.map((r: any) => r.recipeNumber);
+            const deleteQuery = query(recipesCollection, where('recipeNumber', 'in', recipeNumbersToImport));
             const existingRecipesSnapshot = await getDocs(deleteQuery);
+
             if (!existingRecipesSnapshot.empty) {
                 const deleteBatch = writeBatch(db);
                 existingRecipesSnapshot.docs.forEach(doc => deleteBatch.delete(doc.ref));
                 await deleteBatch.commit();
-                pushToStream(`  Deleted ${existingRecipesSnapshot.size} old recipes for this course.`);
+                pushToStream(`  Deleted ${existingRecipesSnapshot.size} existing recipes to avoid duplicates.`);
             } else {
-                pushToStream('  No existing recipes for this course to delete.');
+                pushToStream('  No existing recipes found. Proceeding with fresh import.');
             }
 
             pushToStream(`Importing ${recipesForCourse.length} recipes...`);

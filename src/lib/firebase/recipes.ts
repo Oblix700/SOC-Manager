@@ -45,8 +45,12 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
 }
 
 export async function addRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> {
-  const docRef = await addDoc(recipesCollection, recipe);
-  return { id: docRef.id, ...recipe };
+  const recipeData = {
+      ...recipe,
+      courseIds: recipe.courseIds || [],
+  };
+  const docRef = await addDoc(recipesCollection, recipeData);
+  return { id: docRef.id, ...recipeData };
 }
 
 export async function updateRecipe(id: string, recipe: Partial<Omit<Recipe, 'id'>>): Promise<void> {

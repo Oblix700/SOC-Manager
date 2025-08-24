@@ -254,7 +254,7 @@ function RecipeDialog({
         const recipeData = { ...data, category, courseIds: data.courseIds || [] };
         if (recipe?.id) {
             await updateRecipe(recipe.id, recipeData);
-            onSave({ ...recipe, ...recipeData });
+            onSave({ ...recipe, ...recipeData, id: recipe.id });
             toast({ title: "Success", description: "Recipe updated successfully." });
         } else {
             const newRecipe = await addRecipe(recipeData);
@@ -530,7 +530,8 @@ interface RecipesClientProps {
   initialRecipeCategoryList: RecipeCategory[];
   initialUomList: UnitOfMeasure[];
   initialIngredientCategoryList: IngredientCategory[];
-  searchParams: { [key: string]: string | string[] | undefined };
+  categoryFilter?: string;
+  courseFilter?: string;
 }
 
 export function RecipesClient({
@@ -540,7 +541,8 @@ export function RecipesClient({
   initialRecipeCategoryList,
   initialUomList,
   initialIngredientCategoryList,
-  searchParams,
+  categoryFilter = 'all',
+  courseFilter = 'all',
 }: RecipesClientProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -550,9 +552,6 @@ export function RecipesClient({
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
   
-  const categoryFilter = searchParams?.category || 'all';
-  const courseFilter = searchParams?.course || 'all';
-
   React.useEffect(() => {
     setRecipeList(initialRecipes);
   }, [initialRecipes]);
@@ -589,7 +588,7 @@ export function RecipesClient({
     if(recipeToUpdate) {
         try {
             const updatedData = { ...recipeToUpdate, courseIds: newCourseIds };
-            await updateRecipe(recipeId, updatedData);
+            await updateRecipe(recipeId, { courseIds: newCourseIds });
             handleSave(updatedData);
             toast({ title: "Success", description: "Recipe courses updated." })
         } catch(e) {

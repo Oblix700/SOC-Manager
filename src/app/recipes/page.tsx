@@ -30,7 +30,8 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        searchParams={searchParams}
+        categoryFilter={categoryId}
+        courseFilter={courseId}
       />
   );
 }
