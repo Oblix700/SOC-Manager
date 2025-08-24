@@ -20,8 +20,8 @@ export async function getCourses(): Promise<Course[]> {
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
 }
 
-export async function addCourse(course: Omit<Course, 'id' | 'enrollmentIds'>): Promise<Course> {
-  const courseData = { ...course, enrollmentIds: [] };
+export async function addCourse(course: Omit<Course, 'id' | 'enrollmentIds' | 'assessmentIds'>): Promise<Course> {
+  const courseData = { ...course, enrollmentIds: [], assessmentIds: [] };
   const docRef = await addDoc(coursesCollection, courseData);
   return { id: docRef.id, ...courseData };
 }
