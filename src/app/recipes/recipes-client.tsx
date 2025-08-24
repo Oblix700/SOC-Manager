@@ -530,8 +530,7 @@ interface RecipesClientProps {
   initialRecipeCategoryList: RecipeCategory[];
   initialUomList: UnitOfMeasure[];
   initialIngredientCategoryList: IngredientCategory[];
-  categoryFilter: string;
-  courseFilter: string;
+  searchParams: { [key: string]: string | string[] | undefined };
 }
 
 export function RecipesClient({
@@ -541,26 +540,25 @@ export function RecipesClient({
   initialRecipeCategoryList,
   initialUomList,
   initialIngredientCategoryList,
-  categoryFilter: initialCategoryFilter,
-  courseFilter: initialCourseFilter,
+  searchParams,
 }: RecipesClientProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const currentSearchParams = useSearchParams();
 
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
   
-  const categoryFilter = searchParams.get('category') || 'all';
-  const courseFilter = searchParams.get('course') || 'all';
+  const categoryFilter = searchParams?.category || 'all';
+  const courseFilter = searchParams?.course || 'all';
 
   React.useEffect(() => {
     setRecipeList(initialRecipes);
   }, [initialRecipes]);
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(currentSearchParams.toString());
     if (value === 'all') {
       params.delete(key);
     } else {
@@ -653,7 +651,7 @@ export function RecipesClient({
                     onChange={e => setSearchTerm(e.target.value)}
                 />
                 </div>
-                <Select value={categoryFilter} onValueChange={(value) => handleFilterChange('category', value)}>
+                <Select value={String(categoryFilter)} onValueChange={(value) => handleFilterChange('category', value)}>
                     <SelectTrigger className="sm:w-[240px]">
                         <SelectValue placeholder="Filter by category" />
                     </SelectTrigger>
@@ -664,7 +662,7 @@ export function RecipesClient({
                         ))}
                     </SelectContent>
                 </Select>
-                 <Select value={courseFilter} onValueChange={(value) => handleFilterChange('course', value)}>
+                 <Select value={String(courseFilter)} onValueChange={(value) => handleFilterChange('course', value)}>
                     <SelectTrigger className="sm:w-[240px]">
                         <SelectValue placeholder="Filter by course" />
                     </SelectTrigger>

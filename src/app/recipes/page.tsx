@@ -8,10 +8,8 @@ export default async function RecipesPage({
 }: {
   searchParams: { [key:string]: string | string[] | undefined };
 }) {
-  const category = searchParams['category'];
-  const course = searchParams['course'];
-  const categoryId = typeof category === 'string' ? category : undefined;
-  const courseId = typeof course === 'string' ? course : undefined;
+  const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
+  const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
 
   const {
     masterIngredients,
@@ -32,8 +30,7 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        categoryFilter={categoryId || 'all'}
-        courseFilter={courseId || 'all'}
+        searchParams={searchParams}
       />
   );
 }
