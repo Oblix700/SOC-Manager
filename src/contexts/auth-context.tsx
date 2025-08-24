@@ -78,8 +78,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const isGuest = sessionStorage.getItem('isGuest') === 'true';
-    if (!loading && !user && !isGuest && pathname !== '/login') {
+    if (loading) return;
+
+    if (!user && !isGuest && pathname !== '/login') {
       router.push('/login');
+    }
+    
+    if ((user || isGuest) && pathname === '/login') {
+      router.push('/');
     }
   }, [loading, user, pathname, router]);
 
@@ -134,7 +140,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   
   if ((user || isGuest) && pathname === '/login') {
-      router.push('/');
       return null;
   }
 
