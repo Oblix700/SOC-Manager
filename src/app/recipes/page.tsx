@@ -8,7 +8,8 @@ export default async function RecipesPage({
 }: {
   searchParams: { [key:string]: string | string[] | undefined };
 }) {
-  const { category, course } = searchParams;
+  const category = searchParams['category'];
+  const course = searchParams['course'];
   const categoryId = typeof category === 'string' ? category : undefined;
   const courseId = typeof course === 'string' ? course : undefined;
 
