@@ -18,6 +18,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
 
     const runImport = async () => {
         try {
+            pushToStream(`Requesting import for course: "${courseName}"...`);
             pushToStream(`Starting import for course: "${courseName}"...`);
 
             const { recipesToAdd } = seedData;
@@ -55,9 +56,9 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             pushToStream('Checking for existing recipes to prevent duplicates...');
             const recipeNumbersToImport = recipesForCourse.map((r: any) => r.recipeNumber);
             
-            // Batch the deletion query since 'in' operator has a limit of 30
             const deleteBatch = writeBatch(db);
-            let recipesToDeleteCount = 0;
+            const recipeIdsToDelete = new Set<string>();
+
             for (let i = 0; i < recipeNumbersToImport.length; i += 30) {
                 const chunk = recipeNumbersToImport.slice(i, i + 30);
                 const deleteQuery = query(recipesCollection, where('recipeNumber', 'in', chunk));
@@ -65,18 +66,21 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
                 
                 if (!existingRecipesSnapshot.empty) {
                     existingRecipesSnapshot.docs.forEach(doc => {
-                        deleteBatch.delete(doc.ref);
-                        recipesToDeleteCount++;
+                        if (!recipeIdsToDelete.has(doc.id)) {
+                            deleteBatch.delete(doc.ref);
+                            recipeIdsToDelete.add(doc.id);
+                        }
                     });
                 }
             }
 
-            if (recipesToDeleteCount > 0) {
+            if (recipeIdsToDelete.size > 0) {
                 await deleteBatch.commit();
-                pushToStream(`  Deleted ${recipesToDeleteCount} existing recipes to avoid duplicates.`);
+                pushToStream(`  Deleted ${recipeIdsToDelete.size} existing recipes to avoid duplicates.`);
             } else {
                 pushToStream('  No existing recipes found. Proceeding with fresh import.');
             }
+
 
             pushToStream(`Importing ${recipesForCourse.length} recipes...`);
             let count = 0;
@@ -91,7 +95,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
                 const newRecipe = {
                     recipeNumber: recipe.recipeNumber,
                     name: recipe.name,
-                    description: `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
+                    description: recipe.description || `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
                     category: categoryData,
                     ingredients: recipe.ingredients || [],
                     courseIds: [courseTypeId],
