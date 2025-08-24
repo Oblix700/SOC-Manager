@@ -4,12 +4,12 @@ import { RecipesClient } from './recipes-client';
 import { getRecipes } from '@/lib/firebase/recipes';
 
 export default async function RecipesPage({
-  searchParams: { category, course },
+  searchParams,
 }: {
-  searchParams: { category?: string; course?: string };
+  searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const categoryId = category;
-  const courseId = course;
+  const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
+  const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
 
   const {
     masterIngredients,
