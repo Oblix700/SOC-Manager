@@ -1,0 +1,23 @@
+diff --git a/node_modules/handlebars/lib/index.js b/node_modules/handlebars/lib/index.js
+index 455e28a..e5e8e4a 100644
+--- a/node_modules/handlebars/lib/index.js
++++ b/node_modules/handlebars/lib/index.js
+@@ -1,6 +1,3 @@
+-/* eslint-disable no-console */
+-/* global require, module */
+-
+ // Create a simple Handlebars Requirement object that we can share between the client and the server.
+ import Handlebars from './handlebars.runtime';
+ 
+@@ -21,11 +18,3 @@ function create() {
+ }
+ 
+ export default create();
+-
+-var __self__ =
+-  (typeof window !== 'undefined' && window) ||
+-  (typeof self !== 'undefined' && self) ||
+-  (typeof global !== 'undefined' && global) ||
+-  {};
+-
+-module.exports = __self__.Handlebars = exportDefault;
