@@ -25,6 +25,7 @@ import {
   BookType,
   ShieldCheck,
   ListChecks,
+  Download,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -83,6 +84,7 @@ const courseManagementMenuItems = [
 const adminMenuItems = [
     { href: '/admin/ranks', icon: GraduationCap, label: 'Ranks' },
     { href: '/admin/course-types', icon: BookType, label: 'Course Types' },
+    { href: '/admin/recipe-import', icon: Download, label: 'Recipe Importer' },
     { href: '/admin/system-status', icon: ShieldCheck, label: 'System Status' },
     { href: '/admin/project-checklist', icon: ListChecks, label: 'Project Checklist' },
 ]
