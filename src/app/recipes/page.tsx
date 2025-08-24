@@ -6,10 +6,10 @@ import { getRecipes } from '@/lib/firebase/recipes';
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: { [key: string]: string | undefined };
 }) {
-  const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
-  const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
+  const categoryId = searchParams.category;
+  const courseId = searchParams.course;
 
   const {
     masterIngredients,
