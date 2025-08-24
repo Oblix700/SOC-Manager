@@ -50,11 +50,11 @@ import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, In
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School, Search, Sparkles } from 'lucide-react';
+import { PlusCircle, Trash2, MoreVertical, ChevronsUpDown, Loader2, School, Search, Sparkles, ArrowDown } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -651,28 +651,6 @@ export function RecipesClient({
                     onChange={e => setSearchTerm(e.target.value)}
                 />
                 </div>
-                <Select value={String(categoryFilter)} onValueChange={(value) => handleFilterChange('category', value)}>
-                    <SelectTrigger className="sm:w-[240px]">
-                        <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Categories</SelectItem>
-                        {initialRecipeCategoryList.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                 <Select value={String(courseFilter)} onValueChange={(value) => handleFilterChange('course', value)}>
-                    <SelectTrigger className="sm:w-[240px]">
-                        <SelectValue placeholder="Filter by course" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Courses</SelectItem>
-                        {initialCourseList.map((course) => (
-                        <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
             </div>
           </CardHeader>
           <CardContent>
@@ -681,8 +659,60 @@ export function RecipesClient({
                 <TableRow>
                   <TableHead className="w-[80px]">No.</TableHead>
                   <TableHead>Recipe</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Course</TableHead>
+                  <TableHead>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="pl-0">
+                          Category
+                          <ArrowDown className="ml-2 h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuCheckboxItem
+                          checked={categoryFilter === 'all'}
+                          onSelect={() => handleFilterChange('category', 'all')}
+                        >
+                          All Categories
+                        </DropdownMenuCheckboxItem>
+                        {initialRecipeCategoryList.map((category) => (
+                          <DropdownMenuCheckboxItem
+                            key={category.id}
+                            checked={categoryFilter === category.id}
+                            onSelect={() => handleFilterChange('category', category.id)}
+                          >
+                            {category.name}
+                          </DropdownMenuCheckboxItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableHead>
+                  <TableHead>
+                     <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="pl-0">
+                          Course
+                          <ArrowDown className="ml-2 h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuCheckboxItem
+                          checked={courseFilter === 'all'}
+                          onSelect={() => handleFilterChange('course', 'all')}
+                        >
+                          All Courses
+                        </DropdownMenuCheckboxItem>
+                        {initialCourseList.map((course) => (
+                          <DropdownMenuCheckboxItem
+                            key={course.id}
+                            checked={courseFilter === course.id}
+                            onSelect={() => handleFilterChange('course', course.id)}
+                          >
+                            {course.name}
+                          </DropdownMenuCheckboxItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
