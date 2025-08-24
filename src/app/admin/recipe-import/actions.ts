@@ -3,9 +3,7 @@
 
 import { collection, addDoc, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
-import { promises as fs } from 'fs';
-import path from 'path';
-import type { Recipe, RecipeCategory, CourseType } from '@/lib/types';
+import seedData from '../../../../scripts/seed-data.json';
 import { Readable } from 'stream';
 
 export async function importRecipesForCourse(courseName: string): Promise<ReadableStream<Uint8Array>> {
@@ -22,10 +20,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
         try {
             pushToStream(`Starting import for course: "${courseName}"...`);
 
-            // Read data from JSON file
-            const filePath = path.join(process.cwd(), 'scripts/seed-data.json');
-            const jsonData = await fs.readFile(filePath, 'utf-8');
-            const { recipesToAdd } = JSON.parse(jsonData);
+            const { recipesToAdd } = seedData;
 
             if (!recipesToAdd) {
                 throw new Error('Could not find recipesToAdd in seed-data.json');
