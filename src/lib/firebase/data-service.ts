@@ -28,14 +28,12 @@ export async function getRecipePageData(id: string) {
 
 export async function getRecipesPageData() {
     const [
-      recipesData,
       ingredientsData,
       coursesData,
       recipeCategoriesData,
       uomsData,
       ingredientCategoriesData
     ] = await Promise.all([
-      getRecipes(),
       getIngredients(),
       getCourses(),
       getRecipeCategories(),
@@ -44,7 +42,6 @@ export async function getRecipesPageData() {
     ]);
 
     return {
-        recipes: recipesData,
         masterIngredients: ingredientsData,
         courseList: coursesData,
         recipeCategoryList: recipeCategoriesData,
