@@ -84,7 +84,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
                 const newRecipe = {
                     recipeNumber: recipe.recipeNumber,
                     name: recipe.name,
-                    description: `A delicious recipe for ${recipe.name}.`,
+                    description: `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
                     category: categoryData,
                     ingredients: recipe.ingredients || [],
                     courseIds: [courseTypeId],
