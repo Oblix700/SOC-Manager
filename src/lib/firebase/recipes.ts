@@ -13,20 +13,32 @@ import {
   writeBatch,
   getDocFromServer,
   QueryConstraint,
+  limit,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Recipe, RecipeIngredient } from '../types';
 
 const recipesCollection = collection(db, 'recipes');
 
-export async function getRecipes(filters?: { categoryId?: string; courseId?: string }): Promise<Recipe[]> {
-    const constraints: QueryConstraint[] = [orderBy('name')];
+export async function getRecipes(filters?: { categoryId?: string; courseId?: string; limit?: number }): Promise<Recipe[]> {
+    const constraints: QueryConstraint[] = [orderBy('recipeNumber', 'desc')]; // Order by recipeNumber to get recent ones
+    
     if (filters?.categoryId && filters.categoryId !== 'all') {
         constraints.push(where('category.id', '==', filters.categoryId));
     }
     if (filters?.courseId && filters.courseId !== 'all') {
         constraints.push(where('courseIds', 'array-contains', filters.courseId));
     }
+    if (filters?.limit) {
+        constraints.push(limit(filters.limit));
+    }
+
+    // If no specific filters are applied that would change the default sort order, sort by name for the main list
+    if (!filters?.limit) {
+        constraints.shift(); // remove the recipeNumber sort
+        constraints.unshift(orderBy('name')); // add name sort
+    }
+
 
     const q = query(recipesCollection, ...constraints);
     const snapshot = await getDocs(q);

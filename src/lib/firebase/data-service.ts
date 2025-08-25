@@ -10,7 +10,7 @@ import { getPersonnel, getEnrollments, getRanks } from './personnel';
 // This function fetches data for the main dashboard.
 export async function getDashboardData() {
     const [recipes] = await Promise.all([
-        getRecipes(),
+        getRecipes({ limit: 2 }), // Fetch only the 2 most recent recipes for the dashboard
         // In a real app, you'd fetch low stock items here
     ]);
     const lowStockItems = [];
