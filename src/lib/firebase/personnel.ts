@@ -95,3 +95,4 @@ export async function deletePersonnel(id: string): Promise<void> {
   // which is a privileged operation typically handled by a backend function.
   await deleteDoc(personDoc);
 }
+
