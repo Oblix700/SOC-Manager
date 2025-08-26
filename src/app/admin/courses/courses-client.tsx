@@ -68,11 +68,6 @@ const courseSchema = z.object({
 
 type CourseFormValues = z.infer<typeof courseSchema>;
 
-const getPersonnelName = (id: string, personnelList: Personnel[]) => {
-  const person = personnelList.find(p => p.id === id);
-  return person ? `${person.rank} ${person.initials} ${person.surname}` : 'Unknown';
-}
-
 function CourseDialog({
   course,
   onSave,
@@ -101,6 +96,11 @@ function CourseDialog({
       facilitatorIds: [],
     },
   });
+
+  const getPersonnelName = (id: string, list: Personnel[]) => {
+    const person = list.find(p => p.id === id);
+    return person ? `${person.rank} ${person.initials} ${person.surname}` : 'Unknown';
+  };
 
   const onSubmit = async (data: CourseFormValues) => {
     try {
@@ -379,8 +379,19 @@ interface CoursesClientProps {
 export function CoursesClient({ initialCourses, initialPersonnel, initialCourseTypes }: CoursesClientProps) {
   const { toast } = useToast();
   const [courseList, setCourseList] = React.useState<Course[]>(initialCourses);
-  const [personnelList, setPersonnelList] = React.useState<Personnel[]>(initialPersonnel);
-  const [courseTypeList, setCourseTypeList] = React.useState<CourseType[]>(initialCourseTypes);
+  
+  const personnelMap = React.useMemo(() => 
+    new Map(initialPersonnel.map(p => [p.id, p])), 
+  [initialPersonnel]);
+
+  const courseTypeMap = React.useMemo(() =>
+    new Map(initialCourseTypes.map(ct => [ct.id, ct.name])),
+  [initialCourseTypes]);
+
+  const getPersonnelName = (id: string) => {
+    const person = personnelMap.get(id);
+    return person ? `${person.rank} ${person.initials} ${person.surname}` : 'Unknown';
+  };
   
   const handleSave = (savedCourse: Course) => {
     setCourseList(prevList => {
@@ -407,9 +418,8 @@ export function CoursesClient({ initialCourses, initialPersonnel, initialCourseT
       }
     }
   }
-
-  const getCourseTypeName = (id: string) => courseTypeList.find(ct => ct.id === id)?.name || 'Unknown Type';
-  const students = personnelList.filter(p => p.role === 'Student');
+  
+  const students = initialPersonnel.filter(p => p.role === 'Student');
 
   return (
       <Card>
@@ -420,7 +430,7 @@ export function CoursesClient({ initialCourses, initialPersonnel, initialCourseT
               Manage courses and assign personnel.
             </CardDescription>
           </div>
-          <CourseDialog onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
+          <CourseDialog onSave={handleSave} personnelList={initialPersonnel} courseTypeList={initialCourseTypes}>
             <Button>
               <PlusCircle className="mr-2" />
               Add Course
@@ -447,9 +457,9 @@ export function CoursesClient({ initialCourses, initialPersonnel, initialCourseT
                 courseList.map((course) => (
                     <TableRow key={course.id}>
                     <TableCell className="font-medium">{course.name}</TableCell>
-                    <TableCell>{getCourseTypeName(course.courseTypeId)}</TableCell>
+                    <TableCell>{courseTypeMap.get(course.courseTypeId) || 'Unknown Type'}</TableCell>
                     <TableCell>
-                        {getPersonnelName(course.programManagerId, personnelList)}
+                        {getPersonnelName(course.programManagerId)}
                     </TableCell>
                     <TableCell>
                         <ViewStudentsDialog course={course} students={students}>
@@ -460,7 +470,7 @@ export function CoursesClient({ initialCourses, initialPersonnel, initialCourseT
                         </ViewStudentsDialog>
                     </TableCell>
                     <TableCell className="text-right">
-                        <CourseDialog course={course} onSave={handleSave} personnelList={personnelList} courseTypeList={courseTypeList}>
+                        <CourseDialog course={course} onSave={handleSave} personnelList={initialPersonnel} courseTypeList={initialCourseTypes}>
                         <Button variant="ghost" size="icon">
                             <Edit className="h-4 w-4" />
                         </Button>

@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from 'react';
-import { format, addMonths, subMonths, getYear, getMonth, setYear, setMonth } from 'date-fns';
+import { format, addMonths, subMonths, getYear, getMonth, setYear, setMonth, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { getRecipes } from '@/lib/services/recipe-service';
+import { getScheduledRecipesForMonth, saveScheduledRecipesForDate } from '@/lib/services/schedule-service';
 
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
@@ -78,9 +79,10 @@ function ScheduleDialog({ isOpen, onOpenChange, date, recipes, scheduledRecipeId
 export default function SchedulePage() {
   const { toast } = useToast();
   const [currentDate, setCurrentDate] = React.useState(new Date());
-  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(undefined);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [isLoadingSchedule, setIsLoadingSchedule] = React.useState(true);
 
   const [recipes, setRecipes] = React.useState<Recipe[]>([]);
   const [scheduledRecipes, setScheduledRecipes] = React.useState<ScheduledRecipe[]>([]);
@@ -91,8 +93,6 @@ export default function SchedulePage() {
         try {
             const { recipes: recipesData } = await getRecipes({ disablePagination: true });
             setRecipes(recipesData);
-            // In a real app, you would fetch scheduled recipes from a database
-            setScheduledRecipes([]);
         } catch (error) {
             console.error("Failed to fetch recipes:", error);
             toast({ variant: "destructive", title: "Error", description: "Failed to load recipes." });
@@ -102,6 +102,26 @@ export default function SchedulePage() {
     };
     fetchInitialData();
   }, [toast]);
+  
+  React.useEffect(() => {
+    const fetchScheduleData = async () => {
+        setIsLoadingSchedule(true);
+        try {
+            const year = getYear(currentDate);
+            const month = getMonth(currentDate);
+            const scheduleData = await getScheduledRecipesForMonth(year, month);
+            setScheduledRecipes(scheduleData);
+        } catch (error) {
+            console.error("Failed to fetch schedule:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to load schedule data." });
+        } finally {
+            setIsLoadingSchedule(false);
+        }
+    };
+    if (!isLoading) {
+        fetchScheduleData();
+    }
+  }, [currentDate, isLoading, toast]);
 
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -111,33 +131,30 @@ export default function SchedulePage() {
     }
   };
 
-  const handleSaveSchedule = (recipeIds: string[]) => {
+  const handleSaveSchedule = async (recipeIds: string[]) => {
     if (!selectedDate) return;
 
-    const dateKey = format(selectedDate, 'yyyy-MM-dd');
-    
-    // In a real app, you would save this to Firestore.
-    // For now, we update local state.
-    setScheduledRecipes(prev => {
-      const existing = prev.find(s => s.date === dateKey);
-      if (existing) {
-        // Filter out empty schedules, or update existing ones
-        const updatedRecipes = recipeIds.length > 0
-          ? prev.map(s => s.date === dateKey ? { ...s, recipeIds } : s)
-          : prev.filter(s => s.date !== dateKey);
-        return updatedRecipes;
-      }
-      if (recipeIds.length > 0) {
-        return [...prev, { date: dateKey, recipeIds }];
-      }
-      return prev;
-    });
+    try {
+        await saveScheduledRecipesForDate(selectedDate, recipeIds);
+        // Refresh schedule for the current month
+        const year = getYear(currentDate);
+        const month = getMonth(currentDate);
+        const scheduleData = await getScheduledRecipesForMonth(year, month);
+        setScheduledRecipes(scheduleData);
 
-    toast({
-        title: "Schedule Updated",
-        description: `Recipes for ${format(selectedDate, 'PPP')} have been saved (demo).`,
-    });
-    setIsDialogOpen(false);
+        toast({
+            title: "Schedule Updated",
+            description: `Recipes for ${format(selectedDate, 'PPP')} have been saved.`,
+        });
+    } catch (error) {
+         toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not save the schedule.",
+        });
+    } finally {
+        setIsDialogOpen(false);
+    }
   };
   
   const recipesForSelectedDate = React.useMemo(() => {
@@ -230,31 +247,37 @@ export default function SchedulePage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            onSelect={handleDateSelect}
-            month={currentDate}
-            onMonthChange={setCurrentDate}
-            className="p-0"
-            classNames={{
-                months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
-                month: "space-y-4 w-full",
-                table: "w-full border-collapse space-y-1",
-                head_row: "flex",
-                head_cell:"text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
-                row: "flex w-full mt-2",
-                cell: "h-24 w-full text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start hover:bg-accent rounded-md cursor-pointer",
-                day_selected:"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-                day_today: "bg-accent text-accent-foreground",
-                day_outside:"text-muted-foreground opacity-50",
-                day_disabled:"text-muted-foreground opacity-50",
-                day_range_middle:"aria-selected:bg-accent aria-selected:text-accent-foreground",
-                day_hidden: "invisible",
-            }}
-             components={{ DayContent }}
-          />
+            {isLoadingSchedule ? (
+                 <div className="flex items-center justify-center h-[300px]">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                </div>
+            ) : (
+                <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={handleDateSelect}
+                    month={currentDate}
+                    onMonthChange={setCurrentDate}
+                    className="p-0"
+                    classNames={{
+                        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
+                        month: "space-y-4 w-full",
+                        table: "w-full border-collapse space-y-1",
+                        head_row: "flex",
+                        head_cell:"text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
+                        row: "flex w-full mt-2",
+                        cell: "h-24 w-full text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                        day: "h-full w-full p-1.5 font-normal aria-selected:opacity-100 flex flex-col items-start justify-start hover:bg-accent rounded-md cursor-pointer",
+                        day_selected:"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+                        day_today: "bg-accent text-accent-foreground",
+                        day_outside:"text-muted-foreground opacity-50",
+                        day_disabled:"text-muted-foreground opacity-50",
+                        day_range_middle:"aria-selected:bg-accent aria-selected:text-accent-foreground",
+                        day_hidden: "invisible",
+                    }}
+                    components={{ DayContent }}
+                />
+            )}
         </CardContent>
       </Card>
       
