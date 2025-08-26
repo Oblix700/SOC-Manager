@@ -28,11 +28,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Course, Recipe, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
+import type { Course, Recipe, IngredientAdmin, UOM, PackSize, IngredientCategory, TextIngredient, RecipeIngredient } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, ArrowRight, Package, RefreshCw, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Package, RefreshCw, Loader2, Save } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +43,7 @@ import { getRecipes } from '@/lib/services/recipe-service';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import { aggregateIngredients, determineBestPackaging } from '@/lib/domain/requirements-calculator';
 import { useRouter } from 'next/navigation';
+import { saveRequirementList } from '@/lib/services/requirements-service';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -74,6 +75,7 @@ export default function DetermineRequirementPage() {
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
+    const [isSaving, setIsSaving] = React.useState(false);
 
     const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
     const [courseNumber, setCourseNumber] = React.useState<string>('');
@@ -116,14 +118,19 @@ export default function DetermineRequirementPage() {
             setSelectedCourse(course);
             setStudentCount(values.studentCount);
             setCourseNumber(values.courseNumber);
+            // Pre-select recipes associated with the course type
+            const courseTypeId = course.courseTypeId;
+            const preselectedRecipes = recipes
+                .filter(recipe => recipe.courseIds?.includes(courseTypeId))
+                .map(r => r.id);
+            setSelectedRecipeIds(preselectedRecipes);
             setStage('recipes');
         }
     };
     
     const courseRecipes = React.useMemo(() => {
-        if (!selectedCourse?.id) return [];
-        // The course-recipe link is now based on `courseTypeId` on the recipe
-        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse?.id ?? ''));
+        if (!selectedCourse) return [];
+        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse.courseTypeId));
     }, [selectedCourse, recipes]);
     
     const groupedCourseRecipes = React.useMemo(() => {
@@ -154,7 +161,8 @@ export default function DetermineRequirementPage() {
     };
 
     const calculateRequirements = () => {
-        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount, recipes);
+        const selectedRecipesForCalc = recipes.filter(r => selectedRecipeIds.includes(r.id));
+        const aggregated = aggregateIngredients(selectedRecipesForCalc, studentCount, recipes);
         const finalLines: RequirementLine[] = [];
 
         aggregated.forEach((value, key) => {
@@ -215,7 +223,7 @@ export default function DetermineRequirementPage() {
         });
     }
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (isDirty) {
             toast({
                 variant: "destructive",
@@ -224,17 +232,32 @@ export default function DetermineRequirementPage() {
             });
             return;
         }
-        // In a real app, you would save this to Firestore.
-        console.log("Saving Requirement:", {
-            course: selectedCourse,
-            courseNumber,
-            studentCount,
-            lines: requirementLines
-        });
-        toast({
-            title: "Requirement Saved (DEMO)",
-            description: `The requirement for ${selectedCourse?.name} (${courseNumber}) has been saved.`,
-        });
+
+        if (!selectedCourse) {
+             toast({ variant: "destructive", title: "Error", description: "No course selected." });
+             return;
+        }
+
+        setIsSaving(true);
+        try {
+            await saveRequirementList({
+                courseId: selectedCourse.id,
+                courseName: selectedCourse.name,
+                courseNumber,
+                studentCount,
+                lines: requirementLines
+            });
+            toast({
+                title: "Requirement Saved",
+                description: `The requirement for ${selectedCourse?.name} (${courseNumber}) has been saved.`,
+            });
+             router.push('/purchasing/requirements-list');
+        } catch (error) {
+             console.error('Failed to save requirement list:', error);
+             toast({ variant: "destructive", title: "Save Failed", description: "Could not save the requirement list." });
+        } finally {
+            setIsSaving(false);
+        }
     }
     
     const handleGenerateShoppingList = () => {
@@ -246,12 +269,11 @@ export default function DetermineRequirementPage() {
             });
             return;
         }
-        // Encode the generated list and pass it to the shopping list page via query params.
         const listToPass = {
             source: `Requirement: ${selectedCourse?.name} (${courseNumber})`,
             items: requirementLines.map(line => ({
                 ...line,
-                recommendedPack: line.selectedPack // Use the user-selected pack
+                recommendedPack: line.selectedPack
             }))
         };
         const encodedList = encodeURIComponent(JSON.stringify(listToPass));
@@ -331,7 +353,7 @@ export default function DetermineRequirementPage() {
                         </>
                     ) : (
                          <div className="text-center text-muted-foreground py-12">
-                            <p>There are no recipes assigned to this course.</p>
+                            <p>There are no recipes assigned to this course type.</p>
                             <Button variant="link" onClick={() => setStage('details')}>Go Back</Button>
                         </div>
                     )}
@@ -421,10 +443,11 @@ export default function DetermineRequirementPage() {
                             Recalculate
                         </Button>
                     )}
-                     <Button variant="outline" onClick={handleSave}>
+                     <Button variant="outline" onClick={handleSave} disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Save className="mr-2 h-4 w-4" />}
                         Save Requirement
                     </Button>
-                     <Button onClick={handleGenerateShoppingList} disabled={isDirty}>
+                     <Button onClick={handleGenerateShoppingList} disabled={isDirty || isSaving}>
                         Generate Shopping List
                     </Button>
                 </CardFooter>

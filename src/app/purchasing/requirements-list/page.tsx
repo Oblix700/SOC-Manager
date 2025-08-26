@@ -1,24 +1,11 @@
 
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { getSavedRequirementLists } from '@/lib/services/requirements-service';
+import { RequirementsListClient } from './requirements-list-client';
 
-export default function Page() {
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Saved Requirements</CardTitle>
-                <CardDescription>
-                    View and manage previously generated requirement lists. This page is under construction.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p>A list of saved requirements will be displayed here.</p>
-            </CardContent>
-        </Card>
-    );
+export default async function RequirementsListPage() {
+  const requirementLists = await getSavedRequirementLists();
+
+  return (
+    <RequirementsListClient initialLists={requirementLists} />
+  );
 }

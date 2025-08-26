@@ -1,5 +1,6 @@
 
 
+
 export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt' | 'cube' | 'bag' | 'jar' | 'leaves' | 'punnet' | 'stalk' | 'clove' | 'tsp' | 'pinch' | 'tbsp' | 'cup';
 
 // Standardized ingredient reference
@@ -10,13 +11,17 @@ export interface RecipeIngredient {
   uom: string; // Allow any string from the UOM collection, but enforce structure.
 }
 
+export interface TextIngredient {
+    text: string;
+}
+
 export interface Recipe {
   id: string;
   recipeNumber: number;
   name: string;
   description: string;
   category: { id: string, name: string };
-  ingredients: RecipeIngredient[];
+  ingredients: (RecipeIngredient | TextIngredient)[];
   courseIds: string[];
   method?: string[];
   notes?: string[];
@@ -145,4 +150,25 @@ export interface IngredientAdmin {
 export interface ScheduledRecipe {
   date: string; // "yyyy-MM-dd"
   recipeIds: string[];
+}
+
+export interface RequirementLine {
+  ingredientId: string;
+  ingredientName: string;
+  categoryId: string;
+  categoryName: string;
+  totalRequired: number;
+  uom: UOM | (string & {});
+  selectedPack: PackSize;
+  qtyToBuy: number;
+}
+
+export interface RequirementList {
+    id: string;
+    courseId: string;
+    courseName: string;
+    courseNumber: string;
+    studentCount: number;
+    createdAt: string; // ISO string date
+    lines: RequirementLine[];
 }
