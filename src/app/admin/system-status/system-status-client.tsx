@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from 'react';
@@ -13,18 +12,23 @@ import {
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, CheckCircle, XCircle, Play, ShieldQuestion, FileKey, Database, BrainCircuit } from 'lucide-react';
-import { performSystemCheck, type CheckResult, type CheckId } from './actions';
+import { performSystemCheck, type CheckResult } from './actions';
+import { checkFirestoreRead, checkFirestoreWrite } from './firebase-actions';
+import { checkAiService } from './ai-actions';
+
 
 type Status = 'idle' | 'running' | 'success' | 'error';
+type CheckId = 'firebaseConfig' | 'firestoreWrite' | 'firestoreRead' | 'aiModel';
 
 interface CheckState {
   id: CheckId;
   label: string;
   status: Status;
   message: string | null;
+  checkFn: () => Promise<CheckResult>;
 }
 
-const initialChecks: Omit<CheckState, 'status' | 'message'>[] = [
+const initialChecks: Omit<CheckState, 'status' | 'message' | 'checkFn'>[] = [
   { id: 'firebaseConfig', label: 'Firebase Environment Config' },
   { id: 'firestoreWrite', label: 'Firestore Write Access' },
   { id: 'firestoreRead', label: 'Firestore Read Access' },
@@ -33,9 +37,17 @@ const initialChecks: Omit<CheckState, 'status' | 'message'>[] = [
 
 
 export function SystemStatusClient() {
+  const checkFunctions: Record<CheckId, () => Promise<CheckResult>> = {
+    firebaseConfig: () => performSystemCheck('firebaseConfig'),
+    firestoreWrite: checkFirestoreWrite,
+    firestoreRead: checkFirestoreRead,
+    aiModel: checkAiService,
+  };
+  
   const [checks, setChecks] = React.useState<CheckState[]>(() =>
-    initialChecks.map(check => ({ ...check, status: 'idle', message: null }))
+    initialChecks.map(check => ({ ...check, status: 'idle', message: null, checkFn: checkFunctions[check.id as CheckId] }))
   );
+  
   const [isRunninngAll, setIsRunningAll] = React.useState(false);
   const [overallStatus, setOverallStatus] = React.useState<Status>('idle');
 
@@ -47,10 +59,10 @@ export function SystemStatusClient() {
     // Reset all statuses to idle before running
     setChecks(prev => prev.map(c => ({ ...c, status: 'idle', message: null })));
     
-    for (const check of initialChecks) {
+    for (const check of checks) {
         setChecks(prev => prev.map(c => c.id === check.id ? { ...c, status: 'running' } : c));
         
-        const result = await performSystemCheck(check.id);
+        const result = await check.checkFn();
 
         setChecks(prev => prev.map(c => c.id === check.id ? { ...c, status: result.success ? 'success' : 'error', message: result.message } : c));
         
