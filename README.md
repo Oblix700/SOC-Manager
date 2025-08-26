@@ -36,8 +36,18 @@ NEXT_AUSTH_URL="YOUR_DEPLOYED_URL_HERE"
 # ===================================================
 GEMINI_API_KEY="YOUR_GEMINI_API_KEY_HERE"
 
+# ===================================================
+# Firebase Admin SDK Service Account (for seeding)
+# Go to Firebase > Project Settings > Service Accounts
+# Click "Generate new private key" and paste the JSON content here.
+# IMPORTANT: Wrap the entire JSON in single quotes.
+# ===================================================
+FIREBASE_SERVICE_ACCOUNT='YOUR_SERVICE_ACCOUNT_JSON_HERE'
+
 ```
 
 ### 3. First Run
 
 Once your `.env` file is set up, you can seed the database by navigating to the **Admin -> Seed Database** page in the application and clicking the "Start Seeding" button.
+
+```
