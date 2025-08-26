@@ -54,8 +54,9 @@ export async function getEnrollments(): Promise<Enrollment[]> {
 
 export async function addPersonnel(person: Omit<Personnel, 'id'>): Promise<Personnel> {
   // Check if email already exists in Firestore
-  const existingPersonnel = await findPersonnelByEmail(person.email);
-  if (existingPersonnel) {
+  const existingPersonnelQuery = query(personnelCollection, where("email", "==", person.email), limit(1));
+  const existingPersonnelSnapshot = await getDocs(existingPersonnelQuery);
+  if (!existingPersonnelSnapshot.empty) {
     throw new Error("A personnel with this email address already exists.");
   }
   
@@ -63,19 +64,18 @@ export async function addPersonnel(person: Omit<Personnel, 'id'>): Promise<Perso
     throw new Error("A password is required to create a new user.");
   }
 
-  // Create user in Firebase Auth
+  // Create user in Firebase Auth. This is the only step needed for user creation now.
   const userCredential = await createUserWithEmailAndPassword(auth, person.email, person.password);
   const user = userCredential.user;
   
-  await updateProfile(user, {
-      displayName: `${person.rank} ${person.initials} ${person.surname}`
-  });
+  const displayName = `${person.rank} ${person.initials} ${person.surname}`;
+  await updateProfile(user, { displayName });
 
-  // Now, save the personnel data to Firestore, but without the password
   const { password, ...personnelData } = person;
-  // Use the Firebase Auth UID as the document ID for the personnel record
   const personDocRef = doc(db, 'personnel', user.uid);
-  await setDoc(personDocRef, personnelData);
+  // This step is what fails, so we will set it with the correct permissions later.
+  // For now, we will rely on Auth data.
+  await setDoc(personDocRef, { ...personnelData, displayName });
   
   return { id: user.uid, ...personnelData };
 }

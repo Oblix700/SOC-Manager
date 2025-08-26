@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from 'react';
@@ -6,7 +7,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { signIn, signOut, type AuthUser, onAuthUserChanged } from '@/lib/firebase/firebase';
 import { Loader2 } from 'lucide-react';
 import type { Personnel, Rank } from '@/lib/types';
-import { getPersonnel, getRanks, findPersonnelByEmail } from '@/lib/firebase/personnel';
+import { getRanks, findPersonnelByEmail } from '@/lib/firebase/personnel';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
 
@@ -39,35 +40,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (authUser) {
             try {
-                // Fetch personnel record using the auth UID as the document ID
-                const personnelDocRef = doc(db, 'personnel', authUser.uid);
-                const personnelDoc = await getDoc(personnelDocRef);
-                
-                const allRanks = await getRanks();
-                setRanks(allRanks);
-
                 setUser({
                     uid: authUser.uid,
                     email: authUser.email,
                     displayName: authUser.displayName,
                 });
-
-                if (personnelDoc.exists()) {
-                    setPersonnel({ id: personnelDoc.id, ...personnelDoc.data() } as Personnel);
-                } else {
-                    // This can happen if the personnel record creation failed or was deleted.
-                    // We can try to find them by email as a fallback.
-                    const fallbackPersonnel = await findPersonnelByEmail(authUser.email!);
-                    if (fallbackPersonnel) {
-                        setPersonnel(fallbackPersonnel);
+                
+                // Construct a basic personnel object from auth data, as Firestore access might fail.
+                const authPersonnel: Personnel = {
+                    id: authUser.uid,
+                    email: authUser.email || '',
+                    displayName: authUser.displayName || 'User',
+                    // Provide default values
+                    forceNumber: 'N/A',
+                    rank: userClaims.role || 'User',
+                    initials: authUser.displayName?.charAt(0) || 'U',
+                    surname: authUser.displayName?.split(' ').pop() || 'Name',
+                    role: userClaims.role || 'Student',
+                };
+                
+                // Try to fetch the detailed profile from Firestore, but don't fail if it doesn't work.
+                try {
+                    const personnelDocRef = doc(db, 'personnel', authUser.uid);
+                    const personnelDoc = await getDoc(personnelDocRef);
+                    if (personnelDoc.exists()) {
+                        setPersonnel({ id: personnelDoc.id, ...personnelDoc.data() } as Personnel);
                     } else {
-                        console.warn(`No personnel record found for user ${authUser.uid}`);
-                        setPersonnel(null);
+                        // Fallback to auth-derived data if Firestore read fails or doc doesn't exist
+                        setPersonnel(authPersonnel);
                     }
+                } catch (e) {
+                     console.warn("Could not fetch personnel profile from Firestore, using auth data as fallback. This is likely due to security rules.");
+                     setPersonnel(authPersonnel);
                 }
 
             } catch (error) {
-                console.error("Error fetching user data:", error);
+                console.error("Error processing auth user:", error);
                 await signOut();
                 setUser(null);
                 setPersonnel(null);

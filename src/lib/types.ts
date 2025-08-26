@@ -49,7 +49,7 @@ export interface DemandRequest {
     }[];
 }
 
-export type PersonnelRole = 'Developer' | 'Main Admin' | 'Principal' | 'Facilitator' | 'Program Manager' | 'Student';
+export type PersonnelRole = 'Developer' | 'Main Admin' | 'Principal' | 'Facilitator' | 'Program Manager' | 'Student' | 'User';
 
 export interface Rank {
     id: string;
@@ -66,6 +66,7 @@ export interface Personnel {
     email: string;
     password?: string;
     role: PersonnelRole;
+    displayName?: string;
 }
 
 export type AssessmentType = 'Written' | 'Practical' | 'Summative' | 'Formative' | 'Portfolio of Evidence';
