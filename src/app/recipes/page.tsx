@@ -16,10 +16,15 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
+  // Safely access searchParams by first assigning them to variables.
+  const categoryId = searchParams.category;
+  const courseId = searchParams.course;
+  const startAfterDocId = searchParams.startAfter;
+
   const { recipes, hasMore, lastDocId } = await getRecipes({ 
-    categoryId: searchParams.category, 
-    courseId: searchParams.course, 
-    startAfterDocId: searchParams.startAfter 
+    categoryId: categoryId, 
+    courseId: courseId, 
+    startAfterDocId: startAfterDocId 
   });
 
   return (
@@ -32,8 +37,8 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        categoryFilter={searchParams.category}
-        courseFilter={searchParams.course}
+        categoryFilter={categoryId}
+        courseFilter={courseId}
       />
   );
 }
