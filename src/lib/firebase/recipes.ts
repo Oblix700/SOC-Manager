@@ -21,24 +21,25 @@ import type { Recipe, RecipeIngredient } from '../types';
 const recipesCollection = collection(db, 'recipes');
 
 export async function getRecipes(filters?: { categoryId?: string; courseId?: string; limit?: number }): Promise<Recipe[]> {
-    const constraints: QueryConstraint[] = [orderBy('recipeNumber', 'desc')]; // Order by recipeNumber to get recent ones
+    const constraints: QueryConstraint[] = [];
     
+    // Default sort order
+    constraints.push(orderBy('name'));
+
     if (filters?.categoryId && filters.categoryId !== 'all') {
         constraints.push(where('category.id', '==', filters.categoryId));
     }
     if (filters?.courseId && filters.courseId !== 'all') {
         constraints.push(where('courseIds', 'array-contains', filters.courseId));
     }
+    
+    // If a limit is provided, it's likely for a "latest" query, so we sort by recipe number instead.
     if (filters?.limit) {
+        // Remove the name sort and add a recipeNumber sort
+        constraints.shift(); 
+        constraints.unshift(orderBy('recipeNumber', 'desc'));
         constraints.push(limit(filters.limit));
     }
-
-    // If no specific filters are applied that would change the default sort order, sort by name for the main list
-    if (!filters?.limit) {
-        constraints.shift(); // remove the recipeNumber sort
-        constraints.unshift(orderBy('name')); // add name sort
-    }
-
 
     const q = query(recipesCollection, ...constraints);
     const snapshot = await getDocs(q);
@@ -52,6 +53,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     if (docSnap.exists()) {
         return { id: docSnap.id, ...docSnap.data() } as Recipe;
     } else {
+        console.warn(`Recipe with id ${id} not found.`);
         return null;
     }
 }
@@ -86,8 +88,8 @@ export async function batchUpdateIngredientInRecipes(recipeIds: string[], fromIn
 
     if (recipeDoc.exists()) {
       const recipeData = recipeDoc.data() as Recipe;
-      const updatedIngredients = recipeData.ingredients.map((ing: RecipeIngredient) => {
-        if (ing.type === 'ingredient' && ing.id === fromIngredientId) {
+      const updatedIngredients = recipeData.ingredients.map((ing) => {
+        if ('id' in ing && ing.type === 'ingredient' && ing.id === fromIngredientId) {
           return { ...ing, id: toIngredientId };
         }
         return ing;

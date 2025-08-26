@@ -9,6 +9,7 @@ export interface RecipeIngredient {
   uom: UOM | (string & {});
 }
 
+// TextIngredient is deprecated and should be migrated away from.
 export interface TextIngredient {
     text: string;
 }
@@ -19,7 +20,7 @@ export interface Recipe {
   name: string;
   description: string;
   category: RecipeCategory;
-  ingredients: RecipeIngredient[] | TextIngredient[];
+  ingredients: (RecipeIngredient | TextIngredient)[]; // Kept for compatibility, but new recipes should only use RecipeIngredient
   courseIds: string[];
   method?: string[];
   notes?: string[];
@@ -145,5 +146,3 @@ export interface ScheduledRecipe {
   date: string; // "yyyy-MM-dd"
   recipeIds: string[];
 }
-
-    

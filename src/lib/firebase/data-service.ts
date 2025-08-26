@@ -1,5 +1,5 @@
 
-import { getRecipes } from './recipes';
+import { getRecipe, getRecipes } from './recipes';
 import { getIngredients } from './ingredients';
 import { getCourses } from './courses';
 import { getRecipeCategories } from './recipe-categories';
@@ -18,10 +18,11 @@ export async function getDashboardData() {
 }
 
 export async function getRecipePageData(id: string) {
+    // Optimized to fetch only what's necessary for the page
     const [recipe, allIngredients, allRecipes] = await Promise.all([
-        getRecipes().then(all => all.find(r => r.id === id) || null),
-        getIngredients(),
-        getRecipes()
+        getRecipe(id), // Fetch the single recipe by its ID
+        getIngredients(), // Still needed for resolving ingredient names
+        getRecipes() // Still needed for resolving sub-recipe names
     ]);
     return { recipe, allIngredients, allRecipes };
 }

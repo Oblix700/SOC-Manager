@@ -33,11 +33,11 @@ interface RecipeDetailClientProps {
 }
 
 function isRecipeIngredient(ingredient: any): ingredient is RecipeIngredient {
-    return ingredient && typeof ingredient.id === 'string' && typeof ingredient.type === 'string';
+    return ingredient && typeof ingredient.id === 'string' && typeof ingredient.type === 'string' && typeof ingredient.quantity === 'number';
 }
 
 function isTextIngredient(ingredient: any): ingredient is TextIngredient {
-    return ingredient && typeof ingredient.text === 'string';
+    return ingredient && typeof ingredient.text === 'string' && !ingredient.id;
 }
 
 
@@ -70,7 +70,7 @@ export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: Recip
             </div>
              <div className="w-full md:w-1/3 aspect-video relative">
                 <Image
-                    src="https://placehold.co/600x400.png"
+                    src="https://picsum.photos/600/400"
                     alt={`Image of ${recipe.name}`}
                     data-ai-hint="recipe food"
                     fill
@@ -165,5 +165,3 @@ export function RecipeDetailClient({ recipe, allIngredients, allRecipes }: Recip
     </div>
   );
 }
-
-    
