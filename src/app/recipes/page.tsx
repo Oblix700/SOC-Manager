@@ -18,6 +18,7 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
+  // Pass the searchParams directly to the data fetching function
   const recipes = await getRecipes({ categoryId, courseId });
 
   return (
