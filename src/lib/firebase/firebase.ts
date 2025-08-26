@@ -149,11 +149,21 @@ export async function deleteTestDocument(userId: string) {
 }
 
 
-export async function checkFirebaseConnection(userId: string) {
+export async function checkFirebaseConnection() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    return { success: false, error: 'Firebase config is not set in .env file.', data: null };
+    return { success: false, error: 'Firebase config is not set in .env file.'};
   }
-  return readTestDocument(userId);
+
+  try {
+    // A simple, unauthenticated read to check connectivity and config.
+    // This will likely fail on security rules if they are restrictive,
+    // but it's a good basic check that the project ID and API key are valid.
+    const q = query(collection(db, 'system-status-test-public'), limit(1));
+    await getDocs(q);
+    return { success: true, error: null };
+  } catch (e) {
+    return handleFirebaseError(e);
+  }
 }
 
 export {db, auth};

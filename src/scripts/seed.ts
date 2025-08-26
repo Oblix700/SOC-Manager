@@ -1,6 +1,6 @@
 
 import { collection, getDocs, addDoc, writeBatch, query, where, getCountFromServer, doc, type DocumentReference } from 'firebase/firestore';
-import { db } from '../lib/firebase/firebase';
+import { db } from '../src/lib/firebase/firebase';
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Assessment, Course, Recipe, RecipeCategory, CourseType, RecipeIngredient } from '@/lib/types';
