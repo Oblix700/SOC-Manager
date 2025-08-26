@@ -3,29 +3,12 @@
 
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
-import { headers } from 'next/headers';
+import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
 
 export interface CheckResult {
   success: boolean;
   message: string;
 }
-
-// This helper function is a placeholder for getting the current user's UID on the server.
-// In a real app with server-side auth state management, this would be more direct.
-async function getCurrentUserId(): Promise<string | null> {
-    // This is a simplified example. In a real app, you'd get the user from the session.
-    // For this check, we assume an admin is running it and can provide their UID
-    // For now, we will simulate this for the purpose of the check. A more robust
-    // solution would involve session management.
-    try {
-        // A placeholder UID for the purpose of creating a unique document path.
-        // In a real app, this should be the actual authenticated user's UID.
-        return 'system-status-check-user';
-    } catch (e) {
-        return null;
-    }
-}
-
 
 const checkFirebaseConfig = async (): Promise<CheckResult> => {
   const requiredVars = [
@@ -48,10 +31,8 @@ const checkFirebaseConfig = async (): Promise<CheckResult> => {
 };
 
 const checkFirestoreWrite = async (): Promise<CheckResult> => {
-  const userId = await getCurrentUserId();
-  if (!userId) return { success: false, message: 'Could not determine user for test.' };
-  
-  const testDocRef = doc(db, 'system-status-test', userId);
+  const testId = 'system-status-check';
+  const testDocRef = doc(db, 'system-status-test', testId);
   try {
     await setDoc(testDocRef, { timestamp: new Date().toISOString(), status: 'write_ok' });
     return { success: true, message: 'Successfully wrote a test document to Firestore.' };
@@ -61,10 +42,8 @@ const checkFirestoreWrite = async (): Promise<CheckResult> => {
 };
 
 const checkFirestoreRead = async (): Promise<CheckResult> => {
-    const userId = await getCurrentUserId();
-    if (!userId) return { success: false, message: 'Could not determine user for test.' };
-    
-    const testDocRef = doc(db, 'system-status-test', userId);
+    const testId = 'system-status-check';
+    const testDocRef = doc(db, 'system-status-test', testId);
     try {
         const docSnap = await getDoc(testDocRef);
         if (docSnap.exists()) {
@@ -79,45 +58,39 @@ const checkFirestoreRead = async (): Promise<CheckResult> => {
 };
 
 const checkAiService = async (): Promise<CheckResult> => {
-  try {
-    const headersList = headers();
-    const host = headersList.get('host') || 'localhost:3000';
-    const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
-    const apiUrl = `${protocol}://${host}/api/genkit/categorizeRecipeFlow`;
+  // Check if the Gemini API key is present in the environment variables.
+  if (!process.env.GEMINI_API_KEY) {
+      return {
+          success: false,
+          message: 'The GEMINI_API_KEY environment variable is not set. Please add it to your .env file.'
+      };
+  }
 
+  try {
     const requestBody = {
-      input: {
         name: "Test Recipe",
         description: "A test to check AI connectivity.",
         categories: [{ id: "1", name: "Test Category" }]
-      }
     };
-
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!response.ok) {
-        const errorBody = await response.text();
-        return {
-            success: false,
-            message: `Failed to communicate with AI service at ${apiUrl}. Status: ${response.status}. Body: ${errorBody}`
-        };
-    }
     
-    const result = await response.json();
+    // Directly invoke the AI flow
+    const result = await categorizeRecipe(requestBody);
 
-    if (result && result.output && result.output.categoryId) {
-        return { success: true, message: `Successfully received a valid response from the AI service endpoint at ${apiUrl}.` };
+    if (result && result.categoryId) {
+        return { success: true, message: `Successfully received a valid response from the Genkit AI service.` };
     }
 
     return { success: false, message: `Received an unexpected but successful response from the AI flow: ${JSON.stringify(result)}` };
   } catch (e: any) {
-      return { success: false, message: `Failed to execute AI flow. Reason: ${e.message}` };
+      // Provide a more helpful error message for common API key issues.
+      let detailedMessage = e.message;
+      if (e.message?.includes('API key not valid')) {
+          detailedMessage = 'The provided GEMINI_API_KEY is not valid. Please check the key in your .env file.';
+      }
+      return { success: false, message: `Failed to execute AI flow. Reason: ${detailedMessage}` };
   }
 };
+
 
 const checkFunctions: Record<string, () => Promise<CheckResult>> = {
   firebaseConfig: checkFirebaseConfig,
