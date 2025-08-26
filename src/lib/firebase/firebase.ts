@@ -19,7 +19,7 @@ import {
     type User as FirebaseUser,
 } from 'firebase/auth';
 
-// Your web app's Firebase configuration
+// Your web app's Firebase configuration is read from environment variables
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
