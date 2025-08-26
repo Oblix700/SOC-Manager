@@ -28,8 +28,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import type { Course, Recipe, RecipeIngredient, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
+import type { Course, Recipe, IngredientAdmin, UOM, PackSize, IngredientCategory } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -38,10 +37,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getCourses } from '@/lib/firebase/courses';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { getRecipes } from '@/lib/services/recipe-service';
+import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
+import { aggregateIngredients, determineBestPackaging } from '@/lib/domain/requirements-calculator';
+import { useRouter } from 'next/navigation';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -53,7 +54,7 @@ type RequirementFormValues = z.infer<typeof requirementSchema>;
 
 type Stage = 'details' | 'recipes' | 'requirements';
 
-interface RequirementLine {
+export interface RequirementLine {
   ingredientId: string;
   ingredientName: string;
   categoryId: string;
@@ -66,6 +67,7 @@ interface RequirementLine {
 
 export default function DetermineRequirementPage() {
     const { toast } = useToast();
+    const router = useRouter();
     const [stage, setStage] = React.useState<Stage>('details');
     const [courses, setCourses] = React.useState<Course[]>([]);
     const [recipes, setRecipes] = React.useState<Recipe[]>([]);
@@ -89,11 +91,11 @@ export default function DetermineRequirementPage() {
     React.useEffect(() => {
         const fetchInitialData = async () => {
             try {
-                const [categoriesData, ingredientsData, coursesData, recipesData] = await Promise.all([
+                const [categoriesData, ingredientsData, coursesData, { recipes: recipesData }] = await Promise.all([
                   getIngredientCategories(),
                   getIngredients(),
                   getCourses(),
-                  getRecipes(),
+                  getRecipes({ disablePagination: true }),
                 ]);
                 setIngredientCategories(categoriesData);
                 setIngredients(ingredientsData);
@@ -119,8 +121,9 @@ export default function DetermineRequirementPage() {
     };
     
     const courseRecipes = React.useMemo(() => {
-        if (!selectedCourse) return [];
-        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse.id));
+        if (!selectedCourse?.id) return [];
+        // The course-recipe link is now based on `courseTypeId` on the recipe
+        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse?.id ?? ''));
     }, [selectedCourse, recipes]);
     
     const groupedCourseRecipes = React.useMemo(() => {
@@ -149,57 +152,9 @@ export default function DetermineRequirementPage() {
             checked ? [...prev, recipeId] : prev.filter(id => id !== recipeId)
         );
     };
-    
-    const aggregateIngredients = (selectedRecipeIds: string[], studentCount: number): Map<string, { total: number; uom: UOM | (string & {}) }> => {
-        const ingredientTotals = new Map<string, { total: number; uom: UOM | (string & {}) }>();
-
-        function processRecipe(recipe: Recipe, multiplier: number) {
-            recipe.ingredients.forEach(ing => {
-                if (ing.type === 'recipe') {
-                    const subRecipe = recipes.find(r => r.id === ing.id);
-                    if (subRecipe) {
-                        processRecipe(subRecipe, multiplier * ing.quantity);
-                    }
-                } else {
-                    const existing = ingredientTotals.get(ing.id);
-                    if (existing) {
-                        // This simple aggregation assumes UOMs are the same. A real implementation would need a conversion system.
-                        existing.total += ing.quantity * multiplier;
-                    } else {
-                        ingredientTotals.set(ing.id, { total: ing.quantity * multiplier, uom: ing.uom });
-                    }
-                }
-            });
-        }
-        
-        const selectedRecipes = recipes.filter(r => selectedRecipeIds.includes(r.id));
-        selectedRecipes.forEach(recipe => processRecipe(recipe, studentCount));
-
-        return ingredientTotals;
-    };
-    
-    const determineBestPackaging = (ingredient: IngredientAdmin, requiredQty: number): { recommendedPack: PackSize, qtyToBuy: number } => {
-        const defaultPack: PackSize = { size: 1, uom: 'each' };
-        if (!ingredient.packSizes || ingredient.packSizes.length === 0) {
-            return { recommendedPack: defaultPack, qtyToBuy: Math.ceil(requiredQty) };
-        }
-
-        const suitablePacks = ingredient.packSizes.filter(p => p.size >= requiredQty);
-        let bestPack: PackSize;
-
-        if (suitablePacks.length > 0) {
-            bestPack = suitablePacks.sort((a, b) => a.size - b.size)[0];
-        } else {
-            bestPack = [...ingredient.packSizes].sort((a, b) => b.size - a.size)[0];
-        }
-        
-        const qtyToBuy = Math.ceil(requiredQty / bestPack.size);
-        
-        return { recommendedPack: bestPack, qtyToBuy };
-    }
 
     const calculateRequirements = () => {
-        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount);
+        const aggregated = aggregateIngredients(selectedRecipeIds, studentCount, recipes);
         const finalLines: RequirementLine[] = [];
 
         aggregated.forEach((value, key) => {
@@ -277,10 +232,32 @@ export default function DetermineRequirementPage() {
             lines: requirementLines
         });
         toast({
-            title: "Requirement Saved",
+            title: "Requirement Saved (DEMO)",
             description: `The requirement for ${selectedCourse?.name} (${courseNumber}) has been saved.`,
         });
     }
+    
+    const handleGenerateShoppingList = () => {
+        if (isDirty) {
+            toast({
+                variant: "destructive",
+                title: "Unsaved Changes",
+                description: "Please recalculate quantities before proceeding.",
+            });
+            return;
+        }
+        // Encode the generated list and pass it to the shopping list page via query params.
+        const listToPass = {
+            source: `Requirement: ${selectedCourse?.name} (${courseNumber})`,
+            items: requirementLines.map(line => ({
+                ...line,
+                recommendedPack: line.selectedPack // Use the user-selected pack
+            }))
+        };
+        const encodedList = encodeURIComponent(JSON.stringify(listToPass));
+        router.push(`/purchasing/shopping-list?pre-generated=${encodedList}`);
+    };
+
 
     const groupedRequirementLines = React.useMemo(() => {
         return requirementLines.reduce((acc, line) => {
@@ -447,7 +424,7 @@ export default function DetermineRequirementPage() {
                      <Button variant="outline" onClick={handleSave}>
                         Save Requirement
                     </Button>
-                     <Button>
+                     <Button onClick={handleGenerateShoppingList} disabled={isDirty}>
                         Generate Shopping List
                     </Button>
                 </CardFooter>

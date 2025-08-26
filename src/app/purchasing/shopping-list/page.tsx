@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, PackSize } from '@/lib/types';
+import type { Recipe, IngredientAdmin, IngredientCategory, PackSize, UnitOfMeasure } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -24,7 +24,8 @@ import { useToast } from '@/hooks/use-toast';
 import { getRecipes } from '@/lib/services/recipe-service';
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
-import { UnitOfMeasure } from '@/lib/types';
+import { aggregateIngredients, determineBestPackaging } from '@/lib/domain/requirements-calculator';
+import { useSearchParams } from 'next/navigation';
 
 const shoppingListSchema = z.object({
   recipeIds: z.array(z.string()).min(1, 'Please select at least one recipe.'),
@@ -46,10 +47,12 @@ interface ShoppingListItem {
 
 export default function ShoppingListPage() {
     const { toast } = useToast();
+    const searchParams = useSearchParams();
     const [recipes, setRecipes] = React.useState<Recipe[]>([]);
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
+    const [listTitle, setListTitle] = React.useState<string>('Your Shopping List');
     const [isLoading, setIsLoading] = React.useState(true);
     
 
@@ -72,6 +75,19 @@ export default function ShoppingListPage() {
                 setRecipes(recipesData);
                 setIngredients(ingredientsData);
                 setIngredientCategories(categoriesData);
+
+                // Check for a pre-generated list from the requirements page
+                const preGeneratedList = searchParams.get('pre-generated');
+                if (preGeneratedList) {
+                    try {
+                        const decodedList = JSON.parse(decodeURIComponent(preGeneratedList));
+                        setShoppingList(decodedList.items);
+                        setListTitle(decodedList.source || 'Pre-Generated List');
+                    } catch (e) {
+                        console.error("Failed to parse pre-generated shopping list:", e);
+                        toast({ variant: "destructive", title: "Error", description: "Could not load the pre-generated shopping list." });
+                    }
+                }
             } catch (error) {
                 console.error("Failed to fetch data:", error);
                 toast({ variant: "destructive", title: "Error", description: "Failed to load page data." });
@@ -80,69 +96,11 @@ export default function ShoppingListPage() {
             }
         };
         fetchInitialData();
-    }, [toast]);
-
-    const aggregateIngredients = (selectedRecipeIds: string[]): Map<string, { total: number; uom: string }> => {
-        const ingredientTotals = new Map<string, { total: number; uom: string }>();
-
-        function processIngredients(recipeIngredients: RecipeIngredient[]) {
-            recipeIngredients.forEach(ing => {
-                if (ing.type === 'recipe') {
-                    const subRecipe = recipes.find(r => r.id === ing.id);
-                    if (subRecipe) {
-                        // This assumes the quantity of the sub-recipe is 1. 
-                        // A more advanced version would multiply by ing.quantity.
-                        processIngredients(subRecipe.ingredients);
-                    }
-                } else {
-                    const existing = ingredientTotals.get(ing.id);
-                    if (existing) {
-                        // Note: This simple aggregation assumes UOMs are the same.
-                        // A real implementation would need a conversion system.
-                        existing.total += ing.quantity;
-                    } else {
-                        ingredientTotals.set(ing.id, { total: ing.quantity, uom: ing.uom });
-                    }
-                }
-            });
-        }
-        
-        const selectedRecipes = recipes.filter(r => selectedRecipeIds.includes(r.id));
-        selectedRecipes.forEach(recipe => processIngredients(recipe.ingredients));
-
-        return ingredientTotals;
-    };
-    
-    const determineBestPackaging = (ingredient: IngredientAdmin, requiredQty: number): { recommendedPack: PackSize, qtyToBuy: number } => {
-        const defaultPack: PackSize = { size: 1, uom: 'each' };
-        if (!ingredient.packSizes || ingredient.packSizes.length === 0) {
-            return { recommendedPack: defaultPack, qtyToBuy: Math.ceil(requiredQty) };
-        }
-
-        // Find the pack size that is closest to the required quantity without being too small,
-        // or the largest one if all are smaller.
-        let bestPack = ingredient.packSizes.reduce((best, current) => {
-            if (current.size >= requiredQty) {
-                // Of the packs that are big enough, find the smallest one
-                return (best.size >= requiredQty && current.size < best.size) ? current : best;
-            } else {
-                 // Of the packs that are too small, find the largest one
-                 return current.size > best.size ? current : best;
-            }
-        }, ingredient.packSizes[0] ?? defaultPack);
-        
-        // If the best pack is still smaller than what's needed, find the largest available pack.
-        if (bestPack.size < requiredQty) {
-           bestPack = ingredient.packSizes.reduce((largest, current) => current.size > largest.size ? current : largest, bestPack);
-        }
-
-        const qtyToBuy = Math.ceil(requiredQty / bestPack.size);
-        
-        return { recommendedPack: bestPack, qtyToBuy };
-    }
+    }, [toast, searchParams]);
 
     const onSubmit = (data: ShoppingListFormValues) => {
-        const aggregated = aggregateIngredients(data.recipeIds);
+        // Assume 1 student for ad-hoc list generation
+        const aggregated = aggregateIngredients(data.recipeIds, 1, recipes);
         const finalList: ShoppingListItem[] = [];
 
         aggregated.forEach((value, key) => {
@@ -163,9 +121,9 @@ export default function ShoppingListPage() {
             }
         });
         
-        // Group by category
-        finalList.sort((a, b) => a.categoryName.localeCompare(b.categoryName));
+        finalList.sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.ingredientName.localeCompare(b.ingredientName));
         setShoppingList(finalList);
+        setListTitle('Generated from selected recipes');
     };
 
     if (isLoading) {
@@ -180,9 +138,9 @@ export default function ShoppingListPage() {
                 <Card>
                     <form onSubmit={form.handleSubmit(onSubmit)}>
                         <CardHeader>
-                            <CardTitle>Generate Shopping List</CardTitle>
+                            <CardTitle>Generate Ad-Hoc List</CardTitle>
                             <CardDescription>
-                                Select the recipes you plan to make, and we'll calculate all the ingredients you need to buy.
+                                Select recipes to create a simple shopping list, assuming a quantity of one for each.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -224,9 +182,9 @@ export default function ShoppingListPage() {
             <div className="lg:col-span-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Your Shopping List</CardTitle>
+                        <CardTitle>{listTitle}</CardTitle>
                         <CardDescription>
-                            Here are the consolidated ingredients required for your selected recipes, with recommended purchasing quantities.
+                            Here are the consolidated ingredients required, with recommended purchasing quantities.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -247,7 +205,7 @@ export default function ShoppingListPage() {
                                         <TableRow key={item.ingredientId}>
                                             <TableCell><Badge variant="outline">{item.categoryName}</Badge></TableCell>
                                             <TableCell className="font-medium">{item.ingredientName}</TableCell>
-                                            <TableCell>{item.totalRequired} {item.uom}</TableCell>
+                                            <TableCell>{item.totalRequired.toFixed(2)} {item.uom}</TableCell>
                                             <TableCell>
                                                 <Badge variant="secondary">
                                                     {item.recommendedPack.size} {item.recommendedPack.uom}
@@ -261,7 +219,7 @@ export default function ShoppingListPage() {
                             </Table>
                          ) : (
                             <div className="text-center text-muted-foreground py-12">
-                                <p>Your selected recipes have no ingredients, or the ingredients are not in the master list.</p>
+                                <p>This list has no ingredients.</p>
                             </div>
                          )
                        ) : (
