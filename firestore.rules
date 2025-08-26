@@ -4,64 +4,75 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check if the user is authenticated
+    // Helper function to check if a user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // By default, deny all reads and writes.
-    // We will open up specific collections below.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // Allow authenticated users to read public-access collections.
-    // This is a good practice for collections that are not user-specific.
-    match /course-types/{docId} {
+    // Allow authenticated users to read from most collections
+    match /{collection}/{doc} {
       allow read: if isAuthenticated();
-      // Write access should be restricted to Admins
-      allow write: if false;
     }
     
-    match /recipe-categories/{docId} {
-      allow read: if isAuthenticated();
-      allow write: if false;
-    }
-
-    match /ranks/{docId} {
-        allow read: if isAuthenticated();
-        allow write: if false;
-    }
-
-    match /uoms/{docId} {
-        allow read: if isAuthenticated();
-        allow write: if false;
-    }
-
-    // Allow users to read their own personnel file.
+    // Allow users to manage their own personnel document
     match /personnel/{userId} {
-      allow read: if isAuthenticated() && request.auth.uid == userId;
-      // Creation is handled by a trusted process (Admin UI / Cloud Function)
-      // Updates should be more granular (e.g. user can update their own contact info)
-      allow write: if false; 
+      allow read: if isAuthenticated();
+      allow create, update: if request.auth.uid == userId;
     }
 
-    // Recipes are public to all authenticated users for now.
-    match /recipes/{recipeId} {
-        allow read: if isAuthenticated();
-        allow write: if false; // Writing should be restricted to admins/instructors
+    // Allow authenticated users to write to these specific collections
+    match /courses/{courseId} {
+      allow write: if isAuthenticated();
     }
 
-    // For system status checks to work without full auth.
-    match /system-status-test-public/{docId} {
-        allow read, write: if true;
+    match /course-types/{courseTypeId} {
+      allow write: if isAuthenticated();
     }
 
-     match /system-status-test/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    match /ingredients/{ingredientId} {
+      allow write: if isAuthenticated();
     }
     
-    // All other collections are locked down and should be given rules
-    // as the features are built out. E.g., ingredients, courses, etc.
+    match /ingredient-categories/{categoryId} {
+        allow write: if isAuthenticated();
+    }
+
+    match /recipes/{recipeId} {
+        allow write: if isAuthenticated();
+    }
+    
+    match /recipe-categories/{categoryId} {
+        allow write: if isAuthenticated();
+    }
+
+    match /ranks/{rankId} {
+        allow write: if isAuthenticated();
+    }
+    
+    match /uoms/{uomId} {
+        allow write: if isAuthenticated();
+    }
+    
+    match /enrollments/{enrollmentId} {
+        allow write: if isAuthenticated();
+    }
+    
+    match /requirements/{reqId} {
+      allow write: if isAuthenticated();
+    }
+    
+    match /scheduled-recipes/{date} {
+      allow write: if isAuthenticated();
+    }
+
+    // Public read for system status check
+    match /system-status-test-public/{docId} {
+        allow read: if true;
+    }
+    
+    // Allow users to manage their own test doc
+    match /system-status-test/{userId} {
+        allow read, write, delete: if request.auth.uid == userId;
+    }
   }
 }
