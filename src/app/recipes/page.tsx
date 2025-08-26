@@ -6,7 +6,7 @@ import { getRecipes } from '@/lib/services/recipe-service';
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: { category?: string; course?: string; startAfter?: string };
+  searchParams: { [key: string]: string | string[] | undefined };
 }) {
   const {
     masterIngredients,
@@ -16,10 +16,9 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
-  // Safely access searchParams by first assigning them to variables.
-  const categoryId = searchParams.category;
-  const courseId = searchParams.course;
-  const startAfterDocId = searchParams.startAfter;
+  const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
+  const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
+  const startAfterDocId = typeof searchParams.startAfter === 'string' ? searchParams.startAfter : undefined;
 
   const { recipes, hasMore, lastDocId } = await getRecipes({ 
     categoryId: categoryId, 
