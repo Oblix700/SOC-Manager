@@ -62,7 +62,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { categorizeRecipe } from '@/ai/flows/categorize-recipe-flow';
+import { categorizeRecipe } from '@/app/api/genkit/flows/categorize-recipe-flow';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
