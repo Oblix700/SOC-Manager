@@ -12,6 +12,7 @@ import {
   where,
   limit,
   getDoc,
+  setDoc,
 } from 'firebase/firestore';
 import { db, auth } from './firebase';
 import type { Enrollment, Personnel, Rank } from '../types';
@@ -34,8 +35,8 @@ export async function findPersonnelByEmail(email: string): Promise<Personnel | n
     if (snapshot.empty) {
         return null;
     }
-    const doc = snapshot.docs[0];
-    return { id: doc.id, ...doc.data() } as Personnel;
+    const docData = snapshot.docs[0];
+    return { id: docData.id, ...docData.data() } as Personnel;
 }
 
 
