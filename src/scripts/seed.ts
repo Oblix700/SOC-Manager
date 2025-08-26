@@ -4,7 +4,7 @@
  * npm run db:seed
  */
 import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirestore, CollectionReference } from 'firebase-admin/firestore';
 import { promises as fs } from 'fs';
 import path from 'path';
 
@@ -40,12 +40,61 @@ try {
 
 const db = getFirestore();
 
+async function deleteCollection(collectionRef: CollectionReference, batchSize: number = 50) {
+    const query = collectionRef.limit(batchSize);
+    let deleted = 0;
+
+    while (true) {
+        const snapshot = await query.get();
+        if (snapshot.size === 0) {
+            return deleted;
+        }
+
+        const batch = db.batch();
+        snapshot.docs.forEach(doc => {
+            batch.delete(doc.ref);
+        });
+        await batch.commit();
+
+        deleted += snapshot.size;
+    }
+}
+
+
 async function seedDatabase() {
     console.log('Starting database seed process using Admin SDK...');
 
     const filePath = path.join(process.cwd(), 'scripts/seed-data.json');
     const jsonData = await fs.readFile(filePath, 'utf-8');
     const { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd, assessmentsToAdd } = JSON.parse(jsonData);
+
+    // =================================================================
+    // 0. Delete all existing data
+    // =================================================================
+    console.log('Deleting all existing data for a fresh start...');
+    const collectionsToDelete = [
+        'recipes',
+        'assessments',
+        'courses',
+        'course-types',
+        'recipe-categories',
+        'personnel', // Note: This will delete users from Firestore but not from Firebase Auth
+        'ranks',
+        'uoms',
+        'ingredient-categories',
+        'ingredients',
+        'enrollments',
+    ];
+
+    for (const collectionName of collectionsToDelete) {
+        const collectionRef = db.collection(collectionName);
+        const numDeleted = await deleteCollection(collectionRef);
+        if (numDeleted > 0) {
+            console.log(`  Deleted ${numDeleted} documents from "${collectionName}"`);
+        }
+    }
+    console.log('Finished deleting existing data.');
+
 
     const courseTypesCollection = db.collection('course-types');
     const recipeCategoriesCollection = db.collection('recipe-categories');
@@ -58,47 +107,25 @@ async function seedDatabase() {
     // =================================================================
     console.log('Seeding course types and recipe categories...');
     let setupBatch = db.batch();
-    const existingCourseTypesSnapshot = await courseTypesCollection.get();
-    const existingCourseTypes = new Map(existingCourseTypesSnapshot.docs.map(d => [d.data().name.toLowerCase(), d.id]));
     
-    const existingRecipeCategoriesSnapshot = await recipeCategoriesCollection.get();
-    const existingRecipeCategories = new Map(existingRecipeCategoriesSnapshot.docs.map(d => [d.data().name.toLowerCase(), d.id]));
-
-    let orderCounter = existingCourseTypes.size;
+    let orderCounter = 0;
     for (const courseType of courseTypesToAdd) {
-        if (!existingCourseTypes.has(courseType.name.toLowerCase())) {
-            const courseTypeRef = courseTypesCollection.doc();
-            setupBatch.set(courseTypeRef, { ...courseType, order: orderCounter });
-            orderCounter++;
-            console.log(`  Queueing course type: "${courseType.name}"`);
-        }
+        const courseTypeRef = courseTypesCollection.doc();
+        setupBatch.set(courseTypeRef, { ...courseType, order: orderCounter });
+        orderCounter++;
+        console.log(`  Queueing course type: "${courseType.name}"`);
     }
     for (const category of recipeCategoriesToAdd) {
-        if (!existingRecipeCategories.has(category.name.toLowerCase())) {
-            const categoryRef = recipeCategoriesCollection.doc();
-            setupBatch.set(categoryRef, { name: category.name.trim() });
-            console.log(`  Queueing recipe category: "${category.name}"`);
-        }
+        const categoryRef = recipeCategoriesCollection.doc();
+        setupBatch.set(categoryRef, { name: category.name.trim() });
+        console.log(`  Queueing recipe category: "${category.name}"`);
     }
     await setupBatch.commit();
     console.log('Finished seeding course types and recipe categories.');
     
-    // =================================================================
-    // 2. Clear existing dependent data (Recipes and Assessments)
-    // =================================================================
-    console.log('Clearing existing recipes and assessments for a clean import...');
-    let deleteBatch = db.batch();
-    const [existingRecipes, existingAssessments] = await Promise.all([
-        recipesCollection.get(),
-        assessmentsCollection.get()
-    ]);
-    existingRecipes.forEach(doc => deleteBatch.delete(doc.ref));
-    existingAssessments.forEach(doc => deleteBatch.delete(doc.ref));
-    await deleteBatch.commit();
-    console.log(`  Deleted ${existingRecipes.size} recipes and ${existingAssessments.size} assessments.`);
     
     // =================================================================
-    // 3. Fetch all reference data needed for linking
+    // 2. Fetch all reference data needed for linking
     // =================================================================
     console.log('Fetching all reference data (courses, categories)...');
     const [allCoursesSnapshot, allCourseTypesSnapshot, allCategoriesSnapshot] = await Promise.all([
@@ -112,7 +139,7 @@ async function seedDatabase() {
     console.log('Reference maps created.');
 
     // =================================================================
-    // 4. Seed Assessments and Recipes in a single, large batch
+    // 3. Seed Assessments and Recipes in a single, large batch
     // =================================================================
     let mainBatch = db.batch();
     
@@ -184,7 +211,7 @@ async function seedDatabase() {
     console.log('Finished queueing recipes.');
 
     // =================================================================
-    // 5. Commit the main batch transactionally
+    // 4. Commit the main batch transactionally
     // =================================================================
     console.log('Committing main batch of recipes and assessments...');
     await mainBatch.commit();
