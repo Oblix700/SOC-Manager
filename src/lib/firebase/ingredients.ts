@@ -26,7 +26,7 @@ export async function addIngredient(ingredient: Omit<IngredientAdmin, 'id'>): Pr
   return { id: docRef.id, ...ingredient };
 }
 
-export async function updateIngredient(id: string, ingredient: Partial<IngredientAdmin>): Promise<void> {
+export async function updateIngredient(id: string, ingredient: Partial<Omit<IngredientAdmin, 'id' | 'name' | 'categoryId' | 'packSizes'>>): Promise<void> {
   const ingredientDoc = doc(db, 'ingredients', id);
   await updateDoc(ingredientDoc, ingredient);
 }

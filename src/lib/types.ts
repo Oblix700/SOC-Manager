@@ -10,18 +10,12 @@ export interface RecipeIngredient {
   uom: string; // Allow any string from the UOM collection, but enforce structure.
 }
 
-// DEPRECATED: This will be removed after the seed script migration.
-export interface TextIngredient {
-    text: string;
-}
-
 export interface Recipe {
   id: string;
   recipeNumber: number;
   name: string;
   description: string;
   category: { id: string, name: string };
-  // This is now enforced. The seed script will be updated to only create this type.
   ingredients: RecipeIngredient[];
   courseIds: string[];
   method?: string[];
@@ -143,6 +137,9 @@ export interface IngredientAdmin {
     name: string;
     categoryId: string;
     packSizes?: PackSize[];
+    stock?: number;
+    reorderLevel?: number;
+    uom?: string;
 }
 
 export interface ScheduledRecipe {

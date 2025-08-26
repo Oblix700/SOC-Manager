@@ -1,24 +1,15 @@
 
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { getIngredients } from '@/lib/firebase/ingredients';
+import { getUoms } from '@/lib/firebase/uoms';
+import { InventoryClient } from './inventory-client';
 
-export default function Page() {
+export default async function InventoryPage() {
+    const [ingredients, uoms] = await Promise.all([
+        getIngredients(),
+        getUoms()
+    ]);
+
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Stock System</CardTitle>
-                <CardDescription>
-                    This page is under construction.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p>The main inventory and stock management system will be built here.</p>
-            </CardContent>
-        </Card>
+        <InventoryClient initialIngredients={ingredients} initialUoms={uoms} />
     );
 }
