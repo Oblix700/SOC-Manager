@@ -4,8 +4,6 @@
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
 import { headers } from 'next/headers';
-import { getAuth } from 'firebase-admin/auth';
-import { adminApp } from '@/lib/firebase/firebase-admin';
 
 export interface CheckResult {
   success: boolean;
