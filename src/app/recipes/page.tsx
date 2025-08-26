@@ -8,8 +8,6 @@ export default async function RecipesPage({
 }: {
   searchParams: { category?: string; course?: string; startAfter?: string };
 }) {
-  const { category: categoryId, course: courseId, startAfter: startAfterDocId } = searchParams;
-
   const {
     masterIngredients,
     courseList,
@@ -18,7 +16,11 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
-  const { recipes, hasMore, lastDocId } = await getRecipes({ categoryId, courseId, startAfterDocId });
+  const { recipes, hasMore, lastDocId } = await getRecipes({ 
+    categoryId: searchParams.category, 
+    courseId: searchParams.course, 
+    startAfterDocId: searchParams.startAfter 
+  });
 
   return (
       <RecipesClient
@@ -30,8 +32,8 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        categoryFilter={categoryId}
-        courseFilter={courseId}
+        categoryFilter={searchParams.category}
+        courseFilter={searchParams.course}
       />
   );
 }
