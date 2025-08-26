@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'zod';
 
 const CategorizeRecipeInputSchema = z.object({
@@ -37,6 +38,7 @@ export type CategorizeRecipeOutput = z.infer<typeof CategorizeRecipeOutputSchema
 
 const categorizeRecipePrompt = ai.definePrompt({
   name: 'categorizeRecipePrompt',
+  model: googleAI('gemini-1.5-flash-latest'),
   input: {schema: CategorizeRecipeInputSchema},
   output: {schema: CategorizeRecipeOutputSchema},
   prompt: `You are a culinary expert responsible for organizing recipes.
