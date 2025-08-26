@@ -60,7 +60,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/firebase/recipes';
+import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/services/recipe-service';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { categorizeRecipe } from '@/app/api/genkit/flows/categorize-recipe-flow';
 
@@ -526,6 +526,8 @@ function RecipeDialog({
 
 interface RecipesClientProps {
   initialRecipes: Recipe[];
+  initialHasMore: boolean;
+  initialLastDocId: string | null;
   initialMasterIngredients: IngredientAdmin[];
   initialCourseList: Course[];
   initialRecipeCategoryList: RecipeCategory[];
@@ -537,6 +539,8 @@ interface RecipesClientProps {
 
 export function RecipesClient({
   initialRecipes,
+  initialHasMore,
+  initialLastDocId,
   initialMasterIngredients,
   initialCourseList,
   initialRecipeCategoryList,
@@ -550,12 +554,16 @@ export function RecipesClient({
   const currentSearchParams = useSearchParams();
 
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
+  const [hasMore, setHasMore] = React.useState(initialHasMore);
+  const [lastDocId, setLastDocId] = React.useState(initialLastDocId);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
   
   React.useEffect(() => {
     setRecipeList(initialRecipes);
-  }, [initialRecipes]);
+    setHasMore(initialHasMore);
+    setLastDocId(initialLastDocId);
+  }, [initialRecipes, initialHasMore, initialLastDocId]);
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
     const params = new URLSearchParams(currentSearchParams.toString());
@@ -564,8 +572,19 @@ export function RecipesClient({
     } else {
       params.set(key, value);
     }
+    // Remove pagination when filter changes
+    params.delete('startAfter');
     router.push(`/recipes?${params.toString()}`);
   };
+
+  const handleLoadMore = () => {
+    const params = new URLSearchParams(currentSearchParams.toString());
+    if (lastDocId) {
+      params.set('startAfter', lastDocId);
+    }
+    router.push(`/recipes?${params.toString()}`);
+  };
+
 
   const filteredRecipes = React.useMemo(() => {
     return recipeList
@@ -669,7 +688,7 @@ export function RecipesClient({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start">
                         <DropdownMenuCheckboxItem
-                          checked={categoryFilter === 'all'}
+                          checked={!categoryFilter || categoryFilter === 'all'}
                           onSelect={() => handleFilterChange('category', 'all')}
                         >
                           All Categories
@@ -696,7 +715,7 @@ export function RecipesClient({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start">
                         <DropdownMenuCheckboxItem
-                          checked={courseFilter === 'all'}
+                          checked={!courseFilter || courseFilter === 'all'}
                           onSelect={() => handleFilterChange('course', 'all')}
                         >
                           All Courses
@@ -820,6 +839,13 @@ export function RecipesClient({
               </TableBody>
             </Table>
           </CardContent>
+          {hasMore && (
+            <CardFooter className="justify-center">
+              <Button onClick={handleLoadMore}>
+                Load More Recipes
+              </Button>
+            </CardFooter>
+          )}
         </Card>
       </div>
   );

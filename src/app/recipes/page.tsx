@@ -1,14 +1,14 @@
 
 import { getRecipesPageData } from '@/lib/firebase/data-service';
 import { RecipesClient } from './recipes-client';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { getRecipes } from '@/lib/services/recipe-service';
 
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: { category?: string; course?: string };
+  searchParams: { category?: string; course?: string; startAfter?: string };
 }) {
-  const { category: categoryId, course: courseId } = searchParams;
+  const { category: categoryId, course: courseId, startAfter: startAfterDocId } = searchParams;
 
   const {
     masterIngredients,
@@ -18,12 +18,13 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
-  // Pass the searchParams directly to the data fetching function
-  const recipes = await getRecipes({ categoryId, courseId });
+  const { recipes, hasMore, lastDocId } = await getRecipes({ categoryId, courseId, startAfterDocId });
 
   return (
       <RecipesClient
         initialRecipes={recipes}
+        initialHasMore={hasMore}
+        initialLastDocId={lastDocId}
         initialMasterIngredients={masterIngredients}
         initialCourseList={courseList}
         initialRecipeCategoryList={recipeCategoryList}

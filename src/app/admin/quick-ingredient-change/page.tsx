@@ -1,13 +1,12 @@
 
 import { getIngredients } from '@/lib/firebase/ingredients';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { getRecipes } from '@/lib/services/recipe-service';
 import { QuickIngredientChangeClient } from './quick-ingredient-change-client';
 
 export default async function QuickIngredientChangePage() {
-    const [recipes, masterIngredients] = await Promise.all([
-        getRecipes(),
-        getIngredients(),
-    ]);
+    // Fetch all recipes without pagination for this specific tool
+    const { recipes } = await getRecipes({ disablePagination: true });
+    const masterIngredients = await getIngredients();
 
     return (
         <QuickIngredientChangeClient

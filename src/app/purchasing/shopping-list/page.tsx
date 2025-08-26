@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, UOM, PackSize } from '@/lib/types';
+import type { Recipe, IngredientAdmin, IngredientCategory, RecipeIngredient, PackSize } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -21,9 +21,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { getRecipes } from '@/lib/services/recipe-service';
 import { getIngredients } from '@/lib/firebase/ingredients';
 import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
+import { UnitOfMeasure } from '@/lib/types';
 
 const shoppingListSchema = z.object({
   recipeIds: z.array(z.string()).min(1, 'Please select at least one recipe.'),
@@ -37,7 +38,7 @@ interface ShoppingListItem {
     ingredientId: string;
     ingredientName: string;
     totalRequired: number;
-    uom: UOM | (string & {});
+    uom: string;
     recommendedPack: PackSize;
     qtyToBuy: number;
 }
@@ -64,7 +65,7 @@ export default function ShoppingListPage() {
             setIsLoading(true);
             try {
                 const [recipesData, ingredientsData, categoriesData] = await Promise.all([
-                    getRecipes(),
+                    getRecipes({ disablePagination: true }).then(res => res.recipes),
                     getIngredients(),
                     getIngredientCategories()
                 ]);
@@ -81,8 +82,8 @@ export default function ShoppingListPage() {
         fetchInitialData();
     }, [toast]);
 
-    const aggregateIngredients = (selectedRecipeIds: string[]): Map<string, { total: number; uom: UOM | (string & {}) }> => {
-        const ingredientTotals = new Map<string, { total: number; uom: UOM | (string & {}) }>();
+    const aggregateIngredients = (selectedRecipeIds: string[]): Map<string, { total: number; uom: string }> => {
+        const ingredientTotals = new Map<string, { total: number; uom: string }>();
 
         function processIngredients(recipeIngredients: RecipeIngredient[]) {
             recipeIngredients.forEach(ing => {

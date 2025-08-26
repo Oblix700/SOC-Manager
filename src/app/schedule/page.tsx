@@ -14,7 +14,7 @@ import type { Recipe, ScheduledRecipe } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { getRecipes } from '@/lib/firebase/recipes';
+import { getRecipes } from '@/lib/services/recipe-service';
 
 const years = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - 5 + i);
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i, label: format(new Date(2000, i), 'MMMM') }));
@@ -89,7 +89,7 @@ export default function SchedulePage() {
     const fetchInitialData = async () => {
         setIsLoading(true);
         try {
-            const recipesData = await getRecipes();
+            const { recipes: recipesData } = await getRecipes({ disablePagination: true });
             setRecipes(recipesData);
             // In a real app, you would fetch scheduled recipes from a database
             setScheduledRecipes([]);

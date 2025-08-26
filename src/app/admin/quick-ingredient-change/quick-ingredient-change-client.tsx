@@ -15,7 +15,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ChevronsUpDown, ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { batchUpdateIngredientInRecipes } from '@/lib/firebase/recipes';
+import { batchUpdateIngredientInRecipes } from '@/lib/services/recipe-service';
 
 interface ComboboxItem {
     id: string;
