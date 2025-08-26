@@ -61,7 +61,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/services/recipe-service';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { categorizeRecipe } from '@/app/api/genkit/flows/categorize-recipe-flow';
 
 const packSizeSchema = z.object({
@@ -533,8 +533,6 @@ interface RecipesClientProps {
   initialRecipeCategoryList: RecipeCategory[];
   initialUomList: UnitOfMeasure[];
   initialIngredientCategoryList: IngredientCategory[];
-  categoryFilter?: string;
-  courseFilter?: string;
 }
 
 export function RecipesClient({
@@ -546,18 +544,21 @@ export function RecipesClient({
   initialRecipeCategoryList,
   initialUomList,
   initialIngredientCategoryList,
-  categoryFilter = 'all',
-  courseFilter = 'all',
 }: RecipesClientProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const currentSearchParams = useSearchParams();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
   const [hasMore, setHasMore] = React.useState(initialHasMore);
   const [lastDocId, setLastDocId] = React.useState(initialLastDocId);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
+  
+  // Get filter values from URL
+  const categoryFilter = searchParams.get('category') || 'all';
+  const courseFilter = searchParams.get('course') || 'all';
   
   React.useEffect(() => {
     setRecipeList(initialRecipes);
@@ -566,23 +567,27 @@ export function RecipesClient({
   }, [initialRecipes, initialHasMore, initialLastDocId]);
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
-    const params = new URLSearchParams(currentSearchParams.toString());
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
     if (value === 'all') {
-      params.delete(key);
+      current.delete(key);
     } else {
-      params.set(key, value);
+      current.set(key, value);
     }
-    // Remove pagination when filter changes
-    params.delete('startAfter');
-    router.push(`/recipes?${params.toString()}`);
+    // Reset pagination when filter changes
+    current.delete('startAfter');
+    const search = current.toString();
+    const query = search ? `?${search}` : "";
+    router.push(`${pathname}${query}`);
   };
 
   const handleLoadMore = () => {
-    const params = new URLSearchParams(currentSearchParams.toString());
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
     if (lastDocId) {
-      params.set('startAfter', lastDocId);
+      current.set('startAfter', lastDocId);
     }
-    router.push(`/recipes?${params.toString()}`);
+    const search = current.toString();
+    const query = search ? `?${search}` : "";
+    router.push(`${pathname}${query}`);
   };
 
 

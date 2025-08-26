@@ -1,4 +1,3 @@
-
 import { getRecipesPageData } from '@/lib/firebase/data-service';
 import { RecipesClient } from './recipes-client';
 import { getRecipes } from '@/lib/services/recipe-service';
@@ -16,7 +15,6 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
-  // Safely access searchParams properties.
   const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
   const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
   const startAfterDocId = typeof searchParams.startAfter === 'string' ? searchParams.startAfter : undefined;
@@ -37,8 +35,6 @@ export default async function RecipesPage({
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}
-        categoryFilter={categoryId}
-        courseFilter={courseId}
       />
   );
 }
