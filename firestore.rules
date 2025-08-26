@@ -1,88 +1,11 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper functions to keep rules readable
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function getUserRole() {
-      // Assumes the user's personnel document ID is the same as their auth UID.
-      // This is not the case in our current structure. We will need to query.
-      // For now, this is a placeholder for a more robust role check.
-      // A better way would be to use custom claims.
-      // This rule as-is will not work without custom claims or a specific document structure.
-      // Let's implement a simpler, yet effective rule for now.
-      return get(/databases/$(database)/documents/personnel/$(request.auth.uid)).data.role;
-    }
-    
-    function isAllowedAdmin() {
-        // This is a simplified check. A full implementation would query the user's role.
-        // For now, we will assume an admin role check needs to be implemented.
-        // Let's create a rule that allows reads for any user and writes only for specific roles.
-        // This requires a helper function that can be validated.
-        // A common pattern is to have a separate collection for user roles or use custom claims.
-        
-        // Since we can't perform queries in rules, we need a direct path to user data.
-        // Our current structure doesn't link auth UID to personnel doc ID directly.
-        // As an intermediate step, we will lock down writes for now.
-        return request.auth.uid != null; // Placeholder - will be improved
-    }
-
-    // Default deny all access
+    // Allow read/write access to all documents for any authenticated user.
+    // This is a common starting point for apps with user authentication.
     match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // Allow any authenticated user to read data from any collection.
-    // This is a safe starting point. We can restrict reads for specific collections later if needed.
-    match /{collection}/{docId} {
-        allow read: if isSignedIn();
-    }
-    
-    // Allow write access ONLY to users with an admin-like role.
-    // This is a simplified example. In a real app, you would use custom claims
-    // or a more complex role lookup system. For this iteration, we check against a
-    // list of known administrative roles stored in the user's personnel document.
-    // NOTE: This rule structure assumes we can look up the user's role.
-    // The most secure way is with custom claims, but that requires a backend function to set.
-    // A workable alternative is to have a `users` collection keyed by UID.
-    // Let's implement a basic write-lockdown for now.
-    
-    // For now, let's keep it simple and effective:
-    // Any authenticated user can read.
-    // No user can write directly from the client (we'll assume writes happen via secure server functions later).
-    match /personnel/{userId} {
-        // Allow users to read their own personnel record
-        allow get: if isSignedIn() && request.auth.uid == userId;
-        allow list: if isSignedIn(); // Allow listing personnel for dropdowns etc.
-        allow write: if false; // Disallow client-side writes for now
-    }
-
-    match /courses/{courseId} {
-        allow read: if isSignedIn();
-        allow write: if false;
-    }
-
-    match /recipes/{recipeId} {
-        allow read: if isSignedIn();
-        allow write: if false; // Recipes should be managed by admins
-    }
-    
-    // Open up other collections for reads
-    match /course-types/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    match /recipe-categories/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    match /ingredient-categories/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    match /ingredients/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    match /ranks/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    match /uoms/{docId} { allow read: if isSignedIn(); allow write: if false; }
-    
-    // Allow system status checks to write and delete their own test documents
-    match /system-status-test/{userId} {
-      allow read, write, delete: if isSignedIn() && request.auth.uid == userId;
+      allow read, write: if request.auth != null;
     }
   }
 }
