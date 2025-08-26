@@ -21,6 +21,15 @@ export function SeedClient() {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = React.useState(false);
     const [logs, setLogs] = React.useState<string[]>([]);
+    const logsEndRef = React.useRef<HTMLDivElement>(null);
+
+    const scrollToBottom = () => {
+        logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    React.useEffect(() => {
+        scrollToBottom();
+    }, [logs]);
 
     const handleSeed = async () => {
         setIsLoading(true);
@@ -64,7 +73,7 @@ export function SeedClient() {
             <CardHeader>
                 <CardTitle>Seed Database</CardTitle>
                 <CardDescription>
-                    Populate your Firestore database with the initial set of data, including recipes, categories, and course types. This operation is safe to run multiple times.
+                    Populate your Firestore database with the initial set of data. This operation is safe to run multiple times.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -82,6 +91,7 @@ export function SeedClient() {
                         <pre className="text-xs whitespace-pre-wrap font-mono">
                             {logs.join('\n')}
                         </pre>
+                        <div ref={logsEndRef} />
                     </ScrollArea>
                 </div>
             </CardContent>
