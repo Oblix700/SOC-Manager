@@ -1,11 +1,67 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow public read and write access for initial seeding and development.
-    // This allows the server-side seed script to run without authentication.
-    match /{document=**} {
-      allow read, write: if true;
+
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
     }
+
+    // By default, deny all reads and writes.
+    // We will open up specific collections below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Allow authenticated users to read public-access collections.
+    // This is a good practice for collections that are not user-specific.
+    match /course-types/{docId} {
+      allow read: if isAuthenticated();
+      // Write access should be restricted to Admins
+      allow write: if false;
+    }
+    
+    match /recipe-categories/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /ranks/{docId} {
+        allow read: if isAuthenticated();
+        allow write: if false;
+    }
+
+    match /uoms/{docId} {
+        allow read: if isAuthenticated();
+        allow write: if false;
+    }
+
+    // Allow users to read their own personnel file.
+    match /personnel/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      // Creation is handled by a trusted process (Admin UI / Cloud Function)
+      // Updates should be more granular (e.g. user can update their own contact info)
+      allow write: if false; 
+    }
+
+    // Recipes are public to all authenticated users for now.
+    match /recipes/{recipeId} {
+        allow read: if isAuthenticated();
+        allow write: if false; // Writing should be restricted to admins/instructors
+    }
+
+    // For system status checks to work without full auth.
+    match /system-status-test-public/{docId} {
+        allow read, write: if true;
+    }
+
+     match /system-status-test/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // All other collections are locked down and should be given rules
+    // as the features are built out. E.g., ingredients, courses, etc.
   }
 }

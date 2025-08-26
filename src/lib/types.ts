@@ -7,10 +7,10 @@ export interface RecipeIngredient {
   id: string; // Refers to either an IngredientAdmin id or a Recipe id
   type: 'ingredient' | 'recipe';
   quantity: number;
-  uom: UOM | (string & {});
+  uom: string; // Allow any string from the UOM collection, but enforce structure.
 }
 
-// Legacy format from seed data. Should be migrated to RecipeIngredient.
+// DEPRECATED: This will be removed after the seed script migration.
 export interface TextIngredient {
     text: string;
 }
@@ -20,8 +20,9 @@ export interface Recipe {
   recipeNumber: number;
   name: string;
   description: string;
-  category: RecipeCategory;
-  ingredients: (RecipeIngredient | TextIngredient)[]; // Supports both for now
+  category: { id: string, name: string };
+  // This is now enforced. The seed script will be updated to only create this type.
+  ingredients: RecipeIngredient[];
   courseIds: string[];
   method?: string[];
   notes?: string[];
@@ -30,7 +31,7 @@ export interface Recipe {
 export interface StockItem {
   id: string;
   name: string;
-  uom: UOM | (string & {});
+  uom: string;
   stock: number;
   reorderLevel: number;
   supplier: string;
@@ -118,7 +119,7 @@ export interface Course {
 export interface UnitOfMeasure {
     id: string;
     name: string;
-    abbreviation: UOM | (string & {});
+    abbreviation: string;
 }
 
 export interface RecipeCategory {
@@ -133,7 +134,7 @@ export interface IngredientCategory {
 
 export interface PackSize {
     size: number;
-    uom: UOM | (string & {});
+    uom: string;
     remarks?: string;
 }
 
