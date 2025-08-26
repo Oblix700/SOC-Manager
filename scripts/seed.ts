@@ -1,20 +1,9 @@
 
-import { collection, getDocs, addDoc, writeBatch, query, where, updateDoc, doc, DocumentReference } from 'firebase/firestore';
+import { collection, getDocs, addDoc, writeBatch, query, where, getCountFromServer, doc, type DocumentReference } from 'firebase/firestore';
 import { db } from '../src/lib/firebase/firebase';
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Assessment, Course, Recipe, RecipeCategory, CourseType, RecipeIngredient } from '@/lib/types';
-
-// Helper to find a document reference by name in a collection
-async function findRefByName(collectionRef: any, name: string): Promise<DocumentReference | null> {
-    const q = query(collectionRef, where("name", "==", name));
-    const snapshot = await getDocs(q);
-    if (snapshot.empty) {
-        console.warn(`[Warning] Could not find document with name "${name}" in ${collectionRef.path}.`);
-        return null;
-    }
-    return snapshot.docs[0].ref;
-}
 
 async function seedDatabase() {
     console.log('Starting database seed process...');
@@ -29,95 +18,105 @@ async function seedDatabase() {
     const assessmentsCollection = collection(db, 'assessments');
     const coursesCollection = collection(db, 'courses');
 
-    const batch = writeBatch(db);
+    // =================================================================
+    // 1. Seed Course Types and Recipe Categories
+    // These are independent and can be done in one batch.
+    // =================================================================
+    console.log('Seeding course types and recipe categories...');
+    let setupBatch = writeBatch(db);
+    const existingCourseTypes = new Map((await getDocs(courseTypesCollection)).docs.map(d => [d.data().name.toLowerCase(), d.id]));
+    const existingRecipeCategories = new Map((await getDocs(recipeCategoriesCollection)).docs.map(d => [d.data().name.toLowerCase(), d.id]));
 
-    // 1. Clear existing data to ensure a fresh start
-    console.log('Clearing existing recipes and assessments...');
+    for (const courseType of courseTypesToAdd) {
+        if (!existingCourseTypes.has(courseType.name.toLowerCase())) {
+            const courseTypeRef = doc(courseTypesCollection);
+            setupBatch.set(courseTypeRef, courseType);
+            console.log(`  Queueing course type: "${courseType.name}"`);
+        }
+    }
+    for (const category of recipeCategoriesToAdd) {
+        if (!existingRecipeCategories.has(category.name.toLowerCase())) {
+            const categoryRef = doc(recipeCategoriesCollection);
+            setupBatch.set(categoryRef, { name: category.name.trim() });
+            console.log(`  Queueing recipe category: "${category.name}"`);
+        }
+    }
+    await setupBatch.commit();
+    console.log('Finished seeding course types and recipe categories.');
+    
+    // =================================================================
+    // 2. Clear existing dependent data (Recipes and Assessments)
+    // =================================================================
+    console.log('Clearing existing recipes and assessments for a clean import...');
+    let deleteBatch = writeBatch(db);
     const [existingRecipes, existingAssessments] = await Promise.all([
         getDocs(recipesCollection),
         getDocs(assessmentsCollection)
     ]);
-    existingRecipes.forEach(doc => batch.delete(doc.ref));
-    existingAssessments.forEach(doc => batch.delete(doc.ref));
-    console.log(`  Marked ${existingRecipes.size} recipes and ${existingAssessments.size} assessments for deletion.`);
-
-    // Commit deletions first
-    await batch.commit();
-    let newBatch = writeBatch(db); // Start a new batch for additions
-
-    // 2. Seed Course Types
-    console.log('Seeding course types...');
-    const existingCourseTypes = (await getDocs(courseTypesCollection)).docs.map(d => d.data().name.toLowerCase());
-    for (const courseType of courseTypesToAdd) {
-        if (!existingCourseTypes.includes(courseType.name.toLowerCase())) {
-            newBatch.set(doc(courseTypesCollection), courseType);
-            console.log(`  Adding course type: "${courseType.name}"`);
-        }
-    }
-
-    // 3. Seed Recipe Categories
-    console.log('Seeding recipe categories...');
-    const existingRecipeCategories = (await getDocs(recipeCategoriesCollection)).docs.map(d => d.data().name.toLowerCase());
-    for (const category of recipeCategoriesToAdd) {
-        if (!existingRecipeCategories.includes(category.name.toLowerCase())) {
-            newBatch.set(doc(recipeCategoriesCollection), { name: category.name.trim() });
-            console.log(`  Adding recipe category: "${category.name}"`);
-        }
-    }
+    existingRecipes.forEach(doc => deleteBatch.delete(doc.ref));
+    existingAssessments.forEach(doc => deleteBatch.delete(doc.ref));
+    await deleteBatch.commit();
+    console.log(`  Deleted ${existingRecipes.size} recipes and ${existingAssessments.size} assessments.`);
     
-    // Commit course types and recipe categories before we need to reference them
-    await newBatch.commit();
-    newBatch = writeBatch(db); // Reset batch
-
-    // 4. Fetch the newly created reference data
-    console.log('Fetching created reference data...');
-    const [allCourseTypes, allCategories, allCourses] = await Promise.all([
+    // =================================================================
+    // 3. Fetch all reference data needed for linking
+    // =================================================================
+    console.log('Fetching all reference data (courses, categories)...');
+    const [allCoursesSnapshot, allCourseTypesSnapshot, allCategoriesSnapshot] = await Promise.all([
+        getDocs(coursesCollection),
         getDocs(courseTypesCollection),
-        getDocs(recipeCategoriesCollection),
-        getDocs(coursesCollection)
+        getDocs(recipeCategoriesCollection)
     ]);
-    const courseTypeMap = new Map(allCourseTypes.docs.map(doc => [doc.data().name, doc.id]));
-    const categoryMap = new Map(allCategories.docs.map(doc => [doc.data().name, doc.id]));
-    const courseMapByName = new Map(allCourses.docs.map(doc => [doc.data().name, doc.ref]));
+    const courseMapByName = new Map(allCoursesSnapshot.docs.map(d => [d.data().name, d.ref]));
+    const courseTypeMapByName = new Map(allCourseTypesSnapshot.docs.map(d => [d.data().name, d.id]));
+    const categoryMapByName = new Map(allCategoriesSnapshot.docs.map(d => [d.data().name, d.id]));
     console.log('Reference maps created.');
 
-    // 5. Seed Assessments and link to Courses
-    console.log('Seeding assessments...');
+    // =================================================================
+    // 4. Seed Assessments and Recipes in a single, large batch
+    // =================================================================
+    let mainBatch = writeBatch(db);
+    
+    // Queue Assessment creation
+    console.log('Queueing assessments for creation...');
     const courseToAssessmentsMap = new Map<string, string[]>();
+
     for (const assessment of assessmentsToAdd) {
         const courseRef = courseMapByName.get(assessment.courseName);
         if (courseRef) {
+            const newAssessmentRef = doc(assessmentsCollection);
             const assessmentData: Omit<Assessment, 'id'> = {
                 name: assessment.name,
                 type: assessment.type,
                 maxScore: assessment.maxScore,
                 courseId: courseRef.id,
             };
-            const assessmentRef = doc(assessmentsCollection);
-            newBatch.set(assessmentRef, assessmentData);
-
+            mainBatch.set(newAssessmentRef, assessmentData);
+            
             if (!courseToAssessmentsMap.has(courseRef.id)) {
                 courseToAssessmentsMap.set(courseRef.id, []);
             }
-            courseToAssessmentsMap.get(courseRef.id)!.push(assessmentRef.id);
-            console.log(`  Queued assessment "${assessment.name}" for course "${assessment.courseName}"`);
+            courseToAssessmentsMap.get(courseRef.id)!.push(newAssessmentRef.id);
         } else {
             console.warn(`  [Warning] Course "${assessment.courseName}" not found for assessment "${assessment.name}". Skipping.`);
         }
     }
-    
-    // Update courses with their assessment IDs
+    console.log('Finished queueing assessments.');
+
+    // Queue updates to Courses with their new Assessment IDs
+    console.log('Queueing updates to link assessments to courses...');
     courseToAssessmentsMap.forEach((assessmentIds, courseId) => {
         const courseRef = doc(db, 'courses', courseId);
-        newBatch.update(courseRef, { assessmentIds });
-        console.log(`  Queued linking of ${assessmentIds.length} assessments to course ID ${courseId}.`);
+        mainBatch.update(courseRef, { assessmentIds });
+        console.log(`  Queueing link of ${assessmentIds.length} assessments to course ID ${courseId}.`);
     });
-    
-    // 6. Seed Recipes
-    console.log('Seeding recipes...');
+    console.log('Finished queueing assessment links.');
+
+    // Queue Recipe creation
+    console.log('Queueing recipes for creation...');
     for (const recipe of recipesToAdd) {
-        const categoryId = categoryMap.get(recipe.categoryName);
-        const courseTypeId = courseTypeMap.get(recipe.courseName);
+        const categoryId = categoryMapByName.get(recipe.categoryName);
+        const courseTypeId = courseTypeMapByName.get(recipe.courseName);
 
         if (!categoryId) {
             console.warn(`  [Warning] Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
@@ -127,26 +126,30 @@ async function seedDatabase() {
             console.warn(`  [Warning] Course Type "${recipe.courseName}" not found for recipe "${recipe.name}". Skipping.`);
             continue;
         }
-
-        const categoryData: RecipeCategory = { id: categoryId, name: recipe.categoryName };
-        const newRecipe: Omit<Recipe, 'id'> = {
+        
+        const newRecipeRef = doc(recipesCollection);
+        const newRecipeData: Omit<Recipe, 'id'> = {
             recipeNumber: recipe.recipeNumber,
             name: recipe.name,
-            description: `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
-            category: categoryData,
-            ingredients: recipe.ingredients || [],
+            description: recipe.description || `A delicious recipe for ${recipe.name}.`,
+            category: { id: categoryId, name: recipe.categoryName },
+            ingredients: recipe.ingredients.map((ing: any) => ({
+                text: ing.text, // Keep the simple text format for now
+            })),
             courseIds: [courseTypeId],
             method: recipe.method || [],
             notes: recipe.notes || [],
         };
-        newBatch.set(doc(recipesCollection), newRecipe);
-        console.log(`  Queued recipe #${recipe.recipeNumber}: "${recipe.name}"`);
+        mainBatch.set(newRecipeRef, newRecipeData);
     }
+    console.log('Finished queueing recipes.');
 
-    // 7. Commit all additions and updates
-    console.log('Committing all new data to the database...');
-    await newBatch.commit();
-    console.log('All seeding complete.');
+    // =================================================================
+    // 5. Commit the main batch transactionally
+    // =================================================================
+    console.log('Committing main batch of recipes and assessments...');
+    await mainBatch.commit();
+    console.log('Database seeding completed successfully!');
 }
 
 seedDatabase().catch(e => {

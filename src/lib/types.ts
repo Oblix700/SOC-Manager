@@ -2,6 +2,7 @@
 
 export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt' | 'cube' | 'bag' | 'jar' | 'leaves' | 'punnet' | 'stalk' | 'clove' | 'tsp' | 'pinch' | 'tbsp' | 'cup';
 
+// Standardized ingredient reference
 export interface RecipeIngredient {
   id: string; // Refers to either an IngredientAdmin id or a Recipe id
   type: 'ingredient' | 'recipe';
@@ -9,7 +10,7 @@ export interface RecipeIngredient {
   uom: UOM | (string & {});
 }
 
-// TextIngredient is deprecated and should be migrated away from.
+// Legacy format from seed data. Should be migrated to RecipeIngredient.
 export interface TextIngredient {
     text: string;
 }
@@ -20,7 +21,7 @@ export interface Recipe {
   name: string;
   description: string;
   category: RecipeCategory;
-  ingredients: (RecipeIngredient | TextIngredient)[]; // Kept for compatibility, but new recipes should only use RecipeIngredient
+  ingredients: (RecipeIngredient | TextIngredient)[]; // Supports both for now
   courseIds: string[];
   method?: string[];
   notes?: string[];
