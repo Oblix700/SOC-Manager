@@ -60,7 +60,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { addRecipe, updateRecipe, deleteRecipe } from '@/lib/services/recipe-service';
+import { addRecipe, updateRecipe, deleteRecipe, getRecipes } from '@/lib/services/recipe-service';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { categorizeRecipe } from '@/app/api/genkit/flows/categorize-recipe-flow';
 
@@ -525,9 +525,6 @@ function RecipeDialog({
 }
 
 interface RecipesClientProps {
-  initialRecipes: Recipe[];
-  initialHasMore: boolean;
-  initialLastDocId: string | null;
   initialMasterIngredients: IngredientAdmin[];
   initialCourseList: Course[];
   initialRecipeCategoryList: RecipeCategory[];
@@ -536,9 +533,6 @@ interface RecipesClientProps {
 }
 
 export function RecipesClient({
-  initialRecipes,
-  initialHasMore,
-  initialLastDocId,
   initialMasterIngredients,
   initialCourseList,
   initialRecipeCategoryList,
@@ -550,21 +544,38 @@ export function RecipesClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
-  const [hasMore, setHasMore] = React.useState(initialHasMore);
-  const [lastDocId, setLastDocId] = React.useState(initialLastDocId);
+  const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [hasMore, setHasMore] = React.useState(true);
+  const [lastDocId, setLastDocId] = React.useState<string | null>(null);
   const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
   const [searchTerm, setSearchTerm] = React.useState('');
   
-  // Get filter values from URL
   const categoryFilter = searchParams.get('category') || 'all';
   const courseFilter = searchParams.get('course') || 'all';
   
   React.useEffect(() => {
-    setRecipeList(initialRecipes);
-    setHasMore(initialHasMore);
-    setLastDocId(initialLastDocId);
-  }, [initialRecipes, initialHasMore, initialLastDocId]);
+    const fetchAndSetRecipes = async () => {
+        setIsLoading(true);
+        const startAfter = searchParams.get('startAfter');
+        const { recipes, hasMore: newHasMore, lastDocId: newLastDocId } = await getRecipes({
+            categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
+            courseId: courseFilter === 'all' ? undefined : courseFilter,
+            startAfterDocId: startAfter || undefined
+        });
+
+        if (startAfter) {
+            setRecipeList(prev => [...prev, ...recipes]);
+        } else {
+            setRecipeList(recipes);
+        }
+        setHasMore(newHasMore);
+        setLastDocId(newLastDocId);
+        setIsLoading(false);
+    };
+
+    fetchAndSetRecipes();
+  }, [searchParams, categoryFilter, courseFilter]);
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -573,7 +584,6 @@ export function RecipesClient({
     } else {
       current.set(key, value);
     }
-    // Reset pagination when filter changes
     current.delete('startAfter');
     const search = current.toString();
     const query = search ? `?${search}` : "";
@@ -741,7 +751,13 @@ export function RecipesClient({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredRecipes.length === 0 ? (
+                {isLoading && recipeList.length === 0 ? (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+                        </TableCell>
+                    </TableRow>
+                ) : filteredRecipes.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center h-24">
                       No recipes found matching your filters.
@@ -846,7 +862,8 @@ export function RecipesClient({
           </CardContent>
           {hasMore && (
             <CardFooter className="justify-center">
-              <Button onClick={handleLoadMore}>
+              <Button onClick={handleLoadMore} disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Load More Recipes
               </Button>
             </CardFooter>
