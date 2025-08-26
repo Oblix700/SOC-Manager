@@ -11,6 +11,7 @@ import {
   orderBy,
   where,
   limit,
+  getDoc,
 } from 'firebase/firestore';
 import { db, auth } from './firebase';
 import type { Enrollment, Personnel, Rank } from '../types';
@@ -27,6 +28,17 @@ export async function getPersonnel(): Promise<Personnel[]> {
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Personnel));
 }
 
+export async function findPersonnelByEmail(email: string): Promise<Personnel | null> {
+    const q = query(personnelCollection, where("email", "==", email), limit(1));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+        return null;
+    }
+    const doc = snapshot.docs[0];
+    return { id: doc.id, ...doc.data() } as Personnel;
+}
+
+
 export async function getRanks(): Promise<Rank[]> {
     const q = query(ranksCollection, orderBy('order'));
     const snapshot = await getDocs(q);
@@ -41,9 +53,8 @@ export async function getEnrollments(): Promise<Enrollment[]> {
 
 export async function addPersonnel(person: Omit<Personnel, 'id'>): Promise<Personnel> {
   // Check if email already exists in Firestore
-  const q = query(personnelCollection, where("email", "==", person.email), limit(1));
-  const existing = await getDocs(q);
-  if (!existing.empty) {
+  const existingPersonnel = await findPersonnelByEmail(person.email);
+  if (existingPersonnel) {
     throw new Error("A personnel with this email address already exists.");
   }
   
@@ -61,9 +72,11 @@ export async function addPersonnel(person: Omit<Personnel, 'id'>): Promise<Perso
 
   // Now, save the personnel data to Firestore, but without the password
   const { password, ...personnelData } = person;
-  const docRef = await addDoc(personnelCollection, personnelData);
+  // Use the Firebase Auth UID as the document ID for the personnel record
+  const personDocRef = doc(db, 'personnel', user.uid);
+  await setDoc(personDocRef, personnelData);
   
-  return { id: docRef.id, ...personnelData };
+  return { id: user.uid, ...personnelData };
 }
 
 export async function updatePersonnel(id: string, person: Partial<Personnel>): Promise<void> {

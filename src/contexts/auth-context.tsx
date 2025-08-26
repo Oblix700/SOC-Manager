@@ -6,7 +6,9 @@ import { useRouter, usePathname } from 'next/navigation';
 import { signIn, signOut, type AuthUser, onAuthUserChanged } from '@/lib/firebase/firebase';
 import { Loader2 } from 'lucide-react';
 import type { Personnel, Rank } from '@/lib/types';
-import { getPersonnel, getRanks } from '@/lib/firebase/personnel';
+import { getPersonnel, getRanks, findPersonnelByEmail } from '@/lib/firebase/personnel';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase/firebase';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -30,7 +32,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const unsubscribe = onAuthUserChanged(async (authUser, userClaims) => {
-        // If we have a guest session, don't process the Firebase auth state
         if (sessionStorage.getItem('isGuest') === 'true') {
             setLoading(false);
             return;
@@ -38,9 +39,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (authUser) {
             try {
-                // Fetch all personnel and ranks once
-                const [allPersonnel, allRanks] = await Promise.all([getPersonnel(), getRanks()]);
-                const currentUserPersonnel = allPersonnel.find(p => p.email.toLowerCase() === authUser.email?.toLowerCase());
+                // Fetch personnel record using the auth UID as the document ID
+                const personnelDocRef = doc(db, 'personnel', authUser.uid);
+                const personnelDoc = await getDoc(personnelDocRef);
+                
+                const allRanks = await getRanks();
+                setRanks(allRanks);
 
                 setUser({
                     uid: authUser.uid,
@@ -48,14 +52,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     displayName: authUser.displayName,
                 });
 
-                if (currentUserPersonnel) {
-                    setPersonnel(currentUserPersonnel);
+                if (personnelDoc.exists()) {
+                    setPersonnel({ id: personnelDoc.id, ...personnelDoc.data() } as Personnel);
+                } else {
+                    // This can happen if the personnel record creation failed or was deleted.
+                    // We can try to find them by email as a fallback.
+                    const fallbackPersonnel = await findPersonnelByEmail(authUser.email!);
+                    if (fallbackPersonnel) {
+                        setPersonnel(fallbackPersonnel);
+                    } else {
+                        console.warn(`No personnel record found for user ${authUser.uid}`);
+                        setPersonnel(null);
+                    }
                 }
-                setRanks(allRanks);
 
             } catch (error) {
                 console.error("Error fetching user data:", error);
-                // Handle error, maybe sign out user
                 await signOut();
                 setUser(null);
                 setPersonnel(null);
@@ -67,11 +79,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
     });
 
-    // Check for guest session on initial load
     if (sessionStorage.getItem('isGuest') === 'true') {
         continueAsGuest();
     }
-
 
     return () => unsubscribe();
   }, []);
