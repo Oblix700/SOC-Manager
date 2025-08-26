@@ -19,7 +19,7 @@ import * as z from 'zod';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, Loader2 } from 'lucide-react';
+import { ShoppingCart, Loader2, Printer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getRecipes } from '@/lib/services/recipe-service';
 import { getIngredients } from '@/lib/firebase/ingredients';
@@ -54,6 +54,7 @@ export default function ShoppingListPage() {
     const [shoppingList, setShoppingList] = React.useState<ShoppingListItem[] | null>(null);
     const [listTitle, setListTitle] = React.useState<string>('Your Shopping List');
     const [isLoading, setIsLoading] = React.useState(true);
+    const [isPreGenerated, setIsPreGenerated] = React.useState(false);
     
 
     const form = useForm<ShoppingListFormValues>({
@@ -76,9 +77,9 @@ export default function ShoppingListPage() {
                 setIngredients(ingredientsData);
                 setIngredientCategories(categoriesData);
 
-                // Check for a pre-generated list from the requirements page
                 const preGeneratedList = searchParams.get('pre-generated');
                 if (preGeneratedList) {
+                    setIsPreGenerated(true);
                     try {
                         const decodedList = JSON.parse(decodeURIComponent(preGeneratedList));
                         setShoppingList(decodedList.items);
@@ -99,7 +100,6 @@ export default function ShoppingListPage() {
     }, [toast, searchParams]);
 
     const onSubmit = (data: ShoppingListFormValues) => {
-        // Assume 1 student for ad-hoc list generation
         const aggregated = aggregateIngredients(data.recipeIds, 1, recipes);
         const finalList: ShoppingListItem[] = [];
 
@@ -114,7 +114,7 @@ export default function ShoppingListPage() {
                     ingredientId: ingredient.id,
                     ingredientName: ingredient.name,
                     totalRequired: value.total,
-                    uom: value.uom,
+                    uom: value.uom as string,
                     recommendedPack,
                     qtyToBuy,
                 });
@@ -133,59 +133,71 @@ export default function ShoppingListPage() {
     }
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-1">
-                <Card>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
-                        <CardHeader>
-                            <CardTitle>Generate Ad-Hoc List</CardTitle>
-                            <CardDescription>
-                                Select recipes to create a simple shopping list, assuming a quantity of one for each.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-2">
-                                <h4 className="font-medium">Select Recipes</h4>
-                                <ScrollArea className="h-96 w-full rounded-md border p-4">
-                                    {recipes.length === 0 && <p className="text-muted-foreground text-sm text-center">No recipes available to select.</p>}
-                                    {recipes.map((recipe) => (
-                                        <div key={recipe.id} className="flex items-center space-x-2 mb-2">
-                                            <Checkbox
-                                                id={recipe.id}
-                                                onCheckedChange={(checked) => {
-                                                    const currentIds = form.getValues('recipeIds');
-                                                    if (checked) {
-                                                        form.setValue('recipeIds', [...currentIds, recipe.id]);
-                                                    } else {
-                                                        form.setValue('recipeIds', currentIds.filter(id => id !== recipe.id));
-                                                    }
-                                                }}
-                                                checked={form.watch('recipeIds').includes(recipe.id)}
-                                            />
-                                            <label htmlFor={recipe.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                                                {recipe.name}
-                                            </label>
-                                        </div>
-                                    ))}
-                                </ScrollArea>
-                                {form.formState.errors.recipeIds && <p className="text-sm font-medium text-destructive">{form.formState.errors.recipeIds.message}</p>}
-                            </div>
-                        </CardContent>
-                        <CardFooter>
-                            <Button type="submit" className="w-full">
-                                <ShoppingCart className="mr-2 h-4 w-4" /> Generate List
-                            </Button>
-                        </CardFooter>
-                    </form>
-                </Card>
-            </div>
-            <div className="lg:col-span-2">
+        <div className={cn("grid grid-cols-1 gap-8", !isPreGenerated && "lg:grid-cols-3")}>
+            {!isPreGenerated && (
+                <div className="lg:col-span-1">
+                    <Card>
+                        <form onSubmit={form.handleSubmit(onSubmit)}>
+                            <CardHeader>
+                                <CardTitle>Generate Ad-Hoc List</CardTitle>
+                                <CardDescription>
+                                    Select recipes to create a simple shopping list, assuming a quantity of one for each.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-2">
+                                    <h4 className="font-medium">Select Recipes</h4>
+                                    <ScrollArea className="h-96 w-full rounded-md border p-4">
+                                        {recipes.length === 0 && <p className="text-muted-foreground text-sm text-center">No recipes available to select.</p>}
+                                        {recipes.map((recipe) => (
+                                            <div key={recipe.id} className="flex items-center space-x-2 mb-2">
+                                                <Checkbox
+                                                    id={recipe.id}
+                                                    onCheckedChange={(checked) => {
+                                                        const currentIds = form.getValues('recipeIds');
+                                                        if (checked) {
+                                                            form.setValue('recipeIds', [...currentIds, recipe.id]);
+                                                        } else {
+                                                            form.setValue('recipeIds', currentIds.filter(id => id !== recipe.id));
+                                                        }
+                                                    }}
+                                                    checked={form.watch('recipeIds').includes(recipe.id)}
+                                                />
+                                                <label htmlFor={recipe.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                                    {recipe.name}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </ScrollArea>
+                                    {form.formState.errors.recipeIds && <p className="text-sm font-medium text-destructive">{form.formState.errors.recipeIds.message}</p>}
+                                </div>
+                            </CardContent>
+                            <CardFooter>
+                                <Button type="submit" className="w-full">
+                                    <ShoppingCart className="mr-2 h-4 w-4" /> Generate List
+                                </Button>
+                            </CardFooter>
+                        </form>
+                    </Card>
+                </div>
+            )}
+            <div className={cn("lg:col-span-2", isPreGenerated && "lg:col-span-3")}>
                 <Card>
                     <CardHeader>
-                        <CardTitle>{listTitle}</CardTitle>
-                        <CardDescription>
-                            Here are the consolidated ingredients required, with recommended purchasing quantities.
-                        </CardDescription>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle>{listTitle}</CardTitle>
+                                <CardDescription>
+                                    Here are the consolidated ingredients required, with recommended purchasing quantities.
+                                </CardDescription>
+                            </div>
+                            {shoppingList && (
+                                <Button variant="outline" onClick={() => window.print()}>
+                                    <Printer className="mr-2 h-4 w-4" />
+                                    Print
+                                </Button>
+                            )}
+                        </div>
                     </CardHeader>
                     <CardContent>
                        {shoppingList ? (
