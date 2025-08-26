@@ -10,6 +10,7 @@ import {
     doc,
     setDoc,
     getDoc,
+    deleteDoc,
 } from 'firebase/firestore';
 import {
     getAuth,
@@ -106,9 +107,10 @@ export function onAuthUserChanged(callback: (user: FirebaseUser | null, claims: 
 
 
 // --- Test Functions ---
-export async function writeTestDocument() {
+export async function writeTestDocument(userId: string) {
+    if (!userId) return { success: false, error: 'User not authenticated.' };
     try {
-        const testDocRef = doc(db, 'test', 'sync-test');
+        const testDocRef = doc(db, 'system-status-test', userId);
         await setDoc(testDocRef, { 
             message: 'Hello, Firestore!',
             timestamp: new Date().toISOString()
@@ -119,9 +121,10 @@ export async function writeTestDocument() {
     }
 }
 
-export async function readTestDocument() {
+export async function readTestDocument(userId: string) {
+    if (!userId) return { success: false, error: 'User not authenticated.', data: null };
     try {
-        const testDocRef = doc(db, 'test', 'sync-test');
+        const testDocRef = doc(db, 'system-status-test', userId);
         const docSnap = await getDoc(testDocRef);
         if (docSnap.exists()) {
             return { success: true, error: null, data: JSON.stringify(docSnap.data(), null, 2) };
@@ -133,11 +136,23 @@ export async function readTestDocument() {
     }
 }
 
-export async function checkFirebaseConnection() {
+export async function deleteTestDocument(userId: string) {
+    if (!userId) return { success: false, error: 'User not authenticated.' };
+    try {
+        const testDocRef = doc(db, 'system-status-test', userId);
+        await deleteDoc(testDocRef);
+        return { success: true, error: null };
+    } catch(e) {
+         return handleFirebaseError(e);
+    }
+}
+
+
+export async function checkFirebaseConnection(userId: string) {
   if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
     return { success: false, error: 'Firebase config is not set in .env file.', data: null };
   }
-  return readTestDocument();
+  return readTestDocument(userId);
 }
 
 export {db, auth};

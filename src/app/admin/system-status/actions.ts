@@ -4,11 +4,30 @@
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
 import { headers } from 'next/headers';
+import { getAuth } from 'firebase-admin/auth';
+import { adminApp } from '@/lib/firebase/firebase-admin';
 
 export interface CheckResult {
   success: boolean;
   message: string;
 }
+
+// This helper function is a placeholder for getting the current user's UID on the server.
+// In a real app with server-side auth state management, this would be more direct.
+async function getCurrentUserId(): Promise<string | null> {
+    // This is a simplified example. In a real app, you'd get the user from the session.
+    // For this check, we assume an admin is running it and can provide their UID
+    // For now, we will simulate this for the purpose of the check. A more robust
+    // solution would involve session management.
+    try {
+        // A placeholder UID for the purpose of creating a unique document path.
+        // In a real app, this should be the actual authenticated user's UID.
+        return 'system-status-check-user';
+    } catch (e) {
+        return null;
+    }
+}
+
 
 const checkFirebaseConfig = async (): Promise<CheckResult> => {
   const requiredVars = [
@@ -31,7 +50,10 @@ const checkFirebaseConfig = async (): Promise<CheckResult> => {
 };
 
 const checkFirestoreWrite = async (): Promise<CheckResult> => {
-  const testDocRef = doc(db, 'system-status-test', 'write-test');
+  const userId = await getCurrentUserId();
+  if (!userId) return { success: false, message: 'Could not determine user for test.' };
+  
+  const testDocRef = doc(db, 'system-status-test', userId);
   try {
     await setDoc(testDocRef, { timestamp: new Date().toISOString(), status: 'write_ok' });
     return { success: true, message: 'Successfully wrote a test document to Firestore.' };
@@ -41,7 +63,10 @@ const checkFirestoreWrite = async (): Promise<CheckResult> => {
 };
 
 const checkFirestoreRead = async (): Promise<CheckResult> => {
-    const testDocRef = doc(db, 'system-status-test', 'write-test');
+    const userId = await getCurrentUserId();
+    if (!userId) return { success: false, message: 'Could not determine user for test.' };
+    
+    const testDocRef = doc(db, 'system-status-test', userId);
     try {
         const docSnap = await getDoc(testDocRef);
         if (docSnap.exists()) {

@@ -13,8 +13,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, CheckCircle, XCircle, Loader2, Database, Send, FileText } from "lucide-react";
-import { checkFirebaseConnection, writeTestDocument } from '@/lib/firebase/firebase';
+import { writeTestDocument, readTestDocument } from '@/lib/firebase/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/auth-context';
 
 type Status = 'idle' | 'checking' | 'writing' | 'success' | 'error';
 
@@ -23,12 +24,17 @@ export default function TestSyncPage() {
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
     const [readData, setReadData] = React.useState<string | null>(null);
     const { toast } = useToast();
+    const { user } = useAuth();
 
     const handleTestConnection = async () => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to test the connection.' });
+            return;
+        }
         setStatus('checking');
         setErrorMessage(null);
         setReadData(null);
-        const { success, error, data } = await checkFirebaseConnection();
+        const { success, error, data } = await readTestDocument(user.uid);
         if (success) {
             setStatus('success');
             setReadData(data);
@@ -39,10 +45,14 @@ export default function TestSyncPage() {
     };
     
     const handleWriteData = async () => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to test the connection.' });
+            return;
+        }
         setStatus('writing');
         setErrorMessage(null);
         setReadData(null);
-        const { success, error } = await writeTestDocument();
+        const { success, error } = await writeTestDocument(user.uid);
         if (success) {
             setStatus('success');
             toast({
