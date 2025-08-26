@@ -16,10 +16,10 @@ export default async function RecipesPage({
     ingredientCategoryList
   } = await getRecipesPageData();
 
-  // Safely access searchParams using the .get() method.
-  const categoryId = searchParams.get('category') as string | undefined;
-  const courseId = searchParams.get('course') as string | undefined;
-  const startAfterDocId = searchParams.get('startAfter') as string | undefined;
+  // Safely access searchParams properties.
+  const categoryId = typeof searchParams.category === 'string' ? searchParams.category : undefined;
+  const courseId = typeof searchParams.course === 'string' ? searchParams.course : undefined;
+  const startAfterDocId = typeof searchParams.startAfter === 'string' ? searchParams.startAfter : undefined;
 
   const { recipes, hasMore, lastDocId } = await getRecipes({ 
     categoryId: categoryId, 
