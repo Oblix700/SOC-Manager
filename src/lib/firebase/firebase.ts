@@ -17,17 +17,20 @@ import {
     onAuthStateChanged,
     signOut as firebaseSignOut,
     type User as FirebaseUser,
+    createUserWithEmailAndPassword,
+    updateProfile,
 } from 'firebase/auth';
 
 // Your web app's Firebase configuration is read from environment variables
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCloHDD7XVt6twLNm6Ufsr8t4mXy5iNcu8",
+  authDomain: "soc-manager-c3018.firebaseapp.com",
+  projectId: "soc-manager-c3018",
+  storageBucket: "soc-manager-c3018.appspot.com",
+  messagingSenderId: "593180050177",
+  appId: "1:593180050177:web:f4e9d4f7f1f52afa6f1100"
 };
+
 
 // Initialize Firebase
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
@@ -148,8 +151,8 @@ export async function deleteTestDocument(userId: string) {
 
 
 export async function checkFirebaseConnection() {
-  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    return { success: false, error: 'Firebase config is not set in .env file.'};
+  if (!firebaseConfig.projectId) {
+    return { success: false, error: 'Firebase config is not set.'};
   }
 
   try {
@@ -164,4 +167,4 @@ export async function checkFirebaseConnection() {
   }
 }
 
-export {db, auth};
+export {db, auth, createUserWithEmailAndPassword, updateProfile};
