@@ -14,11 +14,10 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, CheckCircle, XCircle, Play, ShieldQuestion, FileKey, Database, BrainCircuit } from 'lucide-react';
 import { performSystemCheck, type CheckResult } from './actions';
 import { checkFirestoreRead, checkFirestoreWrite } from './firebase-actions';
-import { checkAiService } from './ai-actions';
 
 
 type Status = 'idle' | 'running' | 'success' | 'error';
-type CheckId = 'firebaseConfig' | 'firestoreWrite' | 'firestoreRead' | 'aiModel';
+type CheckId = 'firebaseConfig' | 'firestoreWrite' | 'firestoreRead';
 
 interface CheckState {
   id: CheckId;
@@ -32,7 +31,6 @@ const initialChecks: Omit<CheckState, 'status' | 'message' | 'checkFn'>[] = [
   { id: 'firebaseConfig', label: 'Firebase Environment Config' },
   { id: 'firestoreWrite', label: 'Firestore Write Access' },
   { id: 'firestoreRead', label: 'Firestore Read Access' },
-  { id: 'aiModel', label: 'Generative AI Model Access' },
 ];
 
 
@@ -41,7 +39,6 @@ export function SystemStatusClient() {
     firebaseConfig: () => performSystemCheck('firebaseConfig'),
     firestoreWrite: checkFirestoreWrite,
     firestoreRead: checkFirestoreRead,
-    aiModel: checkAiService,
   };
   
   const [checks, setChecks] = React.useState<CheckState[]>(() =>
@@ -92,7 +89,6 @@ export function SystemStatusClient() {
           case 'firebaseConfig': return <FileKey className="h-5 w-5 mr-3" />;
           case 'firestoreWrite': return <Database className="h-5 w-5 mr-3" />;
           case 'firestoreRead': return <Database className="h-5 w-5 mr-3" />;
-          case 'aiModel': return <BrainCircuit className="h-5 w-5 mr-3" />;
           default: return <ShieldQuestion className="h-5 w-5 mr-3" />;
       }
   }
