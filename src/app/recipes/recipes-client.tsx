@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from 'react';
@@ -62,7 +63,6 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { addRecipe, updateRecipe, deleteRecipe, getRecipes } from '@/lib/services/recipe-service';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { categorizeRecipe } from '@/app/api/genkit/flows/categorize-recipe-flow';
 
 const packSizeSchema = z.object({
   size: z.coerce.number().min(0.01, "Size must be greater than 0"),
@@ -226,7 +226,6 @@ function RecipeDialog({
   const [isAddIngredientOpen, setIsAddIngredientOpen] = React.useState(false);
   const [newIngredientName, setNewIngredientName] = React.useState('');
   const [currentIngredientIndex, setCurrentIngredientIndex] = React.useState<number | null>(null);
-  const [isCategorizing, setIsCategorizing] = React.useState(false);
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeSchema),
@@ -307,41 +306,6 @@ function RecipeDialog({
         setIsAddIngredientOpen(true);
     }
   };
-  
-  const handleAutoCategorize = async () => {
-    const name = form.getValues('name');
-    const description = form.getValues('description');
-
-    if (!name || form.getValues('categoryId')) return;
-
-    setIsCategorizing(true);
-    try {
-      const result = await categorizeRecipe({ name, description, categories: recipeCategoryList });
-      if (result.categoryId && recipeCategoryList.some(c => c.id === result.categoryId)) {
-        form.setValue('categoryId', result.categoryId, { shouldValidate: true });
-         toast({
-          title: "Category Suggested",
-          description: `We've suggested a category based on the recipe name.`,
-        });
-      } else {
-         toast({
-          variant: "destructive",
-          title: "Suggestion Failed",
-          description: `Could not find a suitable category. Please select one manually.`,
-        });
-      }
-    } catch (error) {
-      console.error("Failed to categorize recipe:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "An error occurred while trying to suggest a category.",
-      });
-    } finally {
-      setIsCategorizing(false);
-    }
-  };
-
 
   return (
     <>
@@ -366,20 +330,14 @@ function RecipeDialog({
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                  <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} onBlur={handleAutoCategorize} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Recipe Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="categoryId" render={({ field }) => (
                   <FormItem><FormLabel>Category</FormLabel>
-                    <div className="flex items-center gap-2">
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                          <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-                        </Select>
-                        <Button type="button" size="icon" variant="outline" onClick={handleAutoCategorize} disabled={isCategorizing}>
-                          {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin"/> : <Sparkles className="h-4 w-4" />}
-                          <span className="sr-only">Auto-categorize</span>
-                        </Button>
-                    </div>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                      <SelectContent>{recipeCategoryList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -557,25 +515,34 @@ export function RecipesClient({
   React.useEffect(() => {
     const fetchAndSetRecipes = async () => {
         setIsLoading(true);
-        const startAfter = searchParams.get('startAfter');
         const { recipes, hasMore: newHasMore, lastDocId: newLastDocId } = await getRecipes({
             categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
             courseId: courseFilter === 'all' ? undefined : courseFilter,
-            startAfterDocId: startAfter || undefined
         });
 
-        if (startAfter) {
-            setRecipeList(prev => [...prev, ...recipes]);
-        } else {
-            setRecipeList(recipes);
-        }
+        setRecipeList(recipes);
         setHasMore(newHasMore);
         setLastDocId(newLastDocId);
         setIsLoading(false);
     };
 
     fetchAndSetRecipes();
-  }, [searchParams, categoryFilter, courseFilter]);
+  }, [categoryFilter, courseFilter]);
+  
+  const handleLoadMore = async () => {
+      if (!lastDocId || !hasMore) return;
+      setIsLoading(true);
+      const { recipes, hasMore: newHasMore, lastDocId: newLastDocId } = await getRecipes({
+        categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
+        courseId: courseFilter === 'all' ? undefined : courseFilter,
+        startAfterDocId: lastDocId
+      });
+      setRecipeList(prev => [...prev, ...recipes]);
+      setHasMore(newHasMore);
+      setLastDocId(newLastDocId);
+      setIsLoading(false);
+  }
+
 
   const handleFilterChange = (key: 'category' | 'course', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -584,22 +551,10 @@ export function RecipesClient({
     } else {
       current.set(key, value);
     }
-    current.delete('startAfter');
     const search = current.toString();
     const query = search ? `?${search}` : "";
     router.push(`${pathname}${query}`);
   };
-
-  const handleLoadMore = () => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
-    if (lastDocId) {
-      current.set('startAfter', lastDocId);
-    }
-    const search = current.toString();
-    const query = search ? `?${search}` : "";
-    router.push(`${pathname}${query}`);
-  };
-
 
   const filteredRecipes = React.useMemo(() => {
     return recipeList
