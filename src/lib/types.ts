@@ -1,6 +1,5 @@
 
 
-
 export type UOM = 'kg' | 'g' | 'l' | 'ml' | 'pcs' | 'each' | 'lt' | 'cube' | 'bag' | 'jar' | 'leaves' | 'punnet' | 'stalk' | 'clove' | 'tsp' | 'pinch' | 'tbsp' | 'cup';
 
 // Standardized ingredient reference
@@ -8,7 +7,7 @@ export interface RecipeIngredient {
   id: string; // Refers to either an IngredientAdmin id or a Recipe id
   type: 'ingredient' | 'recipe';
   quantity: number;
-  uom: string; // Allow any string from the UOM collection, but enforce structure.
+  uom: string;
 }
 
 export interface TextIngredient {
@@ -16,13 +15,13 @@ export interface TextIngredient {
 }
 
 export interface Recipe {
-  id: string;
+  id:string;
   recipeNumber: number;
   name: string;
   description: string;
   category: { id: string, name: string };
   ingredients: (RecipeIngredient | TextIngredient)[];
-  courseIds: string[];
+  courseTypeIds: string[]; // Changed from courseIds to reflect linking to CourseType
   method?: string[];
   notes?: string[];
 }

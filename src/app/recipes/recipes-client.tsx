@@ -47,7 +47,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addIngredient } from '@/lib/firebase/ingredients';
-import type { Recipe, IngredientAdmin, Course, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
+import type { Recipe, IngredientAdmin, CourseType, RecipeCategory, UnitOfMeasure, IngredientCategory } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -91,7 +91,7 @@ const recipeSchema = z.object({
   description: z.string().min(1, 'Description is required.'),
   categoryId: z.string().min(1, 'Category is required.'),
   ingredients: z.array(recipeIngredientSchema).min(1, 'At least one ingredient is required.'),
-  courseIds: z.array(z.string()).optional(),
+  courseTypeIds: z.array(z.string()).optional(),
   recipeNumber: z.coerce.number().optional(),
 });
 
@@ -205,7 +205,7 @@ function RecipeDialog({
   masterIngredients,
   setMasterIngredients,
   recipeList,
-  courseList,
+  courseTypeList,
   recipeCategoryList,
   uomList,
   ingredientCategoryList
@@ -216,7 +216,7 @@ function RecipeDialog({
   masterIngredients: IngredientAdmin[];
   setMasterIngredients: React.Dispatch<React.SetStateAction<IngredientAdmin[]>>;
   recipeList: Recipe[];
-  courseList: Course[];
+  courseTypeList: CourseType[];
   recipeCategoryList: RecipeCategory[];
   uomList: UnitOfMeasure[];
   ingredientCategoryList: IngredientCategory[];
@@ -229,12 +229,12 @@ function RecipeDialog({
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeSchema),
-    defaultValues: recipe ? {...recipe, categoryId: recipe.category.id, courseIds: recipe.courseIds || []} : {
+    defaultValues: recipe ? {...recipe, categoryId: recipe.category.id, courseTypeIds: recipe.courseTypeIds || []} : {
       name: '',
       description: '',
       categoryId: '',
       ingredients: [],
-      courseIds: [],
+      courseTypeIds: [],
     },
   });
 
@@ -251,7 +251,7 @@ function RecipeDialog({
     }
 
     try {
-        const recipeData = { ...data, category, courseIds: data.courseIds || [] };
+        const recipeData = { ...data, category, courseTypeIds: data.courseTypeIds || [] };
         if (recipe?.id) {
             await updateRecipe(recipe.id, recipeData);
             onSave({ ...recipe, ...recipeData, id: recipe.id });
@@ -271,12 +271,12 @@ function RecipeDialog({
 
   React.useEffect(() => {
     if (isOpen) {
-      form.reset(recipe ? {...recipe, categoryId: recipe.category.id, courseIds: recipe.courseIds || []} : {
+      form.reset(recipe ? {...recipe, categoryId: recipe.category.id, courseTypeIds: recipe.courseTypeIds || []} : {
         name: '',
         description: '',
         categoryId: '',
         ingredients: [],
-        courseIds: [],
+        courseTypeIds: [],
       });
     }
   }, [isOpen, recipe, form]);
@@ -342,7 +342,7 @@ function RecipeDialog({
                   </FormItem>
                 )} />
               </div>
-              <FormField control={form.control} name="courseIds" render={({ field }) => (
+              <FormField control={form.control} name="courseTypeIds" render={({ field }) => (
                   <FormItem><FormLabel>Courses</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
@@ -351,7 +351,7 @@ function RecipeDialog({
                             <div className="flex gap-1 flex-wrap">
                               {field.value?.length === 0 && 'Select courses'}
                               {field.value && field.value.length > 0 && field.value.slice(0, 3).map((id) => (
-                                <Badge key={id} variant="secondary">{courseList.find(c => c.id === id)?.name || '?'}</Badge>
+                                <Badge key={id} variant="secondary">{courseTypeList.find(c => c.id === id)?.name || '?'}</Badge>
                               ))}
                               {field.value && field.value.length > 3 && <Badge variant="outline">+{field.value.length - 3}</Badge>}
                             </div>
@@ -364,7 +364,7 @@ function RecipeDialog({
                           <CommandList>
                             <CommandEmpty>No results found.</CommandEmpty>
                             <CommandGroup>
-                              {courseList.map((course) => (
+                              {courseTypeList.map((course) => (
                                 <CommandItem key={course.id} onSelect={() => {
                                     const currentIds = field.value || [];
                                     const newValue = currentIds.includes(course.id) ? currentIds.filter((id) => id !== course.id) : [...currentIds, course.id];
@@ -484,7 +484,7 @@ function RecipeDialog({
 
 interface RecipesClientProps {
   initialMasterIngredients: IngredientAdmin[];
-  initialCourseList: Course[];
+  initialCourseTypeList: CourseType[];
   initialRecipeCategoryList: RecipeCategory[];
   initialUomList: UnitOfMeasure[];
   initialIngredientCategoryList: IngredientCategory[];
@@ -492,7 +492,7 @@ interface RecipesClientProps {
 
 export function RecipesClient({
   initialMasterIngredients,
-  initialCourseList,
+  initialCourseTypeList,
   initialRecipeCategoryList,
   initialUomList,
   initialIngredientCategoryList,
@@ -510,14 +510,14 @@ export function RecipesClient({
   const [searchTerm, setSearchTerm] = React.useState('');
   
   const categoryFilter = searchParams.get('category') || 'all';
-  const courseFilter = searchParams.get('course') || 'all';
+  const courseTypeFilter = searchParams.get('courseType') || 'all';
   
   React.useEffect(() => {
     const fetchAndSetRecipes = async () => {
         setIsLoading(true);
         const { recipes, hasMore: newHasMore, lastDocId: newLastDocId } = await getRecipes({
             categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
-            courseId: courseFilter === 'all' ? undefined : courseFilter,
+            courseTypeId: courseTypeFilter === 'all' ? undefined : courseTypeFilter,
         });
 
         setRecipeList(recipes);
@@ -527,14 +527,14 @@ export function RecipesClient({
     };
 
     fetchAndSetRecipes();
-  }, [categoryFilter, courseFilter]);
+  }, [categoryFilter, courseTypeFilter]);
   
   const handleLoadMore = async () => {
       if (!lastDocId || !hasMore) return;
       setIsLoading(true);
       const { recipes, hasMore: newHasMore, lastDocId: newLastDocId } = await getRecipes({
         categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
-        courseId: courseFilter === 'all' ? undefined : courseFilter,
+        courseTypeId: courseTypeFilter === 'all' ? undefined : courseTypeFilter,
         startAfterDocId: lastDocId
       });
       setRecipeList(prev => [...prev, ...recipes]);
@@ -544,7 +544,7 @@ export function RecipesClient({
   }
 
 
-  const handleFilterChange = (key: 'category' | 'course', value: string) => {
+  const handleFilterChange = (key: 'category' | 'courseType', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     if (value === 'all') {
       current.delete(key);
@@ -573,12 +573,12 @@ export function RecipesClient({
     });
   };
   
-  const handleCourseChange = async (recipeId: string, newCourseIds: string[]) => {
+  const handleCourseChange = async (recipeId: string, newCourseTypeIds: string[]) => {
     const recipeToUpdate = recipeList.find(r => r.id === recipeId);
     if(recipeToUpdate) {
         try {
-            const updatedData = { ...recipeToUpdate, courseIds: newCourseIds };
-            await updateRecipe(recipeId, { courseIds: newCourseIds });
+            const updatedData = { ...recipeToUpdate, courseTypeIds: newCourseTypeIds };
+            await updateRecipe(recipeId, { courseTypeIds: newCourseTypeIds });
             handleSave(updatedData);
             toast({ title: "Success", description: "Recipe courses updated." })
         } catch(e) {
@@ -618,7 +618,7 @@ export function RecipesClient({
                     masterIngredients={masterIngredients}
                     setMasterIngredients={setMasterIngredients}
                     recipeList={recipeList}
-                    courseList={initialCourseList}
+                    courseTypeList={initialCourseTypeList}
                     recipeCategoryList={initialRecipeCategoryList}
                     uomList={initialUomList}
                     ingredientCategoryList={initialIngredientCategoryList}
@@ -685,16 +685,16 @@ export function RecipesClient({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start">
                         <DropdownMenuCheckboxItem
-                          checked={!courseFilter || courseFilter === 'all'}
-                          onSelect={() => handleFilterChange('course', 'all')}
+                          checked={!courseTypeFilter || courseTypeFilter === 'all'}
+                          onSelect={() => handleFilterChange('courseType', 'all')}
                         >
                           All Courses
                         </DropdownMenuCheckboxItem>
-                        {initialCourseList.map((course) => (
+                        {initialCourseTypeList.map((course) => (
                           <DropdownMenuCheckboxItem
                             key={course.id}
-                            checked={courseFilter === course.id}
-                            onSelect={() => handleFilterChange('course', course.id)}
+                            checked={courseTypeFilter === course.id}
+                            onSelect={() => handleFilterChange('courseType', course.id)}
                           >
                             {course.name}
                           </DropdownMenuCheckboxItem>
@@ -735,13 +735,13 @@ export function RecipesClient({
                             <PopoverTrigger asChild>
                                 <Button variant="outline" size="sm" className="w-[200px] justify-start text-left font-normal">
                                 <div className="flex gap-1 flex-wrap items-center">
-                                    {recipe.courseIds && recipe.courseIds.length > 0 ? (
-                                    recipe.courseIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{initialCourseList.find(c => c.id === id)?.name || '?'}</Badge>)
+                                    {recipe.courseTypeIds && recipe.courseTypeIds.length > 0 ? (
+                                    recipe.courseTypeIds.slice(0, 2).map(id => <Badge key={id} variant="secondary">{initialCourseTypeList.find(c => c.id === id)?.name || '?'}</Badge>)
                                     ) : (
                                     <span className="text-muted-foreground">Assign courses</span>
                                     )}
-                                    {recipe.courseIds && recipe.courseIds.length > 2 && (
-                                        <Badge variant="outline">+{recipe.courseIds.length - 2}</Badge>
+                                    {recipe.courseTypeIds && recipe.courseTypeIds.length > 2 && (
+                                        <Badge variant="outline">+{recipe.courseTypeIds.length - 2}</Badge>
                                     )}
                                 </div>
                                 </Button>
@@ -752,11 +752,11 @@ export function RecipesClient({
                                 <CommandList>
                                     <CommandEmpty>No results found.</CommandEmpty>
                                     <CommandGroup>
-                                    {initialCourseList.map((courseItem) => (
+                                    {initialCourseTypeList.map((courseItem) => (
                                         <CommandItem
                                         key={courseItem.id}
                                         onSelect={() => {
-                                            const currentIds = recipe.courseIds || [];
+                                            const currentIds = recipe.courseTypeIds || [];
                                             const newIds = currentIds.includes(courseItem.id)
                                             ? currentIds.filter((id) => id !== courseItem.id)
                                             : [...currentIds, courseItem.id];
@@ -764,7 +764,7 @@ export function RecipesClient({
                                         }}
                                         >
                                         <Checkbox
-                                            checked={recipe.courseIds?.includes(courseItem.id)}
+                                            checked={recipe.courseTypeIds?.includes(courseItem.id)}
                                             className="mr-2"
                                         />
                                         <span>{courseItem.name}</span>
@@ -794,7 +794,7 @@ export function RecipesClient({
                                 masterIngredients={masterIngredients}
                                 setMasterIngredients={setMasterIngredients}
                                 recipeList={recipeList}
-                                courseList={initialCourseList}
+                                courseTypeList={initialCourseTypeList}
                                 recipeCategoryList={initialRecipeCategoryList}
                                 uomList={initialUomList}
                                 ingredientCategoryList={initialIngredientCategoryList}

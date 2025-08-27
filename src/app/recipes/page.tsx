@@ -1,11 +1,10 @@
-
 import { getRecipesPageData } from '@/lib/firebase/data-service';
 import { RecipesClient } from './recipes-client';
 
 export default async function RecipesPage() {
   const {
     masterIngredients,
-    courseList,
+    courseTypeList,
     recipeCategoryList,
     uomList,
     ingredientCategoryList
@@ -14,7 +13,7 @@ export default async function RecipesPage() {
   return (
       <RecipesClient
         initialMasterIngredients={masterIngredients}
-        initialCourseList={courseList}
+        initialCourseTypeList={courseTypeList}
         initialRecipeCategoryList={recipeCategoryList}
         initialUomList={uomList}
         initialIngredientCategoryList={ingredientCategoryList}

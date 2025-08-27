@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from 'react';
@@ -28,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Course, Recipe, IngredientAdmin, UOM, PackSize, IngredientCategory, TextIngredient, RecipeIngredient } from '@/lib/types';
+import type { Course, Recipe, IngredientAdmin, UOM, PackSize, IngredientCategory, TextIngredient, RecipeIngredient, CourseType } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -44,6 +43,7 @@ import { getIngredientCategories } from '@/lib/firebase/ingredient-categories';
 import { aggregateIngredients, determineBestPackaging } from '@/lib/domain/requirements-calculator';
 import { useRouter } from 'next/navigation';
 import { saveRequirementList } from '@/lib/services/requirements-service';
+import { getCourseTypes } from '@/lib/firebase/course-types';
 
 const requirementSchema = z.object({
   courseId: z.string().min(1, 'Please select a course.'),
@@ -71,6 +71,7 @@ export default function DetermineRequirementPage() {
     const router = useRouter();
     const [stage, setStage] = React.useState<Stage>('details');
     const [courses, setCourses] = React.useState<Course[]>([]);
+    const [courseTypes, setCourseTypes] = React.useState<CourseType[]>([]);
     const [recipes, setRecipes] = React.useState<Recipe[]>([]);
     const [ingredients, setIngredients] = React.useState<IngredientAdmin[]>([]);
     const [ingredientCategories, setIngredientCategories] = React.useState<IngredientCategory[]>([]);
@@ -93,15 +94,17 @@ export default function DetermineRequirementPage() {
     React.useEffect(() => {
         const fetchInitialData = async () => {
             try {
-                const [categoriesData, ingredientsData, coursesData, { recipes: recipesData }] = await Promise.all([
+                const [categoriesData, ingredientsData, coursesData, courseTypesData, { recipes: recipesData }] = await Promise.all([
                   getIngredientCategories(),
                   getIngredients(),
                   getCourses(),
+                  getCourseTypes(),
                   getRecipes({ disablePagination: true }),
                 ]);
                 setIngredientCategories(categoriesData);
                 setIngredients(ingredientsData);
                 setCourses(coursesData);
+                setCourseTypes(courseTypesData);
                 setRecipes(recipesData);
             } catch (error) {
                 console.error('Failed to fetch initial data:', error);
@@ -118,20 +121,24 @@ export default function DetermineRequirementPage() {
             setSelectedCourse(course);
             setStudentCount(values.studentCount);
             setCourseNumber(values.courseNumber);
-            // Pre-select recipes associated with the course type
-            const courseTypeId = course.courseTypeId;
-            const preselectedRecipes = recipes
-                .filter(recipe => recipe.courseIds?.includes(courseTypeId))
-                .map(r => r.id);
-            setSelectedRecipeIds(preselectedRecipes);
+            
+            const courseType = courseTypes.find(ct => ct.id === course.courseTypeId);
+            if (courseType) {
+              const preselectedRecipes = recipes
+                  .filter(recipe => recipe.courseTypeIds?.includes(courseType.id))
+                  .map(r => r.id);
+              setSelectedRecipeIds(preselectedRecipes);
+            }
             setStage('recipes');
         }
     };
     
     const courseRecipes = React.useMemo(() => {
         if (!selectedCourse) return [];
-        return recipes.filter(recipe => recipe.courseIds?.includes(selectedCourse.courseTypeId));
-    }, [selectedCourse, recipes]);
+        const courseType = courseTypes.find(ct => ct.id === selectedCourse.courseTypeId);
+        if (!courseType) return [];
+        return recipes.filter(recipe => recipe.courseTypeIds?.includes(courseType.id));
+    }, [selectedCourse, recipes, courseTypes]);
     
     const groupedCourseRecipes = React.useMemo(() => {
         const grouped = courseRecipes.reduce((acc, recipe) => {

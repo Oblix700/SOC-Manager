@@ -1,10 +1,10 @@
-
 'use server';
 
 import { collection, addDoc, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
 import seedData from '../../../../scripts/seed-data.json';
 import { Readable } from 'stream';
+import type { Recipe } from '@/lib/types';
 
 export async function importRecipesForCourse(courseName: string): Promise<ReadableStream<Uint8Array>> {
     const stream = new Readable({
@@ -51,7 +51,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             }
             const courseTypeId = courseTypesSnapshot.docs[0].id;
             
-            const categoryMap = new Map(categoriesSnapshot.docs.map(doc => [doc.data().name, doc.id]));
+            const categoryMap = new Map(categoriesSnapshot.docs.map(doc => [doc.data().name, { id: doc.id, name: doc.data().name }]));
             
             pushToStream('Checking for existing recipes to prevent duplicates...');
             const recipeNumbersToImport = recipesForCourse.map((r: any) => r.recipeNumber);
@@ -66,9 +66,13 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
                 
                 if (!existingRecipesSnapshot.empty) {
                     existingRecipesSnapshot.docs.forEach(doc => {
-                        if (!recipeIdsToDelete.has(doc.id)) {
-                            deleteBatch.delete(doc.ref);
-                            recipeIdsToDelete.add(doc.id);
+                        const existingRecipe = doc.data() as Recipe;
+                        // Only delete if it belongs to the same course type
+                        if (existingRecipe.courseTypeIds?.includes(courseTypeId)) {
+                            if (!recipeIdsToDelete.has(doc.id)) {
+                                deleteBatch.delete(doc.ref);
+                                recipeIdsToDelete.add(doc.id);
+                            }
                         }
                     });
                 }
@@ -76,35 +80,50 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
 
             if (recipeIdsToDelete.size > 0) {
                 await deleteBatch.commit();
-                pushToStream(`  Deleted ${recipeIdsToDelete.size} existing recipes to avoid duplicates.`);
+                pushToStream(`  Deleted ${recipeIdsToDelete.size} existing recipes for this course to avoid duplicates.`);
             } else {
-                pushToStream('  No existing recipes found. Proceeding with fresh import.');
+                pushToStream('  No existing recipes found for this course. Proceeding with fresh import.');
             }
 
 
             pushToStream(`Importing ${recipesForCourse.length} recipes...`);
+            const addBatch = writeBatch(db);
+            let operations = 0;
             let count = 0;
+
             for (const recipe of recipesForCourse) {
-                const categoryId = categoryMap.get(recipe.categoryName);
-                if (!categoryId) {
+                const category = categoryMap.get(recipe.categoryName);
+                if (!category) {
                      pushToStream(`  [Warning] Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
                      continue;
                 }
 
-                const categoryData = { id: categoryId, name: recipe.categoryName };
                 const newRecipe = {
                     recipeNumber: recipe.recipeNumber,
                     name: recipe.name,
                     description: recipe.description || `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
-                    category: categoryData,
+                    category: { id: category.id, name: category.name },
                     ingredients: recipe.ingredients || [],
-                    courseIds: [courseTypeId],
+                    courseTypeIds: [courseTypeId],
                     method: recipe.method || [],
                     notes: recipe.notes || [],
                 };
-                await addDoc(recipesCollection, newRecipe);
+                
+                const newRecipeRef = doc(collection(db, "recipes"));
+                addBatch.set(newRecipeRef, newRecipe);
+                operations++;
                 count++;
-                pushToStream(`  Added recipe #${recipe.recipeNumber}: "${recipe.name}"`);
+                
+                if(operations >= 400){
+                    await addBatch.commit();
+                    pushToStream(`  Committed batch of ${operations} recipes.`);
+                    operations = 0;
+                }
+            }
+            
+            if (operations > 0) {
+                 await addBatch.commit();
+                 pushToStream(`  Committed final batch of ${operations} recipes.`);
             }
 
             pushToStream(`\nSuccessfully imported ${count} recipes for "${courseName}".`);
