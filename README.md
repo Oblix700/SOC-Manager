@@ -75,3 +75,4 @@ Once your `.env` file is set up with your real keys, you can populate your datab
 ```bash
 npm run db:seed
 ```
+# SOC-Manager
