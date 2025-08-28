@@ -24,12 +24,15 @@ export async function getDashboardData() {
 
 export async function getRecipePageData(id: string) {
     // Optimized to fetch only what's necessary for the page
-    const [recipe, allIngredients, { recipes: allRecipes }] = await Promise.all([
+    // No longer fetches all recipes to prevent server overload
+    const [recipe, allIngredients] = await Promise.all([
         getRecipe(id),
         getIngredients(),
-        getRecipes({ disablePagination: true })
     ]);
-    return { recipe, allIngredients, allRecipes };
+
+    // Pass an empty array for allRecipes as it's too large to fetch here.
+    // The client component will handle any missing sub-recipe names gracefully.
+    return { recipe, allIngredients, allRecipes: [] };
 }
 
 export async function getRecipesPageData() {
