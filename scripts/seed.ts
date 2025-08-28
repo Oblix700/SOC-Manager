@@ -7,7 +7,7 @@ import { getFirestore, CollectionReference, WriteBatch, doc } from 'firebase-adm
 import { getAuth } from 'firebase-admin/auth';
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { Recipe, RecipeCategory } from './types'; // Using a local type definition for the script
+import type { Recipe, RecipeCategory, CourseType, TextIngredient, RecipeIngredient } from './types'; // Using a local type definition for the script
 
 // --- IMPORTANT ---
 // This script uses the Firebase Admin SDK.
@@ -76,35 +76,126 @@ async function seedCollection(collectionName: string, data: any[], keyField: str
 async function clearCollection(collectionName: string) {
     console.log(`Clearing collection: "${collectionName}"...`);
     const collectionRef = db.collection(collectionName);
-    const snapshot = await collectionRef.limit(BATCH_SIZE).get();
     
-    if (snapshot.empty) {
-        console.log(`  Collection "${collectionName}" is already empty.`);
-        return;
-    }
+    let snapshot;
+    do {
+        snapshot = await collectionRef.limit(BATCH_SIZE).get();
+        if (snapshot.empty) {
+            break;
+        }
 
-    let deletedCount = 0;
-    while (!snapshot.empty) {
-        let batch = db.batch();
+        const batch = db.batch();
         snapshot.docs.forEach(doc => batch.delete(doc.ref));
         await batch.commit();
-        deletedCount += snapshot.size;
-        console.log(`  Deleted ${deletedCount} documents...`);
-        
-        // Fetch the next batch
-        const nextSnapshot = await collectionRef.limit(BATCH_SIZE).get();
-        if (nextSnapshot.empty) break;
-    }
-    console.log(`  Finished clearing "${collectionName}". Deleted ${deletedCount} documents.`);
+        console.log(`  Deleted ${snapshot.size} documents...`);
+
+    } while (snapshot.size > 0);
+    
+    console.log(`  Finished clearing "${collectionName}".`);
 }
+
+async function seedRecipes() {
+    console.log('Seeding recipes...');
+
+    const recipesCollection = db.collection('recipes');
+    await clearCollection('recipes');
+    await clearCollection('assessments');
+
+    const filePath = path.join(process.cwd(), 'scripts/seed-data.json');
+    const jsonData = await fs.readFile(filePath, 'utf-8');
+    const { recipesToAdd, assessmentsToAdd, courseTypesToAdd } = JSON.parse(jsonData);
+
+    // Fetch existing course types and categories to link them
+    const courseTypesSnapshot = await db.collection('course-types').get();
+    const courseTypeMap = new Map(courseTypesSnapshot.docs.map(doc => [doc.data().name.toLowerCase(), doc.id]));
+
+    const recipeCategoriesSnapshot = await db.collection('recipe-categories').get();
+    const categoryMap = new Map(recipeCategoriesSnapshot.docs.map(doc => [doc.data().name.toLowerCase(), { id: doc.id, name: doc.data().name }]));
+
+    let recipeBatch = db.batch();
+    let recipeOps = 0;
+    let recipesAdded = 0;
+
+    for (const recipe of recipesToAdd) {
+        const courseTypeId = courseTypeMap.get(recipe.courseName.toLowerCase());
+        const category = categoryMap.get(recipe.categoryName.toLowerCase());
+
+        if (!courseTypeId) {
+            console.warn(`  [Warning] Course Type "${recipe.courseName}" not found for recipe "${recipe.name}". Skipping.`);
+            continue;
+        }
+        if (!category) {
+            console.warn(`  [Warning] Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
+            continue;
+        }
+
+        const newRecipe = {
+            recipeNumber: recipe.recipeNumber,
+            name: recipe.name,
+            description: recipe.description || `A delicious recipe for ${recipe.name}.`,
+            category: { id: category.id, name: category.name },
+            ingredients: recipe.ingredients.map((ing: any) => ({ text: ing.text })), // Storing as TextIngredient for now
+            courseTypeIds: [courseTypeId],
+            method: recipe.method || [],
+            notes: recipe.notes || [],
+        };
+        
+        const newRecipeRef = recipesCollection.doc();
+        recipeBatch.set(newRecipeRef, newRecipe);
+        recipeOps++;
+        recipesAdded++;
+
+        if (recipeOps >= BATCH_SIZE) {
+            await recipeBatch.commit();
+            console.log(`  Committed batch of ${recipeOps} recipes...`);
+            recipeBatch = db.batch();
+            recipeOps = 0;
+        }
+    }
+
+    if (recipeOps > 0) {
+        await recipeBatch.commit();
+        console.log(`  Committed final batch of ${recipeOps} recipes...`);
+    }
+    console.log(`  Successfully added ${recipesAdded} recipes.`);
+    
+    // Seed Assessments
+    const assessmentsCollection = db.collection('assessments');
+    const coursesSnapshot = await db.collection('courses').get();
+    const courseMap = new Map(coursesSnapshot.docs.map(doc => [doc.data().name.toLowerCase(), doc.id]));
+
+    let assessmentBatch = db.batch();
+    let assessmentOps = 0;
+    let assessmentsAdded = 0;
+
+    for (const assessment of assessmentsToAdd) {
+        const courseId = courseMap.get(assessment.courseName.toLowerCase());
+        if (courseId) {
+            const newAssessmentRef = assessmentsCollection.doc();
+            assessmentBatch.set(newAssessmentRef, {
+                ...assessment,
+                courseId,
+            });
+            assessmentOps++;
+            assessmentsAdded++;
+
+            if(assessmentOps >= BATCH_SIZE) {
+                await assessmentBatch.commit();
+                assessmentBatch = db.batch();
+                assessmentOps = 0;
+            }
+        }
+    }
+    if (assessmentOps > 0) {
+        await assessmentBatch.commit();
+    }
+    console.log(`  Successfully added ${assessmentsAdded} assessments.`);
+}
+
 
 async function seedDatabase() {
     console.log('Starting database seed process using Admin SDK...');
     
-    // Clear existing recipes and assessments for a clean slate
-    await clearCollection('recipes');
-    await clearCollection('assessments');
-
     // Seed Ranks
     const ranks = [
       { name: "Mr", order: 0 }, { name: "Mrs", order: 1 }, { name: "Ms", order: 2 }, 
@@ -162,15 +253,14 @@ async function seedDatabase() {
     // Now seed data from the JSON file
     const filePath = path.join(process.cwd(), 'scripts/seed-data.json');
     const jsonData = await fs.readFile(filePath, 'utf-8');
-    const { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } = JSON.parse(jsonData);
+    const { courseTypesToAdd, recipeCategoriesToAdd } = JSON.parse(jsonData);
 
     await seedCollection('course-types', courseTypesToAdd.map((ct: any, index: number) => ({...ct, order: index})));
     await seedCollection('recipe-categories', recipeCategoriesToAdd);
     
-    console.warn("\nSkipping automated import of Recipes and Courses in this script.");
-    console.warn("Please use the 'Admin -> Recipe Importer' and 'Admin -> Courses' pages in the UI to populate this data.");
+    await seedRecipes();
 
-    console.log('\nBase data seeding completed successfully!');
+    console.log('\nDatabase seeding completed successfully!');
 }
 
 seedDatabase().catch(e => {
