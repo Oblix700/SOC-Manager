@@ -15,7 +15,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ChevronsUpDown, ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { batchUpdateIngredientInRecipes } from '@/lib/services/recipe-service';
+import { batchUpdateIngredientInRecipes, getRecipes } from '@/lib/services/recipe-service';
 
 interface ComboboxItem {
     id: string;
@@ -29,6 +29,7 @@ const Combobox = ({
     placeholder,
     searchPlaceholder,
     emptyText,
+    disabled = false,
 }: {
     items: ComboboxItem[];
     value: string;
@@ -36,6 +37,7 @@ const Combobox = ({
     placeholder: string;
     searchPlaceholder: string;
     emptyText: string;
+    disabled?: boolean;
 }) => {
     const [open, setOpen] = React.useState(false);
     const selectedItem = items.find((item) => item.id === value);
@@ -57,6 +59,7 @@ const Combobox = ({
                     role="combobox"
                     aria-expanded={open}
                     className="w-full justify-between"
+                    disabled={disabled}
                 >
                     {selectedItem ? selectedItem.name : placeholder}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -88,14 +91,32 @@ const Combobox = ({
     );
 };
 
-export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngredients }: { initialRecipes: Recipe[], initialMasterIngredients: IngredientAdmin[] }) {
+export function QuickIngredientChangeClient({ initialMasterIngredients }: { initialMasterIngredients: IngredientAdmin[] }) {
     const { toast } = useToast();
-    const [recipeList, setRecipeList] = React.useState<Recipe[]>(initialRecipes);
+    const [recipeList, setRecipeList] = React.useState<Recipe[]>([]);
     const [masterIngredients, setMasterIngredients] = React.useState<IngredientAdmin[]>(initialMasterIngredients);
+    const [isLoadingRecipes, setIsLoadingRecipes] = React.useState(true);
     
     const [fromIngredientId, setFromIngredientId] = React.useState('');
     const [toIngredientId, setToIngredientId] = React.useState('');
     const [isReplacing, setIsReplacing] = React.useState(false);
+
+    React.useEffect(() => {
+        const fetchAllRecipes = async () => {
+            setIsLoadingRecipes(true);
+            try {
+                // This fetches all recipes, but we'll only use it to derive the ingredient list.
+                const { recipes } = await getRecipes({ disablePagination: true });
+                setRecipeList(recipes);
+            } catch (e) {
+                console.error("Failed to fetch recipes for ingredient list", e);
+                toast({ variant: "destructive", title: "Error", description: "Could not load the list of ingredients from recipes."});
+            } finally {
+                setIsLoadingRecipes(false);
+            }
+        };
+        fetchAllRecipes();
+    }, [toast]);
 
     const uniqueRecipeIngredients = React.useMemo(() => {
         const ingredientsInRecipes = new Map<string, string>();
@@ -190,14 +211,18 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
                 <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr] gap-4 items-center">
                     <div className="flex flex-col gap-2">
                          <label className="text-sm font-medium">Ingredient to Replace</label>
-                         <Combobox
-                            items={uniqueRecipeIngredients}
-                            value={fromIngredientId}
-                            onChange={setFromIngredientId}
-                            placeholder="Select an ingredient..."
-                            searchPlaceholder="Search current ingredients..."
-                            emptyText="No ingredients found."
-                        />
+                         {isLoadingRecipes ? (
+                             <Button variant="outline" disabled className="w-full justify-start"><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Loading ingredients...</Button>
+                         ) : (
+                            <Combobox
+                                items={uniqueRecipeIngredients}
+                                value={fromIngredientId}
+                                onChange={setFromIngredientId}
+                                placeholder="Select an ingredient..."
+                                searchPlaceholder="Search current ingredients..."
+                                emptyText="No ingredients found."
+                            />
+                         )}
                     </div>
                     <div className="flex justify-center mt-6">
                         <ArrowRight className="h-6 w-6 text-muted-foreground" />
@@ -215,7 +240,7 @@ export function QuickIngredientChangeClient({ initialRecipes, initialMasterIngre
                     </div>
                 </div>
                 <div className="mt-6 flex justify-end">
-                    <Button onClick={handleReplace} disabled={!fromIngredientId || !toIngredientId || isReplacing}>
+                    <Button onClick={handleReplace} disabled={!fromIngredientId || !toIngredientId || isReplacing || isLoadingRecipes}>
                         {isReplacing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {isReplacing ? 'Replacing...' : 'Replace Ingredient in All Recipes'}
                     </Button>
