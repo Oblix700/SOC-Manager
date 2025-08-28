@@ -1,10 +1,10 @@
 'use server';
 
-import { collection, addDoc, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebase';
 import seedData from '../../../../scripts/seed-data.json';
 import { Readable } from 'stream';
-import type { Recipe } from '@/lib/types';
+import type { Recipe, RecipeCategory } from '@/lib/types';
 
 export async function importRecipesForCourse(courseName: string): Promise<ReadableStream<Uint8Array>> {
     const stream = new Readable({
@@ -18,10 +18,9 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
 
     const runImport = async () => {
         try {
-            pushToStream(`Requesting import for course: "${courseName}"...`);
             pushToStream(`Starting import for course: "${courseName}"...`);
 
-            const { recipesToAdd } = seedData;
+            const { recipesToAdd } = seedData as { recipesToAdd: any[] };
 
             if (!recipesToAdd) {
                 throw new Error('Could not find recipesToAdd in seed-data.json');
@@ -51,7 +50,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             }
             const courseTypeId = courseTypesSnapshot.docs[0].id;
             
-            const categoryMap = new Map(categoriesSnapshot.docs.map(doc => [doc.data().name, { id: doc.id, name: doc.data().name }]));
+            const categoryMap = new Map(categoriesSnapshot.docs.map(doc => [doc.data().name.toLowerCase(), { id: doc.id, name: doc.data().name } as RecipeCategory]));
             
             pushToStream('Checking for existing recipes to prevent duplicates...');
             const recipeNumbersToImport = recipesForCourse.map((r: any) => r.recipeNumber);
@@ -59,6 +58,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
             const deleteBatch = writeBatch(db);
             const recipeIdsToDelete = new Set<string>();
 
+            // Firestore 'in' queries are limited to 30 values.
             for (let i = 0; i < recipeNumbersToImport.length; i += 30) {
                 const chunk = recipeNumbersToImport.slice(i, i + 30);
                 const deleteQuery = query(recipesCollection, where('recipeNumber', 'in', chunk));
@@ -87,23 +87,24 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
 
 
             pushToStream(`Importing ${recipesForCourse.length} recipes...`);
-            const addBatch = writeBatch(db);
+            let addBatch = writeBatch(db);
             let operations = 0;
             let count = 0;
 
             for (const recipe of recipesForCourse) {
-                const category = categoryMap.get(recipe.categoryName);
+                const category = categoryMap.get(recipe.categoryName.toLowerCase());
                 if (!category) {
                      pushToStream(`  [Warning] Category "${recipe.categoryName}" not found for recipe "${recipe.name}". Skipping.`);
                      continue;
                 }
 
-                const newRecipe = {
+                const newRecipe: Omit<Recipe, 'id'> = {
                     recipeNumber: recipe.recipeNumber,
                     name: recipe.name,
                     description: recipe.description || `A delicious recipe for ${recipe.name}. Method and other details to follow.`,
                     category: { id: category.id, name: category.name },
-                    ingredients: recipe.ingredients || [],
+                    // The ingredient parser is simple for now, assuming text ingredients.
+                    ingredients: recipe.ingredients.map((ing: any) => ({ text: ing.text })),
                     courseTypeIds: [courseTypeId],
                     method: recipe.method || [],
                     notes: recipe.notes || [],
@@ -117,6 +118,7 @@ export async function importRecipesForCourse(courseName: string): Promise<Readab
                 if(operations >= 400){
                     await addBatch.commit();
                     pushToStream(`  Committed batch of ${operations} recipes.`);
+                    addBatch = writeBatch(db); // start a new batch
                     operations = 0;
                 }
             }

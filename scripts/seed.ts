@@ -3,10 +3,11 @@
  * npm run db:seed
  */
 import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore, CollectionReference, WriteBatch } from 'firebase-admin/firestore';
+import { getFirestore, CollectionReference, WriteBatch, doc } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { promises as fs } from 'fs';
 import path from 'path';
+import type { Recipe, RecipeCategory } from './types'; // Using a local type definition for the script
 
 // --- IMPORTANT ---
 // This script uses the Firebase Admin SDK.
@@ -72,21 +73,37 @@ async function seedCollection(collectionName: string, data: any[], keyField: str
     console.log(`  Added ${newDocsCount} new documents to "${collectionName}". ${existingKeys.size} documents already existed.`);
 }
 
+async function clearCollection(collectionName: string) {
+    console.log(`Clearing collection: "${collectionName}"...`);
+    const collectionRef = db.collection(collectionName);
+    const snapshot = await collectionRef.limit(BATCH_SIZE).get();
+    
+    if (snapshot.empty) {
+        console.log(`  Collection "${collectionName}" is already empty.`);
+        return;
+    }
+
+    let deletedCount = 0;
+    while (!snapshot.empty) {
+        let batch = db.batch();
+        snapshot.docs.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+        deletedCount += snapshot.size;
+        console.log(`  Deleted ${deletedCount} documents...`);
+        
+        // Fetch the next batch
+        const nextSnapshot = await collectionRef.limit(BATCH_SIZE).get();
+        if (nextSnapshot.empty) break;
+    }
+    console.log(`  Finished clearing "${collectionName}". Deleted ${deletedCount} documents.`);
+}
+
 async function seedDatabase() {
     console.log('Starting database seed process using Admin SDK...');
     
     // Clear existing recipes and assessments for a clean slate
-    console.log('Clearing existing recipes and assessments...');
-    const recipesCollection = db.collection('recipes');
-    const assessmentsCollection = db.collection('assessments');
-    const existingRecipes = await recipesCollection.get();
-    const existingAssessments = await assessmentsCollection.get();
-    let deleteBatch = db.batch();
-    existingRecipes.forEach(doc => deleteBatch.delete(doc.ref));
-    existingAssessments.forEach(doc => deleteBatch.delete(doc.ref));
-    await deleteBatch.commit();
-    console.log(`  Deleted ${existingRecipes.size} recipes and ${existingAssessments.size} assessments.`);
-
+    await clearCollection('recipes');
+    await clearCollection('assessments');
 
     // Seed Ranks
     const ranks = [
@@ -145,7 +162,7 @@ async function seedDatabase() {
     // Now seed data from the JSON file
     const filePath = path.join(process.cwd(), 'scripts/seed-data.json');
     const jsonData = await fs.readFile(filePath, 'utf-8');
-    const { courseTypesToAdd, recipeCategoriesToAdd } = JSON.parse(jsonData);
+    const { courseTypesToAdd, recipeCategoriesToAdd, recipesToAdd } = JSON.parse(jsonData);
 
     await seedCollection('course-types', courseTypesToAdd.map((ct: any, index: number) => ({...ct, order: index})));
     await seedCollection('recipe-categories', recipeCategoriesToAdd);

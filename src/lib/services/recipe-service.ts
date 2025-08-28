@@ -14,6 +14,7 @@ import {
   QueryConstraint,
   limit,
   startAfter,
+  getCountFromServer,
 } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import type { Recipe } from '../types';
@@ -66,6 +67,11 @@ export async function getRecipes(filters?: {
         hasMore,
         lastDocId
     };
+}
+
+export async function getRecipesCount(): Promise<number> {
+    const snapshot = await getCountFromServer(recipesCollection);
+    return snapshot.data().count;
 }
 
 

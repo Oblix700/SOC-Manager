@@ -1,4 +1,4 @@
-import { getRecipe, getRecipes } from '../services/recipe-service';
+import { getRecipe, getRecipes, getRecipesCount } from '../services/recipe-service';
 import { getIngredients } from './ingredients';
 import { getCourses } from './courses';
 import { getRecipeCategories } from './recipe-categories';
@@ -8,10 +8,18 @@ import { getPersonnel, getEnrollments, getRanks } from './personnel';
 import { getCourseTypes } from './course-types';
 
 export async function getDashboardData() {
-    const { recipes } = await getRecipes({ limit: 2 });
+    const [
+        { recipes },
+        recipeCount
+    ] = await Promise.all([
+        getRecipes({ limit: 2 }),
+        getRecipesCount()
+    ]);
+    
     // In a real app, you'd fetch low stock items here
     const lowStockItems = [];
-    return { recipes, lowStockItems };
+    
+    return { recipes, lowStockItems, recipeCount };
 }
 
 export async function getRecipePageData(id: string) {

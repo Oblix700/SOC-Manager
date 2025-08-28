@@ -35,9 +35,10 @@ import { useToast } from '@/hooks/use-toast';
 interface DashboardClientProps {
   allRecipes: Recipe[];
   lowStockItems: StockItem[];
+  recipeCount: number;
 }
 
-export function DashboardClient({ allRecipes, lowStockItems }: DashboardClientProps) {
+export function DashboardClient({ allRecipes, lowStockItems, recipeCount }: DashboardClientProps) {
   const recentRecipes = allRecipes.slice(0, 2);
 
   return (
@@ -51,7 +52,7 @@ export function DashboardClient({ allRecipes, lowStockItems }: DashboardClientPr
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline">{allRecipes.length}</div>
+              <div className="text-2xl font-bold font-headline">{recipeCount}</div>
               <p className="text-xs text-muted-foreground">
                 Recipes in your culinary collection.
               </p>
