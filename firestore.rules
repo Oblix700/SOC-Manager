@@ -1,78 +1,69 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    // Allow authenticated users to read from most collections
-    match /{collection}/{doc} {
-      allow read: if isAuthenticated();
-    }
-    
-    // Allow users to manage their own personnel document
-    match /personnel/{userId} {
-      allow read: if isAuthenticated();
-      allow create, update: if request.auth.uid == userId;
+    // By default, deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
     }
 
-    // Allow authenticated users to write to these specific collections
-    match /courses/{courseId} {
-      allow write: if isAuthenticated();
-    }
+    // Allow read access to public collections for any user
+    match /course-types/{docId} { allow read: if true; }
+    match /recipe-categories/{docId} { allow read: if true; }
+    match /ingredient-categories/{docId} { allow read: if true; }
+    match /ranks/{docId} { allow read: if true; }
+    match /uoms/{docId} { allow read: if true; }
 
-    match /course-types/{courseTypeId} {
-      allow write: if isAuthenticated();
-    }
 
-    match /ingredients/{ingredientId} {
-      allow write: if isAuthenticated();
-    }
+    // All users can read recipes and ingredients master data
+    match /recipes/{docId} { allow read: if true; }
+    match /ingredients/{docId} { allow read: if true; }
     
-    match /ingredient-categories/{categoryId} {
-        allow write: if isAuthenticated();
-    }
+    // Authenticated users can read most other data
+    match /courses/{docId} { allow read: if isSignedIn(); }
+    match /personnel/{docId} { allow read: if isSignedIn(); }
+    match /enrollments/{docId} { allow read: if isSignedIn(); }
+    match /assessments/{docId} { allow read: if isSignedIn(); }
+    match /scheduled-recipes/{docId} { allow read: if isSignedIn(); }
+    match /requirements/{docId} { allow read: if isSignedIn(); }
 
-    match /recipes/{recipeId} {
-        allow write: if isAuthenticated();
-    }
-    
-    match /recipe-categories/{categoryId} {
-        allow write: if isAuthenticated();
-    }
 
-    match /ranks/{rankId} {
-        allow write: if isAuthenticated();
+    // Write rules: Only authenticated users can perform writes
+    // More granular control (e.g., role-based) would be added for production
+    match /courses/{docId} { allow write: if isSignedIn(); }
+    match /personnel/{uid} {
+      // Any signed in user can create their own personnel doc
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      // Only the user themselves can update their doc
+      allow update: if isSignedIn() && request.auth.uid == uid;
+      // Nobody can delete personnel docs for now
+      allow delete: if false;
     }
-    
-    match /uoms/{uomId} {
-        allow write: if isAuthenticated();
-    }
-    
-    match /enrollments/{enrollmentId} {
-        allow write: if isAuthenticated();
-    }
-    
-    match /requirements/{reqId} {
-      allow write: if isAuthenticated();
-    }
-    
-    match /scheduled-recipes/{date} {
-      allow write: if isAuthenticated();
-    }
+    match /enrollments/{docId} { allow write: if isSignedIn(); }
+    match /assessments/{docId} { allow write: if isSignedIn(); }
+    match /recipes/{docId} { allow write: if isSignedIn(); }
+    match /ingredients/{docId} { allow write: if isSignedIn(); }
+    match /scheduled-recipes/{docId} { allow write: if isSignedIn(); }
+    match /requirements/{docId} { allow write: if isSignedIn(); }
 
-    // Public read for system status check
-    match /system-status-test-public/{docId} {
-        allow read: if true;
-    }
+    // Admin-only write collections
+    match /course-types/{docId} { allow write: if isSignedIn(); } // Should be admin only
+    match /recipe-categories/{docId} { allow write: if isSignedIn(); } // Should be admin only
+    match /ingredient-categories/{docId} { allow write: if isSignedIn(); } // Should be admin only
+    match /ranks/{docId} { allow write: if isSignedIn(); } // Should be admin only
+    match /uoms/{docId} { allow write: if isSignedIn(); } // Should be admin only
     
-    // Allow users to manage their own test doc
-    match /system-status-test/{userId} {
-        allow read, write, delete: if request.auth.uid == userId;
+    // Test collections for system status check
+    match /system-status-test/{docId} {
+      allow read, write: if isSignedIn();
+    }
+     match /system-status-test-public/{docId} {
+      allow read: if true;
     }
   }
 }

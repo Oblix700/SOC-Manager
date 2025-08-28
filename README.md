@@ -49,10 +49,10 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID="YOUR_PROJECT_ID_HERE"
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="YOUR_STORAGE_BUCKET_HERE"
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="YOUR_MESSAGING_SENDER_ID_HERE"
 NEXT_PUBLIC_FIREBASE_APP_ID="YOUR_APP_ID_HERE"
-NEXT_AUSTH_URL="http://localhost:3000"
+NEXTAUTH_URL="http://localhost:3000"
 
 
-# ===================================================
+# =-=================================================
 # Google Generative AI (Gemini) API Key
 # You can get this from Google AI Studio:
 # https://aistudio.google.com/app/apikey
